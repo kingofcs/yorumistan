@@ -1,5 +1,5 @@
 """Zernio API v2 istemcisi (YouTube, TikTok ve Instagram).
-Yollar Zernio'nun v1->v2 geçiş belgesinden alındı (13 Aralık 2026). İlk canlı denemede
+Yollar ve alanlar Zernio API v2 tanımından (openapi-v2.yaml) alındı (15 Aralık 2026). İlk canlı denemede
 `python kod/calistir.py --kontrol` bunları okuma işlemleriyle sınar."""
 import os
 import time
@@ -67,32 +67,42 @@ class Zernio:
         return y["url"]
 
     # ---- paylaşım
-    def planla(self, metin, video_url, zaman_iso, hesaplar, story_url=None, anahtar=None, youtube=None):
+    def planla(self, metin, video_url, zaman_iso, hesaplar, anahtar=None, youtube=None,
+               ilk_yorum=None, kapak_url=None):
         """hesaplar: {"youtube": id, "tiktok": id, "instagram": id} (boş olanlar atlanır).
-        youtube: {"baslik", "kategori", "etiketler", "kapak_url"}. Instagram'a story de aynı saatte eklenir."""
+        youtube: {"baslik", "kategori", "etiketler"}. ilk_yorum: yayın anında yazılacak ilk yorum.
+        Alan adları Zernio API v2 tanımından (openapi-v2.yaml, 15 Aralık 2026)."""
         platformlar = []
         for p, hid in hesaplar.items():
             if not hid:
                 continue
             giris = {"platform": p, "accountId": hid}
+            secenek = {}
             if p == "youtube":
                 yt = youtube or {}
-                giris["platformSpecificData"] = {"title": (yt.get("baslik") or metin.splitlines()[0])[:100],
-                                                 "visibility": "public",
-                                                 "categoryId": str(yt.get("kategori", "20")),
-                                                 "madeForKids": False}
+                secenek = {"title": (yt.get("baslik") or metin.splitlines()[0])[:100],
+                           "visibility": "public",
+                           "categoryId": str(yt.get("kategori", "20")),
+                           "madeForKids": False}
+                if yt.get("etiketler"):
+                    secenek["tags"] = yt["etiketler"]
+            if kapak_url and p in ("youtube", "instagram"):
+                secenek["thumbnailUrl"] = kapak_url
+            if ilk_yorum and p in ("youtube", "instagram"):
+                secenek["firstComment"] = ilk_yorum
+            if secenek:
+                giris["platformOptions"] = secenek
             platformlar.append(giris)
-        if story_url and hesaplar.get("instagram"):
-            platformlar.append({"platform": "instagram", "accountId": hesaplar["instagram"],
-                                "customMedia": [{"type": "image", "url": story_url}],
-                                "platformSpecificData": {"contentType": "story"}})
-        medya = {"type": "video", "url": video_url}
-        if youtube and youtube.get("kapak_url"):
-            medya["thumbnail"] = youtube["kapak_url"]
-        govde = {"content": metin, "mediaItems": [medya],
+        govde = {"content": metin, "mediaItems": [{"type": "video", "url": video_url}],
                  "platforms": platformlar, "scheduledFor": zaman_iso, "timezone": "Europe/Istanbul"}
-        if youtube and youtube.get("etiketler"):
-            govde["tags"] = youtube["etiketler"]
+        return self._istek("POST", "/posts", True, json=govde, anahtar=anahtar)
+
+    def hikaye(self, gorsel_url, zaman_iso, hesap_id, anahtar=None):
+        """Instagram story'si, ayrı bir gönderi olarak (asıl bölümü etkilemesin diye)."""
+        govde = {"mediaItems": [{"type": "image", "url": gorsel_url}],
+                 "platforms": [{"platform": "instagram", "accountId": hesap_id,
+                                "platformOptions": {"contentType": "story"}}],
+                 "scheduledFor": zaman_iso, "timezone": "Europe/Istanbul"}
         return self._istek("POST", "/posts", True, json=govde, anahtar=anahtar)
 
     def gonderi(self, gonderi_id):
@@ -115,13 +125,13 @@ class Zernio:
 
     def cevapla(self, yorum_id, metin):
         return self._istek("POST", f"/comments/{requests.utils.quote(yorum_id, safe='')}/replies", True,
-                           json={"message": metin})
+                           json={"text": metin})
 
     def begen(self, yorum_id):
         return self._istek("PATCH", f"/comments/{requests.utils.quote(yorum_id, safe='')}", json={"liked": True})
 
     def yorum_yaz(self, gonderi_id, hesap_id, metin, sabitle=False):
-        y = self._istek("POST", "/comments", True, json={"postId": gonderi_id, "accountId": hesap_id, "message": metin})
+        y = self._istek("POST", "/comments", True, json={"postId": gonderi_id, "accountId": hesap_id, "text": metin})
         if sabitle and y.get("id"):
             try:
                 self._istek("PATCH", f"/comments/{requests.utils.quote(y['id'], safe='')}", json={"pinned": True})
@@ -131,12 +141,15 @@ class Zernio:
 
 
 def yorum_sadele(ham, platform):
-    """Zernio yorumunu ortak biçime çevirir."""
-    yazar = ham.get("author") or ham.get("from") or {}
+    """Zernio v2 yorumunu ortak biçime çevirir (Comment şeması: id, message, createdTime, from, replies)."""
+    yazar = ham.get("from") or ham.get("author") or {}
+    sahip = bool(isinstance(yazar, dict) and yazar.get("isOwner"))
     if isinstance(yazar, dict):
         yazar = yazar.get("username") or yazar.get("name") or yazar.get("id")
+    cevaplar = ham.get("replies") or []
     return {"platform": platform, "id": ham.get("id"), "yazar": yazar or ham.get("username"),
-            "metin": ham.get("text") or ham.get("message") or ham.get("content") or "",
-            "zaman": ham.get("createdAt") or ham.get("timestamp") or "",
+            "metin": ham.get("message") or ham.get("text") or ham.get("content") or "",
+            "zaman": ham.get("createdTime") or ham.get("createdAt") or "",
+            "sahip": sahip,
             "begenildi": bool(ham.get("liked") or ham.get("likedByMe")),
-            "cevaplandi": bool(ham.get("repliedByMe") or ham.get("hasOwnerReply"))}
+            "cevaplandi": any(isinstance(c.get("from"), dict) and c["from"].get("isOwner") for c in cevaplar)}

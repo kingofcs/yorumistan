@@ -97,10 +97,18 @@ def yayinla(d, cfg, video, kapak, story, bolum, soru, tur="bolum"):
         etiket = f"Bölüm {bolum}" + (" (hatırlatma)" if tur == "hatirlatma" else "")
         yt = {"baslik": f"Yorumistan {etiket}: {soru['soru']} #shorts",
               "kategori": p["youtube"].get("kategori", "20"),
-              "etiketler": ["yorumistan", "oyun", "şehir kurma", "sen karar ver"],
-              "kapak_url": z.yukle(kapak, "image/jpeg") if kapak else None}
-    g = z.planla(metin, video_url, an.astimezone(ZoneInfo("UTC")).strftime("%Y-%m-%dT%H:%M:%SZ"), hesaplar,
-                 story_url=story_url, anahtar=f"yorumistan-{tur}-{bolum}", youtube=yt)
+              "etiketler": ["yorumistan", "oyun", "şehir kurma", "sen karar ver"]}
+    kapak_url = z.yukle(kapak, "image/jpeg") if kapak else None
+    ilk_yorum = f"{soru['soru']} {cta(soru)}"
+    zaman_utc = an.astimezone(ZoneInfo("UTC")).strftime("%Y-%m-%dT%H:%M:%SZ")
+    g = z.planla(metin, video_url, zaman_utc, hesaplar, anahtar=f"yorumistan-v2-{tur}-{bolum}", youtube=yt,
+                 ilk_yorum=ilk_yorum, kapak_url=kapak_url)
+    kayit["ilk_yorum"] = True
+    if story_url:
+        try:
+            z.hikaye(story_url, zaman_utc, hesaplar["instagram"], anahtar=f"yorumistan-v2-story-{bolum}")
+        except RuntimeError as e:
+            log("Instagram story planlanamadı (bölüm yine yayında):", e)
     kayit["zernio"] = (g.get("post") or g).get("id") or g.get("_id")
     kayit["video_url"] = video_url
     log(f"{tur} {bolum} planlandı: {an:%d.%m %H:%M}", kayit)
@@ -137,7 +145,7 @@ def uret_ve_planla(d, cfg, bolum, onceki, soru, esik):
         raise RuntimeError(f"Bölüm {bolum} kalite kontrolünden geçmedi: {sorunlar}")
     kayit = yayinla(d, cfg, video, kapak, story, bolum, soru)
     kayit.update({"bolum": bolum, "soru": soru, "esik": esik, "oylar": [0] * len(soru["secenekler"]),
-                  "isimler": {}, "siniflar": {}, "oy_veren": 0, "islenen": [], "sabit_yorum": False,
+                  "isimler": {}, "siniflar": {}, "oy_veren": 0, "islenen": [], "sabit_yorum": bool(kayit.get("ilk_yorum")),
                   "hatirlatma": None})
     d.setdefault("arsiv", []).append({"bolum": bolum, "baslik": soru["baslik"], "yayin": kayit["yayin"],
                                       "video_url": kayit.get("video_url"), "dosya": str(video.relative_to(KOK))})
@@ -156,7 +164,9 @@ def yorumlari_topla(a, cfg):
         if kayit.get("zernio"):
             for plat, hid in hesaplar.items():
                 for ham in z.yorumlar(kayit["zernio"], hid):
-                    hepsi.append(yorum_sadele(ham, plat))
+                    y = yorum_sadele(ham, plat)
+                    if not y["sahip"]:  # kanalın kendi yazdığı soru ve cevaplar sayılmaz
+                        hepsi.append(y)
     return hepsi
 
 
