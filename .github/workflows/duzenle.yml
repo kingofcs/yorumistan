@@ -1,0 +1,27 @@
+name: Yorumistan klasorleri duzenle
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  duzenle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: En uste yuklenen dosyalari klasorlerine tasi
+        run: |
+          shopt -s nullglob nocaseglob
+          mkdir -p kod gorseller
+          for f in *.py; do git mv -f "$f" "kod/$f"; echo "$f -> kod/"; done
+          for f in arka-* kurucu-* kopek-* yolcu-* koylu* nesne-* sahne-* kanal-* kapak-* kart-*; do
+            case "$f" in *.png|*.jpg|*.jpeg|*.webp) git mv -f "$f" "gorseller/$f"; echo "$f -> gorseller/";; esac
+          done
+          for f in durum.json kartlar.json karakterler.json; do
+            [ -f "$f" ] && git mv -f "$f" "veri/$f" && echo "$f -> veri/"
+          done
+          git config user.name "yorumistan-bot"
+          git config user.email "yorumistan-bot@users.noreply.github.com"
+          git commit -m "Dosyalari klasorlerine tasi" && git push || echo "Tasinacak dosya yok"
