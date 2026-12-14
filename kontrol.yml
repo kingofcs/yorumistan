@@ -1,0 +1,21 @@
+name: Yorumistan kontrol
+
+on:
+  workflow_dispatch: {}       # Actions sekmesinden "Run workflow" ile elle çalışır
+
+jobs:
+  kontrol:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Anahtarları ve hesapları sına (hiçbir şey paylaşmaz)
+        env:
+          ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python kod/calistir.py --kontrol

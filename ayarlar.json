@@ -1,0 +1,103 @@
+{
+  "oyun_adi": "Yorumistan",
+  "saat_dilimi": "Europe/Istanbul",
+  "yayin_saatleri": {
+    "0": [
+      "13:00",
+      "20:30"
+    ],
+    "1": [
+      "13:00",
+      "20:30"
+    ],
+    "2": [
+      "13:00",
+      "20:30"
+    ],
+    "3": [
+      "13:00",
+      "20:30"
+    ],
+    "4": [
+      "13:00",
+      "21:00"
+    ],
+    "5": [
+      "12:00",
+      "21:30"
+    ],
+    "6": [
+      "12:00",
+      "20:30"
+    ]
+  },
+  "gunluk_en_fazla_bolum": 2,
+  "esikler": {
+    "1": 10,
+    "2": 40,
+    "3": 75,
+    "4": 150,
+    "5": 300,
+    "6": 500
+  },
+  "esik_buyume_siniri": 0.25,
+  "esik_ortalama_payi": 0.8,
+  "hatirlatma_saat": 48,
+  "kader_saat": 96,
+  "kader_esik_indirimi": 0.3,
+  "saatlik_en_fazla_cevap": 25,
+  "platformlar": {
+    "youtube": {
+      "acik": true,
+      "zernio_hesap_id": "6b1ff84675b0df8d84110883",
+      "kategori": "20",
+      "sabit_yorum": true,
+      "begeni": false,
+      "not": "YouTube kanalı yorumistann, Zernio üzerinden."
+    },
+    "tiktok": {
+      "acik": false,
+      "zernio_hesap_id": "BURAYA_TIKTOK_HESAP_ID",
+      "begeni": true,
+      "sabit_yorum": true,
+      "not": "Açmak için acik: true yap ve TikTok kimliğini yaz."
+    },
+    "instagram": {
+      "acik": true,
+      "zernio_hesap_id": "6b2026f8d13dd6170a19500b",
+      "begeni": true,
+      "story": true,
+      "not": "Instagram hesabı yorumistan_, aynı Zernio hesabında. Kapatmak için acik: false."
+    }
+  },
+  "hashtagler": [
+    "#yorumistan",
+    "#oyun",
+    "#şehirkurma",
+    "#sendekarar",
+    "#keşfet"
+  ],
+  "seslendirme": {
+    "acik": true,
+    "aylik_harf_siniri": 15000,
+    "en_az_kalan_kredi": 5000,
+    "not": "Anlatıcı sesi ElevenLabs'ten. Ayda en çok bu kadar harf harcar; hesapta en_az_kalan_kredi altına inmez (diğer videoların payı). Kapatmak için acik: false."
+  },
+  "yapay_zeka": {
+    "acik": true,
+    "model": "claude-opus-5-5",
+    "efor": "low",
+    "paket_boyu": 100,
+    "aylik_dolar_siniri": 15,
+    "not": "İsteğe bağlı. ANTHROPIC_API_KEY eklenmezse yorumlar kartlardaki anahtar kelimelerle sayılır, oyun yine çalışır. Anahtar eklenirse yorumları Claude gruplar; ayda en çok aylik_dolar_siniri kadar harcar. Kapatmak için acik: false.",
+    "en_az_yorum": 20,
+    "en_cok_bekleme_saat": 3
+  },
+  "haftalik_derleme": {
+    "acik": true,
+    "gun": 6,
+    "saat": "17:00",
+    "en_az_bolum": 5,
+    "not": "Pazar (gun 6) günü haftanın bölümlerini tek uzun videoda birleştirip YouTube'a koyar. Uzun video izlenme saati kazandırır. Kapatmak için acik: false."
+  }
+}

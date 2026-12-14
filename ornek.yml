@@ -1,0 +1,27 @@
+name: Yorumistan sesli örnek
+
+on:
+  workflow_dispatch: {}       # Actions sekmesinden "Run workflow" ile elle çalışır
+
+jobs:
+  ornek:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Araçlar
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          pip install -r requirements.txt
+      - name: Bölüm 1'i anlatıcı sesiyle üret (hiçbir şey paylaşmaz, yaklaşık 280 kredi harcar)
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+        run: python kod/calistir.py --ornek
+      - uses: actions/upload-artifact@v4
+        with:
+          name: yorumistan-ornek
+          path: ornek/

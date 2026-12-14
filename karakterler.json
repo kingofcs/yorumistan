@@ -1,0 +1,66 @@
+{
+  "anlatici": {
+    "ad": "Anlatıcı",
+    "rol": "Her bölümü anlatan ses. Ekranda görünmez.",
+    "kisilik": "Sıcak, derin, biraz muzip. İzleyiciye 'sen' diye seslenir.",
+    "ses_notu": "Derin erkek anlatıcı sesi (Kaan). Sakin başlar, soruda merak, çağrıda heyecan.",
+    "ses": {
+      "voice_id": "BoQveRHoFOxNaNj86bBs",
+      "ad": "Kaan",
+      "model": "eleven_v4",
+      "yedek_modeller": [
+        "eleven_v3",
+        "eleven_multilingual_v2"
+      ],
+      "ayar": {
+        "stability": 0.45,
+        "similarity_boost": 0.8,
+        "style": 0.35,
+        "speed": 1.05
+      }
+    },
+    "kart": [
+      "Her bölümü anlatan ses (Kaan).",
+      "Sıcak, derin, biraz muzip."
+    ]
+  },
+  "kurucu": {
+    "ad": "Kurucu",
+    "ad_notu": "Adını izleyiciler 1. bölümde seçer: Kerem, Arda ya da Tolga.",
+    "yas": "25 civarı",
+    "rol": "Yorumistan'ın ilk insanı. Her kararı izleyiciler verir.",
+    "gorunus": "Dağınık koyu kahve saç, kısa sakal, pas turuncusu tunik, ip kemer, zeytin pantolon, sargılı ayaklar.",
+    "kisilik": "Cesur ama biraz sakar. Meraklı, kolay pes etmez.",
+    "ses_notu": "Şimdilik konuşmuyor, anlatıcı onu anlatıyor. İleride genç, sıcak bir erkek sesi.",
+    "kart": [
+      "Adını 1. bölümde sen seçeceksin.",
+      "Cesur ama biraz sakar."
+    ]
+  },
+  "kopek": {
+    "ad": "Köpek",
+    "ad_notu": "Adını izleyiciler koyacak (dost olursa).",
+    "yas": "Genç",
+    "rol": "Vadideki ilk dost. 'Bir köpek' bölümünde çıkar.",
+    "gorunus": "Siyah sırt, beyaz göğüs ve burun, tek kulağı düşük. Dost olunca boynunda turuncu bez.",
+    "kisilik": "Ürkek başlar, sonra çok sadık.",
+    "ses_notu": "Konuşmaz; havlama ve inleme sesleri.",
+    "kart": [
+      "Dost olursa adını sen koyacaksın.",
+      "Ürkek başlar, sonra çok sadık."
+    ]
+  },
+  "yolcu": {
+    "ad": "Yolcu",
+    "ad_notu": "Adını izleyiciler koyacak (2. aşamada).",
+    "yas": "30 civarı",
+    "rol": "Uzaktaki dumanın sahibi. Köy aşamasını başlatan ikinci insan.",
+    "gorunus": "Uzun kestane saç omuzların arkasında, deniz mavisi kapüşonlu pelerin, yan çanta, yürüyüş sopası.",
+    "kisilik": "Bilgili, temkinli, eski yolları bilir.",
+    "ses_notu": "İleride sakin, net bir kadın sesi. Şimdilik anlatıcı anlatıyor.",
+    "kart": [
+      "Uzaktaki dumanın sahibi.",
+      "Eski yolları bilir, temkinli."
+    ]
+  }
+}

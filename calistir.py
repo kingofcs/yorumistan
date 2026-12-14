@@ -1,0 +1,404 @@
+"""Yorumistan saatlik çalıştırıcı. GitHub Actions her saat bunu çalıştırır.
+
+  python kod/calistir.py             -> deneme: hiçbir şey paylaşmaz, ne yapacağını yazar
+  CANLI=1 python kod/calistir.py     -> gerçek çalışma (GitHub Actions bunu kullanır)
+  python kod/calistir.py --kontrol   -> anahtarları ve hesapları sadece okuyarak sınar
+  python kod/calistir.py --ornek     -> Bölüm 1'i sadece bilgisayarda üretir (ornek/ klasörüne)
+"""
+import os
+import sys
+import traceback
+from datetime import datetime, timedelta
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import fikirler  # noqa: E402
+import kalite  # noqa: E402
+import motor  # noqa: E402
+import oylar as oy  # noqa: E402
+import sehir  # noqa: E402
+import seslendirme  # noqa: E402
+
+KOK = motor.KOK
+CIKTI = KOK / "cikti"
+CANLI = os.environ.get("CANLI") == "1"
+
+CEVAPLAR_FIKIR = [
+    "\"{fikir}\" dedin, not ettim. Şu an en çok söylenen: {lider}.",
+    "Fikrin sayıldı: {fikir}. Bakalım Yorumistan ne diyecek.",
+    "Not edildi! \"{fikir}\" diyenler şu an {sira}. sırada.",
+    "Yorumistan seni duydu: {fikir}.",
+    "{fikir}, güzel fikir. Sayıldı!",
+]
+CEVAPLAR_ISIM = [
+    "{isim} önerin sayıldı!",
+    "{isim} not edildi. Şu an en çok söylenen isim: {lider}.",
+    "Güzel isim: {isim}. Bakalım kaç kişi aynı şeyi diyecek.",
+]
+CEVAPLAR_DISI = [
+    "Teşekkürler! Sence {kurucu} şimdi ne yapmalı? Fikrini yaz, sayalım.",
+    "Kararı sen ver: {kurucu} ne yapsın, yorumuna yaz.",
+]
+CEVAPLAR_IMKANSIZ = [
+    "Yorumistan'da henüz böyle bir şey yok. {kurucu} elindekilerle ne yapabilir sence?",
+    "Keşke! Ama vadide bu yok. Başka ne yapabilir sence?",
+]
+CTA_YOL = "Fikrini yorumlara yaz. En çok söylenen fikir olur."
+CTA_ISIM = "Önerdiğin ismi yorumlara yaz. En çok söylenen isim olur."
+PLATFORMLAR = ("youtube", "tiktok", "instagram")
+
+
+def log(*a):
+    print(datetime.now().strftime("%H:%M"), *a, flush=True)
+
+
+def simdi():
+    return datetime.now(ZoneInfo("Europe/Istanbul"))
+
+
+def zaman(s):
+    return datetime.fromisoformat(s)
+
+
+# ------------------------------------------------------------------ yayın
+
+def cta(soru):
+    return CTA_ISIM if soru.get("tur") == "isim" else CTA_YOL
+
+
+def aciklama(d, bolum, soru):
+    satirlar = [f"Yorumistan · Bölüm {bolum}: {soru['baslik']}", "", soru["soru"], "", cta(soru),
+                "Bölüm 1'den başlamak için profile bak.", "", " ".join(motor.ayarlar()["hashtagler"])]
+    return "\n".join(satirlar)
+
+
+def yayinla(d, cfg, video, kapak, story, bolum, soru, tur="bolum"):
+    """Videoyu bir sonraki yayın saatine açık platformlara (Zernio üzerinden) planlar. Deneme modunda sadece yazar."""
+    dolu = [d["aktif"]["yayin"]] if d.get("aktif") else []
+    an = motor.sonraki_yayin(cfg, simdi(), dolu)
+    metin = aciklama(d, bolum, soru) if tur == "bolum" else (
+        f"Yorumistan · Bölüm {bolum} kararı hâlâ sende!\n\n{soru['soru']}\n\n{cta(soru)}\n"
+        + " ".join(cfg["hashtagler"]))
+    kayit = {"yayin": an.isoformat(), "zernio": None, "video_url": None}
+    if not CANLI:
+        log(f"[deneme] {tur} {bolum} -> {an:%d.%m %H:%M} planlanırdı. Video: {video}")
+        return kayit
+    from zernio import Zernio
+    z = Zernio()
+    hesaplar = acik_hesaplar(cfg)
+    p = cfg["platformlar"]
+    video_url = z.yukle(video)
+    story_url = None
+    if story and hesaplar.get("instagram") and p["instagram"].get("story"):
+        story_url = z.yukle(story, "image/jpeg")
+    yt = None
+    if hesaplar.get("youtube"):
+        etiket = f"Bölüm {bolum}" + (" (hatırlatma)" if tur == "hatirlatma" else "")
+        yt = {"baslik": f"Yorumistan {etiket}: {soru['soru']} #shorts",
+              "kategori": p["youtube"].get("kategori", "20"),
+              "etiketler": ["yorumistan", "oyun", "şehir kurma", "sen karar ver"],
+              "kapak_url": z.yukle(kapak, "image/jpeg") if kapak else None}
+    g = z.planla(metin, video_url, an.astimezone(ZoneInfo("UTC")).strftime("%Y-%m-%dT%H:%M:%SZ"), hesaplar,
+                 story_url=story_url, anahtar=f"yorumistan-{tur}-{bolum}", youtube=yt)
+    kayit["zernio"] = (g.get("post") or g).get("id") or g.get("_id")
+    kayit["video_url"] = video_url
+    log(f"{tur} {bolum} planlandı: {an:%d.%m %H:%M}", kayit)
+    return kayit
+
+
+def acik_hesaplar(cfg):
+    """Açık platformların Zernio hesap kimlikleri. Doldurulmamış kimlik varsa durur."""
+    p = cfg["platformlar"]
+    hesaplar = {k: p[k]["zernio_hesap_id"] for k in PLATFORMLAR if p.get(k, {}).get("acik")}
+    if not hesaplar:
+        raise RuntimeError("ayarlar.json içinde açık platform yok.")
+    eksik = [k for k, h in hesaplar.items() if not h or h.startswith("BURAYA")]
+    if eksik:
+        raise RuntimeError(f"ayarlar.json içindeki Zernio hesap kimlikleri doldurulmamış: {', '.join(eksik)}")
+    return hesaplar
+
+
+def uret_ve_planla(d, cfg, bolum, onceki, soru, esik):
+    sehir.araclari_hazirla()
+    CIKTI.mkdir(exist_ok=True)
+    video = CIKTI / f"bolum-{bolum:03d}.mp4"
+    kapak = CIKTI / f"bolum-{bolum:03d}-kapak.jpg"
+    story = CIKTI / f"bolum-{bolum:03d}-story.jpg"
+    if bolum == 1:
+        ses = seslendirme.anlatim(seslendirme.bolum1_metni(soru), 36.0, d, cfg, log)
+        sehir.bolum1_videosu(d, soru, esik, video, kapak=kapak, anlatim=ses)
+    else:
+        ses = seslendirme.anlatim(seslendirme.bolum_metni(bolum, onceki, soru), 38.0, d, cfg, log)
+        sehir.bolum_videosu(d, bolum, onceki, soru, esik, video, kapak=kapak, anlatim=ses)
+    sehir.story_gorseli(kapak, bolum, story)
+    sorunlar = kalite.kontrol(video)
+    if sorunlar:
+        raise RuntimeError(f"Bölüm {bolum} kalite kontrolünden geçmedi: {sorunlar}")
+    kayit = yayinla(d, cfg, video, kapak, story, bolum, soru)
+    kayit.update({"bolum": bolum, "soru": soru, "esik": esik, "oylar": [0] * len(soru["secenekler"]),
+                  "isimler": {}, "siniflar": {}, "oy_veren": 0, "islenen": [], "sabit_yorum": False,
+                  "hatirlatma": None})
+    d.setdefault("arsiv", []).append({"bolum": bolum, "baslik": soru["baslik"], "yayin": kayit["yayin"],
+                                      "video_url": kayit.get("video_url"), "dosya": str(video.relative_to(KOK))})
+    return kayit
+
+
+# ------------------------------------------------------------------ yorumlar
+
+def yorumlari_topla(a, cfg):
+    if not CANLI:
+        return []
+    from zernio import Zernio, yorum_sadele
+    z, hepsi = Zernio(), []
+    hesaplar = acik_hesaplar(cfg)
+    for kayit in [a] + ([a["hatirlatma"]] if a.get("hatirlatma") else []):
+        if kayit.get("zernio"):
+            for plat, hid in hesaplar.items():
+                for ham in z.yorumlar(kayit["zernio"], hid):
+                    hepsi.append(yorum_sadele(ham, plat))
+    return hepsi
+
+
+def lider(a):
+    if a["soru"].get("tur") == "isim":
+        return max(a["isimler"].items(), key=lambda x: x[1])[0] if a.get("isimler") else "henüz yok"
+    if not any(a["oylar"]):
+        return "henüz yok"
+    return oy.kucuk(a["soru"]["secenekler"][max(range(len(a["oylar"])), key=lambda i: a["oylar"][i])])
+
+
+def cevap_metni(a, sinif, sira_no, kurucu):
+    """Yorumun sınıfına göre kısa cevap. Küfür, reklam ve şaka yorumlarına cevap yok (None)."""
+    tur = sinif.get("tur")
+    if tur == "fikir" and sinif.get("yol") is not None:
+        sira = sorted(range(len(a["oylar"])), key=lambda i: -a["oylar"][i]).index(sinif["yol"]) + 1
+        fikir = oy.kucuk((sinif.get("fikir") or a["soru"]["secenekler"][sinif["yol"]]).strip().strip('"'))
+        return CEVAPLAR_FIKIR[sira_no % len(CEVAPLAR_FIKIR)].format(fikir=fikir, lider=lider(a), sira=sira)
+    if tur == "isim" and sinif.get("isim"):
+        return CEVAPLAR_ISIM[sira_no % len(CEVAPLAR_ISIM)].format(isim=sinif["isim"], lider=lider(a))
+    if tur == "konu_disi":
+        return CEVAPLAR_DISI[sira_no % len(CEVAPLAR_DISI)].format(kurucu=kurucu)
+    if tur == "imkansiz":
+        return CEVAPLAR_IMKANSIZ[sira_no % len(CEVAPLAR_IMKANSIZ)].format(kurucu=kurucu)
+    return None
+
+
+def etkilesim(a, yorumlar, cfg, kurucu, yz_bekle=False):
+    """Yeni yorumları beğenir ve kısa bir cevap yazar (saatlik sınırla).
+    yz_bekle: yapay zekâ açıkken, henüz yapay zekânın okumadığı yorumlara cevap sonraki saate kalır."""
+    islenen = set(a["islenen"])
+    butce = cfg["saatlik_en_fazla_cevap"]
+    z = None
+    if CANLI:
+        from zernio import Zernio
+        z = Zernio()
+    for y in sorted(yorumlar, key=lambda y: y.get("zaman") or ""):
+        if not y.get("id") or y["id"] in islenen or y.get("cevaplandi"):
+            continue
+        if butce <= 0:
+            break
+        sinif = a["siniflar"].get(y["id"]) or {}
+        if yz_bekle and sinif.get("kaynak") == "kelime":
+            continue
+        metin = cevap_metni(a, sinif, len(islenen), kurucu)
+        islenen.add(y["id"])
+        if metin is None:
+            continue
+        begen = sinif.get("tur") in ("fikir", "isim")
+        try:
+            if CANLI:
+                if begen and cfg["platformlar"].get(y["platform"], {}).get("begeni") and not y.get("begenildi"):
+                    try:
+                        z.begen(y["id"])
+                    except RuntimeError as e:
+                        log("beğeni olmadı:", e)
+                z.cevapla(y["id"], metin)
+            else:
+                log(f"[deneme] {y['platform']} @{y['yazar']}: '{y['metin'][:40]}' -> '{metin}'")
+            butce -= 1
+        except Exception as e:  # noqa: BLE001
+            log("cevap olmadı:", e)
+    a["islenen"] = sorted(islenen)[-3000:]
+
+
+def sabit_yorum(a, cfg):
+    """Yayına girdikten sonra soruyu yorum olarak yazar ve sabitlemeyi dener."""
+    if a.get("sabit_yorum") or simdi() < zaman(a["yayin"]) + timedelta(minutes=10):
+        return
+    metin = f"{a['soru']['soru']} {cta(a['soru'])}"
+    if CANLI:
+        from zernio import Zernio
+        p = cfg["platformlar"]
+        if a.get("zernio"):
+            for plat, hid in acik_hesaplar(cfg).items():
+                if p[plat].get("sabit_yorum"):
+                    try:
+                        Zernio().yorum_yaz(a["zernio"], hid, metin, sabitle=True)
+                    except RuntimeError as e:
+                        log(f"{plat} sabit yorum olmadı:", e)
+    else:
+        log("[deneme] sabit yorum:", metin)
+    a["sabit_yorum"] = True
+
+
+# ------------------------------------------------------------------ akış
+
+def ilk_uc(a):
+    """Videonun "Siz bunları dediniz" kartı için en çok söylenen 3 fikir: [(etiket, kişi)]."""
+    if a["soru"].get("tur") == "isim":
+        liste = sorted(a.get("isimler", {}).items(), key=lambda x: (-x[1], x[0]))
+    else:
+        liste = sorted(zip(a["soru"]["secenekler"], a["oylar"]), key=lambda x: -x[1])
+    return [(e, n) for e, n in liste if n > 0][:3]
+
+
+def sonraki_bolum(d, cfg, a, kader=False):
+    onceki_soru = a["soru"]
+    tohum = f"{d['zar_tohumu']}:{a['bolum']}:kazanan"
+    isim = None
+    if onceki_soru.get("tur") == "isim":
+        isim, beraberlik = oy.kazanan_isim(a.get("isimler", {}), tohum)
+        kazanan = 0
+        if isim is None:  # kimse isim yazmadı: yedek isimlerden zar
+            kazanan, beraberlik = oy.kazanan([0] * len(onceki_soru["secenekler"]), tohum)
+    else:
+        kazanan, beraberlik = oy.kazanan(a["oylar"], tohum)
+    ilk = ilk_uc(a)
+    d["bolum"] = a["bolum"]
+    sonuc = motor.kazanani_uygula(d, onceki_soru["id"], kazanan, dict(ilk), isim=isim)
+    d["esik_gecmisi"].append(a["oy_veren"])
+    d["esik"] = motor.yeni_esik(d, cfg, kader=kader)
+    bolum = a["bolum"] + 1
+    d["bolum"] = bolum
+    soru = motor.soru_hazirla(d)
+    kazanan_etiket = sonuc["etiket"]
+    kanca = f"En çok \"{oy.kucuk(kazanan_etiket) if not isim else kazanan_etiket}\" dediniz. Peki ne oldu?"
+    if kader:
+        kanca = "Yeterince fikir gelmedi. Kaderi zar belirledi."
+    onceki = {"kanca": kanca, "fikirler": ilk, "toplam": a["oy_veren"], "kazanan_etiket": kazanan_etiket,
+              "beraberlik": beraberlik or (kader and a["oy_veren"] == 0),
+              "sonuc": sonuc["sonuc"], "ozet": motor.ozet_satiri(d), "kader": kader}
+    log(f"Bölüm {a['bolum']} kararı: {kazanan_etiket} ({ilk}) -> Bölüm {bolum} üretiliyor")
+    d["bekleyen"] = uret_ve_planla(d, cfg, bolum, onceki, soru, d["esik"])
+
+
+def hatirlatma(d, cfg, a):
+    sehir.araclari_hazirla()
+    CIKTI.mkdir(exist_ok=True)
+    video = CIKTI / f"hatirlatma-{a['bolum']:03d}.mp4"
+    ses = seslendirme.anlatim(seslendirme.hatirlatma_metni(d), 12.0, d, cfg, log)
+    sehir.hatirlatma_videosu(d, a["bolum"], a["soru"], ilk_uc(a), a["oy_veren"], a["esik"], video, anlatim=ses)
+    sorunlar = kalite.kontrol(video, en_az_sn=8)
+    if sorunlar:
+        raise RuntimeError(f"Hatırlatma kalite kontrolünden geçmedi: {sorunlar}")
+    a["hatirlatma"] = yayinla(d, cfg, video, None, None, a["bolum"], a["soru"], tur="hatirlatma")
+
+
+def calistir():
+    d, cfg = motor.durum_oku(), motor.ayarlar()
+    an = simdi()
+    if d["bekleyen"] and an >= zaman(d["bekleyen"]["yayin"]):
+        d["aktif"], d["bekleyen"] = d["bekleyen"], None
+        log(f"Bölüm {d['aktif']['bolum']} yayında, oylar sayılıyor.")
+    a = d["aktif"]
+    if a is None:
+        if d["bolum"] == 0 and not d["bekleyen"]:
+            d["bolum"] = 1
+            soru = motor.soru_hazirla(d)
+            d["bekleyen"] = uret_ve_planla(d, cfg, 1, None, soru, d["esik"])
+        motor.durum_yaz(d)
+        return
+    if "yollar" not in a["soru"]:  # eski sürümden kalan kayıt
+        a["soru"] = motor.soru_hazirla(d, a["soru"]["id"])
+    a.setdefault("siniflar", {})
+    a.setdefault("isimler", {})
+    sabit_yorum(a, cfg)
+    yorumlar = yorumlari_topla(a, cfg)
+    hesap_adlari = [cfg["oyun_adi"].lower(), "yorumistan", "yorumistantr"]
+    sy = fikirler.Siniflayici(cfg, d, log)
+
+    def sinifla_ve_say(zorla=False):
+        sy.siniflandir(a["soru"], yorumlar, a["siniflar"], kayit=a, zorla=zorla, simdi=an)
+        if a["soru"].get("tur") == "isim":
+            a["isimler"], a["oy_veren"] = oy.say_isim(yorumlar, a["siniflar"], hesap_adlari)
+            log(f"Bölüm {a['bolum']}: {a['oy_veren']}/{a['esik']} kişi isim önerdi {a['isimler']}")
+        else:
+            a["oylar"], a["oy_veren"], _ = oy.say(yorumlar, a["siniflar"], len(a["soru"]["yollar"]), hesap_adlari)
+            log(f"Bölüm {a['bolum']}: {a['oy_veren']}/{a['esik']} kişi fikir yazdı {a['oylar']}")
+
+    sinifla_ve_say()
+    yas = (an - zaman(a["yayin"])).total_seconds() / 3600
+    karar_ani = not d["bekleyen"] and (a["oy_veren"] >= a["esik"] or yas >= cfg["kader_saat"])
+    if karar_ani and sy.acik and any(s.get("kaynak") == "kelime" for s in a["siniflar"].values()):
+        sinifla_ve_say(zorla=True)  # karar vermeden önce bekleyen yorumları da yapay zekâya okut
+    etkilesim(a, yorumlar, cfg, d.get("kurucu") or "Kurucu", yz_bekle=sy.acik)
+    if not d["bekleyen"]:
+        if a["oy_veren"] >= a["esik"]:
+            sonraki_bolum(d, cfg, a)
+        elif yas >= cfg["kader_saat"]:
+            sonraki_bolum(d, cfg, a, kader=True)
+        elif yas >= cfg["hatirlatma_saat"] and not a.get("hatirlatma"):
+            hatirlatma(d, cfg, a)
+    motor.durum_yaz(d)
+    try:
+        import derleme
+        if derleme.zamani_mi(d, cfg, simdi()):
+            derleme.haftalik(d, cfg, simdi(), CANLI, log)
+            motor.durum_yaz(d)
+    except Exception:  # noqa: BLE001  derleme olmazsa oyun etkilenmesin
+        log("haftalık derleme olmadı:\n" + traceback.format_exc())
+
+
+def kontrol():
+    from zernio import Zernio
+    print("Zernio hesapları (kimliği ayarlar.json'a yazılacak olanı seç):")
+    for h in (Zernio().hesaplar().get("data") or []):
+        print("  ", h.get("platform"), h.get("username") or h.get("name") or h.get("displayName"), "id:", h.get("id"))
+    paket, kalan = seslendirme.kalan_kredi()
+    print("ElevenLabs:", f"{paket} paketi, kalan kredi {kalan}" if kalan is not None else "anahtar yok ya da çalışmıyor (videolar altyazıyla çıkar)")
+    if os.environ.get("ANTHROPIC_API_KEY"):
+        d = motor.durum_oku()
+        soru = motor.soru_hazirla(d, "ilk_gece")
+        ornek_yorumlar = [{"id": "k1", "metin": "bence hemen ateş yaksın"},
+                          {"id": "k2", "metin": "mağara bulsun orda uyusun"},
+                          {"id": "k3", "metin": "devamı ne zaman gelecek"}]
+        sonuc = fikirler.Siniflayici(motor.ayarlar(), {}, print).siniflandir(soru, ornek_yorumlar, {})
+        print("Yapay zekâ:", ", ".join(f"{y['metin']!r} -> {sonuc[y['id']].get('fikir') or sonuc[y['id']]['tur']} "
+                                        f"({sonuc[y['id']]['kaynak']})" for y in ornek_yorumlar))
+    else:
+        print("Yapay zekâ: ANTHROPIC_API_KEY yok, yorumlar kelime eşleştirmesiyle sayılır.")
+    print("Tamam: anahtarlar çalışıyor. YouTube hesap kimliğini ayarlar.json'a yaz.")
+
+
+def ornek():
+    d = motor.durum_oku()
+    d["bolum"] = 1
+    soru = motor.soru_hazirla(d)
+    hedef = KOK / "ornek"
+    hedef.mkdir(exist_ok=True)
+    import karakterler
+    karakterler.karakter_karti(hedef / "karakter-karti.png", sehir.font)
+    ses = seslendirme.anlatim(seslendirme.bolum1_metni(soru), 36.0, d, motor.ayarlar(), print)
+    sehir.bolum1_videosu(d, soru, d["esik"], hedef / "bolum-001.mp4", kapak=hedef / "bolum-001-kapak.jpg", anlatim=ses)
+    sehir.story_gorseli(hedef / "bolum-001-kapak.jpg", 1, hedef / "bolum-001-story.jpg")
+    print("Sorunlar:", kalite.kontrol(hedef / "bolum-001.mp4") or "yok")
+
+
+if __name__ == "__main__":
+    try:
+        if "--kontrol" in sys.argv:
+            kontrol()
+        elif "--ornek" in sys.argv:
+            ornek()
+        else:
+            if not CANLI:
+                log("Deneme modu: hiçbir şey paylaşılmaz. Gerçek çalışma için CANLI=1.")
+            calistir()
+    except Exception:
+        hata = traceback.format_exc()
+        (KOK / "veri").mkdir(exist_ok=True)
+        with open(KOK / "veri" / "hatalar.log", "a", encoding="utf-8") as f:
+            f.write(f"--- {datetime.now().isoformat()}\n{hata}\n")
+        print(hata)
+        sys.exit(1)  # GitHub Actions başarısız olunca sana e-posta atar
