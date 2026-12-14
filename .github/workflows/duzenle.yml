@@ -1,0 +1,23 @@
+name: Yorumistan klasorleri duzenle
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  duzenle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dosyalari klasorlere tasi
+        run: |
+          tasi () { d=$1; shift; mkdir -p "$d"; for f in "$@"; do if [ -f "$f" ]; then git mv "$f" "$d/$f"; echo "$f -> $d/"; else echo "YOK: $f"; fi; done; }
+          tasi kod calistir.py derleme.py fikir_deneme.py fikirler.py kalite.py karakterler.py motor.py oylar.py sehir.py seslendirme.py zernio.py
+          tasi veri durum.json karakterler.json kartlar.json
+          tasi ornek bolum-001-kapak.jpg bolum-001-story.jpg bolum-001.mp4 bolum-002-kapak.jpg bolum-002.mp4 karakter-karti.png
+          tasi kanal banner.png kanal_gorselleri.py onizleme-profil-2.png onizleme.png profil-a-kurucu.png profil-b-yorum-balonu.png profil-c-ada.png profil-d-yol-ayrimi.png profil-e-arma.png profil_yeni.py
+          git config user.name "yorumistan-bot"
+          git config user.email "yorumistan-bot@users.noreply.github.com"
+          git commit -m "Dosyalari klasorlere tasi" && git push
