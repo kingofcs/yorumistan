@@ -3,7 +3,7 @@
   "zar_tohumu": 20261213,
   "asama": 1,
   "gun": 1,
-  "bolum": 1,
+  "bolum": 0,
   "kurucu": null,
   "vadi": null,
   "nufus": 1,
@@ -20,84 +20,9 @@
   "esik_gecmisi": [],
   "siradaki_soru": "uyanis",
   "aktif": null,
-  "bekleyen": {
-    "yayin": "2026-12-15T13:00:00+03:00",
-    "zernio": "6b20636567fbdae28d99e916",
-    "video_url": "https://media.zernio.com/temp/1797284704039_d2d1fa7c3a657ab6_bolum-001.mp4",
-    "ilk_yorum": true,
-    "bolum": 1,
-    "soru": {
-      "id": "uyanis",
-      "baslik": "Uyanış",
-      "soru": "Kurucunun adı ne olsun?",
-      "tur": "isim",
-      "secenekler": [
-        "Kerem",
-        "Arda",
-        "Tolga"
-      ],
-      "kelimeler": [
-        [
-          "kerem"
-        ],
-        [
-          "arda"
-        ],
-        [
-          "tolga"
-        ]
-      ],
-      "yollar": [
-        {
-          "etiket": "Kerem",
-          "aciklama": "Kimse isim yazmazsa zarla seçilen yedek isim.",
-          "kelimeler": [
-            "kerem"
-          ]
-        },
-        {
-          "etiket": "Arda",
-          "aciklama": "Kimse isim yazmazsa zarla seçilen yedek isim.",
-          "kelimeler": [
-            "arda"
-          ]
-        },
-        {
-          "etiket": "Tolga",
-          "aciklama": "Kimse isim yazmazsa zarla seçilen yedek isim.",
-          "kelimeler": [
-            "tolga"
-          ]
-        }
-      ]
-    },
-    "esik": 10,
-    "oylar": [
-      0,
-      0,
-      0
-    ],
-    "isimler": {},
-    "siniflar": {},
-    "oy_veren": 0,
-    "islenen": [],
-    "sabit_yorum": true,
-    "hatirlatma": null
-  },
+  "bekleyen": null,
   "kullanilan_kartlar": [],
   "gecmis": [],
   "derlemeler": [],
-  "arsiv": [
-    {
-      "bolum": 1,
-      "baslik": "Uyanış",
-      "yayin": "2026-12-15T13:00:00+03:00",
-      "video_url": "https://media.zernio.com/temp/1797284704039_d2d1fa7c3a657ab6_bolum-001.mp4",
-      "dosya": "cikti/bolum-001.mp4"
-    }
-  ],
-  "ses_kullanim": {
-    "ay": "2026-12",
-    "harf": 239
-  }
+  "arsiv": []
 }
