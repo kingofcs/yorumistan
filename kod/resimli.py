@@ -47,8 +47,11 @@ SONUC_HAVASI = {"ilk_gece": "gece", "firtina": "firtina"}
 YER = {"kurucu": (0.30, 0.905), "kopek": (0.72, 0.915), "yolcu": (0.80, 0.895),
        "ates": (0.52, 0.875), "barinak": (0.86, 0.845), "kuyu": (0.12, 0.86)}
 # Pozların ayakta duran Kerem'e göre boyu (oturan, diz çöken, yatan daha kısa görünür)
-POZ_BOY = {"uyanis": 0.60, "ates-basinda": 0.58, "ates-yakiyor": 0.66, "uyuyor": 0.30, "su-iciyor": 0.55,
-           "korkmus": 0.62, "insa": 0.72, "odun": 0.98, "sevincli": 1.08, "lider": 1.0}
+POZ_BOY = {"uyanis": 0.60, "ates-basinda": 0.58, "ates-yakiyor": 0.66, "uyuyor": 0.33, "su-iciyor": 0.62,
+           "korkmus": 0.66, "insa": 0.72, "odun": 1.0, "sevincli": 1.08, "lider": 1.0, "balta": 1.0,
+           "el-sallar": 1.04, "isaret": 0.96, "mizrak": 0.98, "olta": 1.2, "yuruyor": 1.0}
+# Havada duran pozlar: ayak yerden bu oranda (figür boyuna göre) yukarıda, gölge yerde kalır
+POZ_HAVA = {"sevincli": 0.10}
 BOY = {"kurucu": 0.285, "kopek": 0.15, "yolcu": 0.28, "ates": 0.12, "barinak": 0.16, "kuyu": 0.11}
 
 
@@ -218,6 +221,8 @@ class ResimliSahne:
             self._koy(img, self.figur("kopek", "oturuyor", hava), YER["kopek"])
         # kurucu: görünürlük (uyanış), poz, nefes
         poz = insan_durumu.get("poz") or "ayakta"
+        if poz == "ayakta" and self.asama >= 5 and _bul("kurucu-lider"):
+            poz = "lider"                  # şehir ve ülke aşamasında Kerem saygın bir lider
         aci = insan_durumu.get("aci", 0)
         x = YER["kurucu"][0] * DW + insan_durumu.get("dx", 0) * 0.6
         y = YER["kurucu"][1] * DH - insan_durumu.get("bob", 0)
@@ -235,7 +240,12 @@ class ResimliSahne:
                 continue
             nefes = 1 + 0.006 * math.sin(t * 2.4)
             f2 = fig.resize((fig.width, int(fig.height * nefes)), Image.BILINEAR)
-            self._koy(img, self._saydam(f2, oran), (x / DW, y / DH), golge=oran)
+            hava_payi = POZ_HAVA.get(poz, 0) * f2.height * (0.8 + 0.2 * abs(math.sin(t * 5)))
+            if hava_payi:
+                self._golge(img, x, y, f2.width, oran * 0.7)
+                self._koy(img, self._saydam(f2, oran), (x / DW, (y - hava_payi) / DH), golge=0)
+            else:
+                self._koy(img, self._saydam(f2, oran), (x / DW, y / DH), golge=oran)
             if ust is None or oran > ust[1]:
                 ust = (f2, oran)
         if ust and insan_durumu.get("soru"):
@@ -254,6 +264,12 @@ class ResimliSahne:
         g = g.filter(ImageFilter.GaussianBlur(8))
         img.alpha_composite(g, (int(x - g.width / 2), int(y - 22)))
         img.alpha_composite(fig, (int(x - fig.width / 2), int(y - fig.height)))
+
+    def _golge(self, img, x, y, gen, oran):
+        g = Image.new("RGBA", (int(gen * 0.8), 40), (0, 0, 0, 0))
+        ImageDraw.Draw(g).ellipse((0, 0, g.width - 1, 39), fill=(20, 30, 15, int(90 * oran)))
+        g = g.filter(ImageFilter.GaussianBlur(8))
+        img.alpha_composite(g, (int(x - g.width / 2), int(y - 22)))
 
     def _baloncuk(self, img, bx, by, s):
         d = ImageDraw.Draw(img)
