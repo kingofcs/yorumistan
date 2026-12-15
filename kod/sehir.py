@@ -587,10 +587,19 @@ def bolum1_kare(sahne, durum, soru, esik, t):
     img, lux = sahne.arka_plan(p, t)
     # insan: yatıyor -> doğruluyor -> birkaç adım
     aci = 90 * (1 - kolay(aralik(t, 7.5, 9.5)))
-    dx = 40 * kolay(aralik(t, 10, 12.5))
-    bob = 4 * abs(math.sin(t * 9)) if 10 < t < 12.5 else 0
+    # yürüyüş: 10-13.4 sn arası sağa yürür; döngü kareleri alınan yola bağlı, ayaklar yerde kaymaz
+    YB, YS = 10.0, 13.4
+    yurur = YB <= t < YS
+    u = aralik(t, YB, YS)
+    yol = u * u * (3 - 2 * u)
+    dx = 640 * yol                                  # sahnede ~0.33 ekran genişliği
+    adim_px = resimli.DH * resimli.BOY["kurucu"] * resimli.ADIM_BOYU["kurucu-yurume"]
+    faz = dx * 0.6 / adim_px
+    bob, egim = 0, 0
     soru_bal = kolay(aralik(t, 18, 18.6)) if t < 34 else 0
-    img = sahne.nesneler(img, lux, t, {"aci": aci, "dx": dx, "bob": bob, "soru": soru_bal})
+    img = sahne.nesneler(img, lux, t, {"aci": aci, "dx": dx, "bob": bob, "egim": egim, "soru": soru_bal,
+                                       "adim_faz": faz if yurur else None,
+                                       "poz": "yuruyor" if yurur else None})
     d = ImageDraw.Draw(img)
     kuslar(d, t, 8, p)
     # açılış başlığı
@@ -714,7 +723,6 @@ def bolum_karesi(sahne, durum, bolum, onceki, soru, esik, t):
     p = 0.55 + 0.45 * kolay(aralik(t, 0, 8))
     img, lux = sahne.arka_plan(p, t)
     img = sahne.nesneler(img, lux, t, {"soru": kolay(aralik(t, 24, 24.6)) if t < 33 else 0,
-                                       "bob": 3 * abs(math.sin(t * 9)) if 8 < t < 10 else 0,
                                        "poz": "dusunuyor" if t >= 24 else getattr(sahne, "sonuc_pozu", "ayakta")})
     d = ImageDraw.Draw(img)
     kuslar(d, t, 9, p)

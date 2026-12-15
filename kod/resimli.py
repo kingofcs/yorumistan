@@ -14,7 +14,7 @@ import random
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
+from PIL import Image, ImageOps, ImageDraw, ImageEnhance, ImageFilter
 
 import kesici
 
@@ -53,11 +53,17 @@ POZ_BOY = {"uyanis": 0.60, "ates-basinda": 0.58, "ates-yakiyor": 0.66, "uyuyor":
 # Havada duran pozlar: ayak yerden bu oranda (figür boyuna göre) yukarıda, gölge yerde kalır
 POZ_HAVA = {"sevincli": 0.10}
 # Köpek ve Yolcu pozları: dikey boy çarpanı (oturan köpek = 1.0, ayakta Yolcu = 1.0)
-KOPEK_BOY = {"oturuyor": 1.0, "cekingen": 0.66, "kosuyor": 0.8, "uyuyor": 0.5}
+KOPEK_BOY = {"oturuyor": 1.0, "cekingen": 0.66, "kosuyor": 0.8, "uyuyor": 0.5,
+             "yurume-1": 0.8, "yurume-2": 0.8, "yurume-3": 0.8, "yurume-4": 0.8}
 KOPEK_KAY = {"cekingen": (0.09, 0.015), "uyuyor": (0.08, 0.02)}   # geniş pozlar ateşe binmesin: sağa ve öne
 YOLCU_BOY = {"anlatiyor": 0.84}
 KOSARAK_GELIR = ("av", "kiyi", "orman", "nehir")      # bu sonuçlarda köpek koşarak sahneye girer
 GEZI = ("kiyi", "tepe", "nehir", "orman")              # Yolcu haritaya bakar
+# Kurulan yapıların sahnedeki yerleri (sırayla dolar) ve genişlikleri (ekran oranı)
+NESNE_YUVA = [(0.86, 0.835), (0.12, 0.845), (0.68, 0.80), (0.38, 0.79), (0.95, 0.79), (0.05, 0.79)]
+NESNE_GEN = {"barinak": 0.30, "cadir": 0.26, "kuyu": 0.20, "odun": 0.20, "kurutma": 0.26, "yagmur-kabi": 0.20,
+             "kulube": 0.30, "tarla": 0.34, "ahir": 0.32, "degirmen": 0.34, "kopru-ahsap": 0.30, "ev": 0.30,
+             "pazar": 0.40, "demirci": 0.34, "kopru-tas": 0.34, "sur": 0.40, "liman": 0.34, "bayrak": 0.16}
 BOY = {"kurucu": 0.285, "kopek": 0.15, "yolcu": 0.28, "ates": 0.12, "barinak": 0.16, "kuyu": 0.11}
 
 
@@ -105,6 +111,30 @@ def _isikla(fig, hava):
 def _kolay(t):
     t = max(0.0, min(1.0, t))
     return t * t * (3 - 2 * t)
+
+
+# Yürüme döngüleri: <ad>-1..4.png. Sıra: bir adımın kareleri (4. kare 1.'nin benzeri olan döngülerde 3 kare yeter)
+DONGU = {"koylu-coban-yurume": [1, 2, 3], "koylu-yasli-yurume": [1, 2, 3], "koylu-demirci-yurume": [1, 2, 3],
+         "koylu-ciftci-yurume": [1, 2, 3], "koylu-kiz-yurume": [1, 2, 3], "koylu-tuccar-yurume": [1, 2, 3],
+         "kurucu-yurume": [1, 2, 3], "kurucu-lider-yurume": [1, 2, 3], "yolcu-yurume": [1, 2, 3],
+         "kopek-yurume": [1, 2, 3, 4]}
+# Bir adımda figür boyunun ne kadarı yol alınır (ayak yerde kaymasın diye hız buna göre)
+ADIM_BOYU = {"kurucu-yurume": 0.2, "kurucu-lider-yurume": 0.2, "yolcu-yurume": 0.19, "kopek-yurume": 0.3}
+
+
+# Arkadan geçen köylüler: boy (yetişkin = 1), hız çarpanı (yaşlı yavaş)
+KOYLULER = {"koylu-ciftci": (1.0, 1.0), "koylu-demirci": (0.97, 1.0), "koylu-tuccar": (1.0, 0.95),
+            "koylu-yasli": (0.93, 0.6), "koylu-kiz": (0.7, 1.05), "koylu-coban": (0.82, 1.1)}
+
+
+def yurume_karesi(ad, faz):
+    """faz = atılan adım sayısı (ondalıklı). Döngünün o anki karesinin poz adını döndürür (ör. 'yurume-2')."""
+    sira = DONGU.get(ad)
+    if not sira or not _bul(f"{ad}-1"):
+        return None
+    adim_kare = len(sira) if ad != "kopek-yurume" else 2        # köpek: 4 kare = 2 adım (tırıs)
+    k = sira[int(faz * adim_kare) % len(sira)]
+    return f"{ad.split('-', 1)[1]}-{k}"
 
 
 class ResimliSahne:
@@ -230,11 +260,7 @@ class ResimliSahne:
         # ateş (izleyiciler yaktırdıysa)
         if "ates" in self.binalar:
             self._ates(img, t, karanlik)
-        for bina in ("barinak", "kuyu"):
-            if bina in self.binalar:
-                f = self.figur("nesne", bina, hava) if _bul(f"nesne-{bina}") else None
-                if f is not None:
-                    self._koy(img, f, YER[bina])
+        self._nesneler_koy(img, hava)
         # kurucu: görünürlük (uyanış), poz, nefes
         poz = insan_durumu.get("poz") or "ayakta"
         soru_ani = poz == "dusunuyor" or bool(insan_durumu.get("soru"))
@@ -244,9 +270,17 @@ class ResimliSahne:
             f = self.figur("koyluler", kp, hava)
             if f is not None:
                 self._koy(img, f, YER["koyluler"], golge=0.6)
+        if self.koylu_var:
+            self._gecenler(img, t, hava)
         if self.yolcu_var:
             if soru_ani or karanlik > 0.6:
                 yp = "anlatiyor"                       # soruyu Kerem'le konuşuyor / ateş başında
+            elif self.sonuc_sahne == "yolcu" and t < 3.6 and _bul("yolcu-yurume-1"):
+                u = t / 3.6
+                yol = 1 - (1 - u) ** 2
+                yx_gel = 1.2 - (1.2 - YER["yolcu"][0]) * yol      # sağdan gelir
+                adim = (1.2 - yx_gel) * DW / (DH * BOY["yolcu"] * ADIM_BOYU["yolcu-yurume"])
+                yp = yurume_karesi("yolcu-yurume", adim)
             elif self.sonuc_sahne == "yolcu":
                 yp = "el-sallar"
             elif self.sonuc_sahne in GEZI:
@@ -254,6 +288,8 @@ class ResimliSahne:
             else:
                 yp = "ayakta" if _bul("yolcu-ayakta") else "yuruyor"
             yx, yy = YER["yolcu"]
+            if yp.startswith("yurume-"):
+                yx = yx_gel
             self._koy(img, self.figur("yolcu", yp, hava), (yx + (0.04 if yp == "anlatiyor" else 0), yy))
         if self.kopek_var:
             kx, ky = YER["kopek"]
@@ -261,15 +297,25 @@ class ResimliSahne:
                 kp = "uyuyor"
             elif self.sonuc_sahne == "kopek" and t < 9:
                 kp = "cekingen"
-            elif self.sonuc_sahne in KOSARAK_GELIR and t < 3.2 and _bul("kopek-kosuyor"):
-                kp = "kosuyor"                         # soldan koşarak gelir
-                kx = -0.15 + (kx + 0.15) * _kolay(t / 3.2)
+            elif self.sonuc_sahne in KOSARAK_GELIR and t < 3.0 and (_bul("kopek-yurume-1") or _bul("kopek-kosuyor")):
+                # soldan tırısla gelir: sabit hız, yavaşlayarak durur; kareler alınan yola göre ilerler
+                u = t / 3.0
+                yol = 1 - (1 - u) ** 2
+                kx = -0.2 + (kx + 0.2) * yol
+                if _bul("kopek-yurume-1"):
+                    adim = (kx + 0.2) * DW / (DH * BOY["kopek"] * 0.8 * ADIM_BOYU["kopek-yurume"])
+                    kp = yurume_karesi("kopek-yurume", adim)
+                else:
+                    kp = "kosuyor"
             else:
                 kp = "oturuyor"
             dx, dy = KOPEK_KAY.get(kp, (0, 0))
             self._koy(img, self.figur("kopek", kp, hava), (kx + dx, ky + dy))
         if poz == "ayakta" and self.asama >= 5 and _bul("kurucu-lider"):
             poz = "lider"                  # şehir ve ülke aşamasında Kerem saygın bir lider
+        if poz == "yuruyor" and insan_durumu.get("adim_faz") is not None:
+            ad = "kurucu-lider-yurume" if self.asama >= 5 and _bul("kurucu-lider-yurume-1") else "kurucu-yurume"
+            poz = yurume_karesi(ad, insan_durumu["adim_faz"]) or poz
         aci = insan_durumu.get("aci", 0)
         x = YER["kurucu"][0] * DW + insan_durumu.get("dx", 0) * 0.6
         y = YER["kurucu"][1] * DH - insan_durumu.get("bob", 0)
@@ -287,10 +333,16 @@ class ResimliSahne:
                 continue
             nefes = 1 + 0.006 * math.sin(t * 2.4)
             f2 = fig.resize((fig.width, int(fig.height * nefes)), Image.BILINEAR)
+            egim = insan_durumu.get("egim", 0)
+            if egim:                                   # yürürken adım adım hafif sallanma
+                f2 = f2.rotate(egim, resample=Image.BICUBIC, expand=True, center=(f2.width / 2, f2.height))
             hava_payi = POZ_HAVA.get(poz, 0) * f2.height * (0.8 + 0.2 * abs(math.sin(t * 5)))
             if hava_payi:
                 self._golge(img, x, y, f2.width, oran * 0.7)
                 self._koy(img, self._saydam(f2, oran), (x / DW, (y - hava_payi) / DH), golge=0)
+            elif insan_durumu.get("bob"):                 # adımda yükselir, gölge yerde kalır
+                self._golge(img, x, y + insan_durumu["bob"], f2.width, oran)
+                self._koy(img, self._saydam(f2, oran), (x / DW, y / DH), golge=0)
             else:
                 self._koy(img, self._saydam(f2, oran), (x / DW, y / DH), golge=oran)
             if ust is None or oran > ust[1]:
@@ -311,6 +363,63 @@ class ResimliSahne:
         g = g.filter(ImageFilter.GaussianBlur(8))
         img.alpha_composite(g, (int(x - g.width / 2), int(y - 22)))
         img.alpha_composite(fig, (int(x - fig.width / 2), int(y - fig.height)))
+
+    def _nesneler_koy(self, img, hava):
+        """İzleyicilerin kurdurduğu yapılar ve kaynak yığınları: arka sırada, karakterlerin arkasında."""
+        liste = [b for b in self.durum.get("binalar", []) if b != "ates" and _bul(f"nesne-{b}")]
+        if self.asama <= 2:
+            if int(self.durum.get("odun", 0) or 0) > 0 and _bul("nesne-odun"):
+                liste.append("odun")
+            if int(self.durum.get("yiyecek", 0) or 0) > 2 and _bul("nesne-kurutma"):
+                liste.append("kurutma")
+        gorulen = []
+        for b in liste:
+            if b not in gorulen:
+                gorulen.append(b)
+        for i, b in enumerate(gorulen[:len(NESNE_YUVA)]):
+            anahtar = ("yapi", b, hava)
+            if anahtar not in self._fig:
+                f = _figur(f"nesne-{b}", 2000)
+                if f is not None:
+                    gen = DW * NESNE_GEN.get(b, 0.24)
+                    f = _isikla(f.resize((int(gen), int(f.height * gen / f.width)), Image.LANCZOS), hava)
+                self._fig[anahtar] = f
+            f = self._fig[anahtar]
+            if f is not None:
+                self._koy(img, f, NESNE_YUVA[i], golge=0.5)
+
+    def _gecenler(self, img, t, hava):
+        """Köy aşamasından itibaren arkadan 1-2 köylü yürüyerek geçer; kim ve yön bölüme göre değişir."""
+        adlar = [a for a in KOYLULER if _bul(f"{a}-yurume-1")]
+        if not adlar:
+            return
+        b = int(self.durum.get("bolum", 1) or 1)
+        plan = [(adlar[b % len(adlar)], 3.0, b % 2 == 0), (adlar[(b * 3 + 1) % len(adlar)], 15.0, b % 2 == 1)]
+        if len(adlar) < 2 or b % 3 == 0:
+            plan = plan[:1]
+        for ad, bas, saga in plan:
+            boy_k, hiz_k = KOYLULER[ad]
+            yuk = int(DH * BOY["kurucu"] * 0.8 * boy_k)
+            adim_px = yuk * 0.4                                  # arkadakiler gerçek adım boyuyla yürür
+            hiz = adim_px * 1.7 * hiz_k                           # px/sn: saniyede ~1.7 adım
+            yol = (t - bas) * hiz
+            gen = DW * 1.3
+            if yol < 0 or yol > gen:
+                continue
+            x = -0.15 * DW + yol if saga else 1.15 * DW - yol
+            poz = yurume_karesi(f"{ad}-yurume", yol / adim_px)
+            anahtar = ("gecen", ad, poz, yuk, hava, saga)
+            if anahtar not in self._fig:
+                f = _figur(f"{ad}-{poz.replace(ad.split('-', 1)[1] + '-', '')}" if poz else "", yuk)
+                if f is not None:
+                    f = _isikla(f, hava)
+                    if not saga:
+                        f = ImageOps.mirror(f)
+                self._fig[anahtar] = f
+            f = self._fig[anahtar]
+            if f is None:
+                continue
+            self._koy(img, f, (x / DW, 0.862), golge=0.7)
 
     def _golge(self, img, x, y, gen, oran):
         g = Image.new("RGBA", (int(gen * 0.8), 40), (0, 0, 0, 0))
