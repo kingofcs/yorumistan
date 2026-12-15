@@ -17,7 +17,7 @@ GRI_ESIK = 178      # gölge lekesi: bundan açık ve neredeyse renksiz
 RENKSIZ = 24        # en büyük ile en küçük kanal farkı bundan azsa renksiz
 
 
-def kes(img, kutu=None, delik=True, en_az_parca=0.04, kapat=3):
+def kes(img, kutu=None, delik=True, en_az_parca=0.04, kapat=3, golge=True, golge_renk=52, kagit_esik=236, kagit_oran=0.6):
     """img: PIL görsel. kutu: (x0, y0, x1, y1) varsa önce kırpılır.
     delik: kapalı beyaz boşlukları da sil. Döner: kırpılmış RGBA."""
     img = img.convert("RGB")
@@ -42,10 +42,23 @@ def kes(img, kutu=None, delik=True, en_az_parca=0.04, kapat=3):
             toplam = aday.size
             idx = np.arange(1, n + 1)
             boy = ndimage.sum(kalan, etiket, index=idx)
-            kagit = ndimage.sum(en_az > 236, etiket, index=idx)
-            delikler = [i + 1 for i in range(n) if boy[i] > toplam * 0.00015 and kagit[i] / boy[i] > 0.6]
+            kagit = ndimage.sum(en_az > kagit_esik, etiket, index=idx)
+            delikler = [i + 1 for i in range(n) if boy[i] > toplam * 0.00015 and kagit[i] / boy[i] > kagit_oran]
             if delikler:
                 zemin |= np.isin(etiket, delikler)
+
+    if golge:
+        # sulu boya gölge lekesi (bej/gri, mürekkepsiz): zeminden başlayıp yalnız figürün alt kısmına yayıl.
+        # Mürekkep çizgisi yayılmayı durdurur, böylece beyaz pati ve tüyler kalır.
+        leke = (en_az > 150) & (en_az < 233) & (renk < golge_renk) & ~zemin
+        satirlar = np.where((~zemin).any(axis=1))[0]
+        if len(satirlar):
+            alt = satirlar[0] + int((satirlar[-1] - satirlar[0]) * 0.62)
+            leke[:alt] = False
+            leke &= ~ndimage.binary_dilation(en_cok < 125, iterations=3)   # mürekkep çizgisi duvar olsun
+            e2, _ = ndimage.label(leke | zemin)
+            bagli = np.unique(e2[zemin])
+            zemin |= np.isin(e2, bagli[bagli > 0]) & leke
 
     figur = ~zemin
     # küçük kopuk parçaları at

@@ -44,7 +44,7 @@ SORU_HAVASI = {"ilk_gece": "aksam", "firtina": "firtina"}
 SONUC_HAVASI = {"ilk_gece": "gece", "firtina": "firtina"}
 
 # Yerleşim (dünya koordinatı, 0-1). Ayak hizası alt üçte birin içinde.
-YER = {"kurucu": (0.30, 0.905), "kopek": (0.72, 0.915), "yolcu": (0.80, 0.895),
+YER = {"koyluler": (0.55, 0.80), "kurucu": (0.30, 0.905), "kopek": (0.72, 0.915), "yolcu": (0.80, 0.895),
        "ates": (0.52, 0.875), "barinak": (0.86, 0.845), "kuyu": (0.12, 0.86)}
 # Pozların ayakta duran Kerem'e göre boyu (oturan, diz çöken, yatan daha kısa görünür)
 POZ_BOY = {"uyanis": 0.60, "ates-basinda": 0.58, "ates-yakiyor": 0.66, "uyuyor": 0.33, "su-iciyor": 0.62,
@@ -52,6 +52,12 @@ POZ_BOY = {"uyanis": 0.60, "ates-basinda": 0.58, "ates-yakiyor": 0.66, "uyuyor":
            "el-sallar": 1.04, "isaret": 0.96, "mizrak": 0.98, "olta": 1.2, "yuruyor": 1.0}
 # Havada duran pozlar: ayak yerden bu oranda (figür boyuna göre) yukarıda, gölge yerde kalır
 POZ_HAVA = {"sevincli": 0.10}
+# Köpek ve Yolcu pozları: dikey boy çarpanı (oturan köpek = 1.0, ayakta Yolcu = 1.0)
+KOPEK_BOY = {"oturuyor": 1.0, "cekingen": 0.66, "kosuyor": 0.8, "uyuyor": 0.5}
+KOPEK_KAY = {"cekingen": (0.09, 0.015), "uyuyor": (0.08, 0.02)}   # geniş pozlar ateşe binmesin: sağa ve öne
+YOLCU_BOY = {"anlatiyor": 0.84}
+KOSARAK_GELIR = ("av", "kiyi", "orman", "nehir")      # bu sonuçlarda köpek koşarak sahneye girer
+GEZI = ("kiyi", "tepe", "nehir", "orman")              # Yolcu haritaya bakar
 BOY = {"kurucu": 0.285, "kopek": 0.15, "yolcu": 0.28, "ates": 0.12, "barinak": 0.16, "kuyu": 0.11}
 
 
@@ -114,6 +120,8 @@ class ResimliSahne:
         dostlar = durum.get("dostlar", [])
         self.kopek_var = "Köpek" in dostlar
         self.yolcu_var = "Yolcu" in dostlar
+        self.koylu_var = self.asama >= 3 or int(durum.get("nufus", 1) or 1) >= 5
+        self.sonuc_sahne = sonuc_sahne or ""
         poz = SONUC_POZU.get(sonuc_sahne or "", "ayakta")
         if sonuc_sahne == "alet":
             poz = next((v for k, v in ALET_POZU.items() if k in (sonuc_etiket or "").lower()), "ayakta")
@@ -157,13 +165,25 @@ class ResimliSahne:
             else:
                 if kim == "kurucu" and _bul(f"kurucu-{poz}"):
                     yuk = int(yuk * POZ_BOY.get(poz, 1.0))
+                if kim == "kopek" and _bul(f"kopek-{poz}"):
+                    yuk = int(yuk * KOPEK_BOY.get(poz, 1.0))
+                if kim == "yolcu" and _bul(f"yolcu-{poz}"):
+                    yuk = int(yuk * YOLCU_BOY.get(poz, 1.0))
+                if kim == "koyluler":
+                    # grup görseli geniş: genişliği ekranın %64'ü olsun (arkada, uzakta duruyorlar)
+                    p = _bul(f"koyluler-{poz}")
+                    if p:
+                        with Image.open(p) as g:
+                            yuk = int(DW * 0.64 * g.height / g.width)
                 f = _figur(f"{kim}-{poz}", yuk)
             if f is None and kim == "kurucu":
                 f = _figur("kurucu-ayakta", yuk)
             if f is None and kim == "kopek":
                 f = _figur("kopek-oturuyor", yuk)
             if f is None and kim == "yolcu":
-                f = _figur("yolcu-ayakta", yuk)
+                f = _figur("yolcu-ayakta", int(DH * BOY["yolcu"]))
+            if f is None and kim == "koyluler":
+                f = _figur("koyluler-calisiyor", yuk)
             self._fig[anahtar] = _isikla(f, hava)
         return self._fig[anahtar]
 
@@ -215,12 +235,39 @@ class ResimliSahne:
                 f = self.figur("nesne", bina, hava) if _bul(f"nesne-{bina}") else None
                 if f is not None:
                     self._koy(img, f, YER[bina])
-        if self.yolcu_var:
-            self._koy(img, self.figur("yolcu", "ayakta", hava), YER["yolcu"])
-        if self.kopek_var:
-            self._koy(img, self.figur("kopek", "oturuyor", hava), YER["kopek"])
         # kurucu: görünürlük (uyanış), poz, nefes
         poz = insan_durumu.get("poz") or "ayakta"
+        soru_ani = poz == "dusunuyor" or bool(insan_durumu.get("soru"))
+        # köylüler arkada, grup halinde
+        if self.koylu_var:
+            kp = "toplanti" if (soru_ani or karanlik > 0.6) else ("kutlama" if poz == "sevincli" else "calisiyor")
+            f = self.figur("koyluler", kp, hava)
+            if f is not None:
+                self._koy(img, f, YER["koyluler"], golge=0.6)
+        if self.yolcu_var:
+            if soru_ani or karanlik > 0.6:
+                yp = "anlatiyor"                       # soruyu Kerem'le konuşuyor / ateş başında
+            elif self.sonuc_sahne == "yolcu":
+                yp = "el-sallar"
+            elif self.sonuc_sahne in GEZI:
+                yp = "harita"
+            else:
+                yp = "ayakta" if _bul("yolcu-ayakta") else "yuruyor"
+            yx, yy = YER["yolcu"]
+            self._koy(img, self.figur("yolcu", yp, hava), (yx + (0.04 if yp == "anlatiyor" else 0), yy))
+        if self.kopek_var:
+            kx, ky = YER["kopek"]
+            if poz == "uyuyor" or karanlik > 0.7:
+                kp = "uyuyor"
+            elif self.sonuc_sahne == "kopek" and t < 9:
+                kp = "cekingen"
+            elif self.sonuc_sahne in KOSARAK_GELIR and t < 3.2 and _bul("kopek-kosuyor"):
+                kp = "kosuyor"                         # soldan koşarak gelir
+                kx = -0.15 + (kx + 0.15) * _kolay(t / 3.2)
+            else:
+                kp = "oturuyor"
+            dx, dy = KOPEK_KAY.get(kp, (0, 0))
+            self._koy(img, self.figur("kopek", kp, hava), (kx + dx, ky + dy))
         if poz == "ayakta" and self.asama >= 5 and _bul("kurucu-lider"):
             poz = "lider"                  # şehir ve ülke aşamasında Kerem saygın bir lider
         aci = insan_durumu.get("aci", 0)
