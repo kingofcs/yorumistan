@@ -59,6 +59,11 @@ KOPEK_KAY = {"cekingen": (0.09, 0.015), "uyuyor": (0.08, 0.02)}   # geniş pozla
 YOLCU_BOY = {"anlatiyor": 0.84}
 KOSARAK_GELIR = ("av", "kiyi", "orman", "nehir")      # bu sonuçlarda köpek koşarak sahneye girer
 GEZI = ("kiyi", "tepe", "nehir", "orman")              # Yolcu haritaya bakar
+# Kurulan yapıların sahnedeki yerleri (sırayla dolar) ve genişlikleri (ekran oranı)
+NESNE_YUVA = [(0.86, 0.835), (0.12, 0.845), (0.68, 0.80), (0.38, 0.79), (0.95, 0.79), (0.05, 0.79)]
+NESNE_GEN = {"barinak": 0.30, "cadir": 0.26, "kuyu": 0.20, "odun": 0.20, "kurutma": 0.26, "yagmur-kabi": 0.20,
+             "kulube": 0.30, "tarla": 0.34, "ahir": 0.32, "degirmen": 0.34, "kopru-ahsap": 0.30, "ev": 0.30,
+             "pazar": 0.40, "demirci": 0.34, "kopru-tas": 0.34, "sur": 0.40, "liman": 0.34, "bayrak": 0.16}
 BOY = {"kurucu": 0.285, "kopek": 0.15, "yolcu": 0.28, "ates": 0.12, "barinak": 0.16, "kuyu": 0.11}
 
 
@@ -255,11 +260,7 @@ class ResimliSahne:
         # ateş (izleyiciler yaktırdıysa)
         if "ates" in self.binalar:
             self._ates(img, t, karanlik)
-        for bina in ("barinak", "kuyu"):
-            if bina in self.binalar:
-                f = self.figur("nesne", bina, hava) if _bul(f"nesne-{bina}") else None
-                if f is not None:
-                    self._koy(img, f, YER[bina])
+        self._nesneler_koy(img, hava)
         # kurucu: görünürlük (uyanış), poz, nefes
         poz = insan_durumu.get("poz") or "ayakta"
         soru_ani = poz == "dusunuyor" or bool(insan_durumu.get("soru"))
@@ -362,6 +363,30 @@ class ResimliSahne:
         g = g.filter(ImageFilter.GaussianBlur(8))
         img.alpha_composite(g, (int(x - g.width / 2), int(y - 22)))
         img.alpha_composite(fig, (int(x - fig.width / 2), int(y - fig.height)))
+
+    def _nesneler_koy(self, img, hava):
+        """İzleyicilerin kurdurduğu yapılar ve kaynak yığınları: arka sırada, karakterlerin arkasında."""
+        liste = [b for b in self.durum.get("binalar", []) if b != "ates" and _bul(f"nesne-{b}")]
+        if self.asama <= 2:
+            if int(self.durum.get("odun", 0) or 0) > 0 and _bul("nesne-odun"):
+                liste.append("odun")
+            if int(self.durum.get("yiyecek", 0) or 0) > 2 and _bul("nesne-kurutma"):
+                liste.append("kurutma")
+        gorulen = []
+        for b in liste:
+            if b not in gorulen:
+                gorulen.append(b)
+        for i, b in enumerate(gorulen[:len(NESNE_YUVA)]):
+            anahtar = ("yapi", b, hava)
+            if anahtar not in self._fig:
+                f = _figur(f"nesne-{b}", 2000)
+                if f is not None:
+                    gen = DW * NESNE_GEN.get(b, 0.24)
+                    f = _isikla(f.resize((int(gen), int(f.height * gen / f.width)), Image.LANCZOS), hava)
+                self._fig[anahtar] = f
+            f = self._fig[anahtar]
+            if f is not None:
+                self._koy(img, f, NESNE_YUVA[i], golge=0.5)
 
     def _gecenler(self, img, t, hava):
         """Köy aşamasından itibaren arkadan 1-2 köylü yürüyerek geçer; kim ve yön bölüme göre değişir."""
