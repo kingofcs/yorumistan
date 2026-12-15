@@ -240,7 +240,7 @@ class ResimliSahne:
         soru_ani = poz == "dusunuyor" or bool(insan_durumu.get("soru"))
         # köylüler arkada, grup halinde
         if self.koylu_var:
-            kp = "toplanti" if soru_ani else ("kutlama" if poz == "sevincli" else "calisiyor")
+            kp = "toplanti" if (soru_ani or karanlik > 0.6) else ("kutlama" if poz == "sevincli" else "calisiyor")
             f = self.figur("koyluler", kp, hava)
             if f is not None:
                 self._koy(img, f, YER["koyluler"], golge=0.6)
