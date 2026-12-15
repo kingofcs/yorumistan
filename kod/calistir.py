@@ -288,7 +288,8 @@ def sonraki_bolum(d, cfg, a, kader=False):
         kanca = "Yeterince fikir gelmedi. Kaderi zar belirledi."
     onceki = {"kanca": kanca, "fikirler": ilk, "toplam": a["oy_veren"], "kazanan_etiket": kazanan_etiket,
               "beraberlik": beraberlik or (kader and a["oy_veren"] == 0),
-              "sonuc": sonuc["sonuc"], "ozet": motor.ozet_satiri(d), "kader": kader}
+              "sonuc": sonuc["sonuc"], "ozet": motor.ozet_satiri(d), "kader": kader,
+              "sahne": sonuc.get("sahne"), "soru_id": onceki_soru["id"]}
     log(f"Bölüm {a['bolum']} kararı: {kazanan_etiket} ({ilk}) -> Bölüm {bolum} üretiliyor")
     d["bekleyen"] = uret_ve_planla(d, cfg, bolum, onceki, soru, d["esik"])
 

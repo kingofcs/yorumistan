@@ -9,6 +9,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 import karakterler
+import resimli
 
 W, H, FPS = 1080, 1920, 30
 SR = 44100
@@ -361,7 +362,9 @@ def wav_yaz(yol, ses):
 
 # ---------------------------------------------------------------- sahne
 
-class Sahne:
+class CizimSahne:
+    resimli = False
+
     def __init__(self, durum):
         self.durum = durum
         self.arazi = arazi_ciz("kis" if durum.get("mevsim") == "kis" else "yaz")
@@ -448,6 +451,19 @@ class Sahne:
         return Image.fromarray(ag.astype(np.uint8), "RGB").convert("RGBA")
 
 
+def Sahne(durum, plan=None, sonuc_sahne=None, sonuc_etiket=""):
+    """gorseller/ klasöründe vadi görseli varsa resimli (masal kitabı) sahne, yoksa eski kod çizimi."""
+    if resimli.hazir():
+        return resimli.ResimliSahne(durum, plan, sonuc_sahne, sonuc_etiket)
+    return CizimSahne(durum)
+
+
+# Yazıların yeri: resimli sahnede gökyüzüne (üst), eski çizimde alta
+YAZI_Y = 600 if resimli.hazir() else 1440
+SORU_Y = 470 if resimli.hazir() else 1330
+FIKIR_Y = 470 if resimli.hazir() else 1300
+
+
 def kuslar(d, t, bas, p):
     if t < bas:
         return
@@ -490,9 +506,10 @@ def baslik_ust(img, metin, al):
            stroke_width=4, stroke_fill=(20, 20, 30))
 
 
-def alt_yazi(img, metin, gor, y=1440, boy=58):
+def alt_yazi(img, metin, gor, y=None, boy=58):
     if gor <= 0 or not metin:
         return
+    y = YAZI_Y if y is None else y
     f = font(boy)
     satirlar = satirlara_bol(metin, f, 900)
     yuk = len(satirlar) * (boy + 18) + 60
@@ -512,7 +529,7 @@ def acik_soru(img, soru, t, bas, isim_mi=False):
     d = ImageDraw.Draw(img)
     f = font(66)
     satirlar = satirlara_bol(soru, f, 920)
-    y0 = 1330
+    y0 = SORU_Y
     panel(img, (50, y0 - 64, W - 50, y0 - 64 + len(satirlar) * 86 + 44), int(225 * gor), (30, 26, 70))
     for k, s in enumerate(satirlar):
         golgeli_yazi(d, (W / 2, y0 + k * 86), s, f, (255, 240, 170), kenar=0)
@@ -558,7 +575,8 @@ def cagri(img, t, bas, bolum_sonraki, esik, isim_mi=False):
 def _ffmpeg(cikti, ses_yolu):
     return subprocess.Popen([
         "ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
-        "-r", str(FPS), "-i", "-", "-i", str(ses_yolu), "-c:v", "libx264", "-preset", "medium", "-crf", "20",
+        "-r", str(FPS), "-i", "-", "-i", str(ses_yolu), "-c:v", "libx264", "-preset", "medium", "-crf", "23",
+        "-maxrate", "7M", "-bufsize", "14M",
         "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-shortest", "-movflags", "+faststart", str(cikti),
     ], stdin=subprocess.PIPE)
 
@@ -584,7 +602,7 @@ def bolum1_kare(sahne, durum, soru, esik, t):
         dd.text((W / 2, 700), baslik[:harf], font=font(130), fill=(255, 220, 120, int(255 * al)), anchor="mm",
                 stroke_width=8, stroke_fill=(30, 20, 40, int(255 * al)))
         dd.text((W / 2, 830), "Bölüm 1 · Uyanış", font=font(58, False), fill=(255, 255, 255, int(255 * al)), anchor="mm")
-        dd.text((W / 2, 1540), "Bu dünyayı yorumların kuracak.", font=font(56), fill=(255, 255, 255, int(255 * al)),
+        dd.text((W / 2, 1000 if sahne.resimli else 1540), "Bu dünyayı yorumların kuracak.", font=font(56), fill=(255, 255, 255, int(255 * al)),
                 anchor="mm", stroke_width=5, stroke_fill=(20, 20, 30, int(255 * al)))
         img.alpha_composite(kat)
     baslik_ust(img, "YORUMİSTAN · Bölüm 1", kolay(aralik(t, 4, 5)))
@@ -593,20 +611,21 @@ def bolum1_kare(sahne, durum, soru, esik, t):
     alt_yazi(img, "Elinde hiçbir şey yok. Ne olacağına sen karar vereceksin.", aralik(t, 12.2, 12.8) * (1 - aralik(t, 17.2, 17.6)))
     durum_cubugu(img, durum, aralik(t, 12.5, 13.5), t)
     pg = kolay(aralik(t, 12.8, 13.4)) * (1 - kolay(aralik(t, 17.0, 17.6)))
-    if pg > 0:
-        pr = sahne.portre()
+    pr = sahne.portre() if pg > 0 else None
+    px, py, ky = (W - 200, 1010, 1150) if sahne.resimli else (270, 560, 700)
+    if pg > 0 and pr is not None:
         boy = int(pr.width * (0.8 + 0.2 * pg))
         pr = pr.resize((boy, boy), Image.LANCZOS)
         a = np.asarray(pr).copy()
         a[..., 3] = (a[..., 3] * pg).astype(np.uint8)
-        img.alpha_composite(Image.fromarray(a, "RGBA"), (270 - boy // 2, 560 - boy // 2))
+        img.alpha_composite(Image.fromarray(a, "RGBA"), (px - boy // 2, py - boy // 2))
         kat = Image.new("RGBA", (540, 160), (0, 0, 0, 0))
         dd = ImageDraw.Draw(kat)
         golgeli_yazi(dd, (270, 40), "İlk insan", font(46), (255, 220, 120))
         golgeli_yazi(dd, (270, 98), "Adı yok... henüz.", font(36, False), (255, 255, 255))
         b = np.asarray(kat).copy()
         b[..., 3] = (b[..., 3] * pg).astype(np.uint8)
-        img.alpha_composite(Image.fromarray(b, "RGBA"), (0, 700))
+        img.alpha_composite(Image.fromarray(b, "RGBA"), (px - 270, ky))
     acik_soru(img, soru["soru"], t, 18.0, soru.get("tur") == "isim")
     cagri(img, t, 29.0, 2, esik, soru.get("tur") == "isim")
     if t > 34.5:  # döngü: son kare ilk kareye yaklaşır
@@ -618,7 +637,7 @@ def bolum1_kare(sahne, durum, soru, esik, t):
 def bolum1_videosu(durum, soru, esik, cikti, kapak=None, anlatim=None):
     """Bölüm 1 (Uyanış): gece -> şafak, insan uyanır, durum paneli, ilk soru, çağrı."""
     sure = 36.0
-    sahne = Sahne(durum)
+    sahne = Sahne(durum, plan=[(0, "gece"), (3.5, "aksam"), (9.0, "gun")])
     olaylar = [(0.3, "vuus"), (3.3, "cin")] + [(x, "kus") for x in (8.5, 10.2, 12.8, 15.1, 22.4, 27.0)]
     olaylar += [(18.0, "cin"), (19.3, "pop")] + [(20.0 + k * 0.35, "tik") for k in range(5)]
     olaylar += [(29.0 + k * 0.5, "tik") for k in range(10)] + [(32.0, "fanfar")]
@@ -663,10 +682,11 @@ def story_gorseli(kapak_yolu, bolum, yol):
 
 # ---------------------------------------------------------------- bölüm 2 ve sonrası
 
-def fikir_karti(img, fikirler, toplam, kazanan, gor, baslik="Siz bunları dediniz", y0=1300):
+def fikir_karti(img, fikirler, toplam, kazanan, gor, baslik="Siz bunları dediniz", y0=None):
     """En çok söylenen 3 fikir, kişi sayısı ve yüzdesiyle. fikirler: [(etiket, kişi)]."""
     if gor <= 0:
         return
+    y0 = FIKIR_Y if y0 is None else y0
     renkler = [(255, 200, 80), (70, 150, 230), (90, 190, 110)]
     satir = max(1, len(fikirler))
     panel(img, (50, y0 - 100, W - 50, y0 + satir * 120 + 30), int(215 * kolay(gor)))
@@ -694,13 +714,14 @@ def bolum_karesi(sahne, durum, bolum, onceki, soru, esik, t):
     p = 0.55 + 0.45 * kolay(aralik(t, 0, 8))
     img, lux = sahne.arka_plan(p, t)
     img = sahne.nesneler(img, lux, t, {"soru": kolay(aralik(t, 24, 24.6)) if t < 33 else 0,
-                                       "bob": 3 * abs(math.sin(t * 9)) if 8 < t < 10 else 0})
+                                       "bob": 3 * abs(math.sin(t * 9)) if 8 < t < 10 else 0,
+                                       "poz": "dusunuyor" if t >= 24 else getattr(sahne, "sonuc_pozu", "ayakta")})
     d = ImageDraw.Draw(img)
     kuslar(d, t, 9, p)
     baslik_ust(img, f"YORUMİSTAN · Bölüm {bolum}", 1.0)
     if t < 2.8:
         al = 1 - aralik(t, 2.3, 2.8)
-        alt_yazi(img, onceki["kanca"], al, y=1460, boy=64)
+        alt_yazi(img, onceki["kanca"], al, boy=64)
     fikir_karti(img, onceki["fikirler"], onceki["toplam"], onceki["kazanan_etiket"],
                 aralik(t, 2.8, 4.2) * (1 - aralik(t, 7.4, 7.8)))
     if onceki.get("beraberlik") and 4.4 < t < 7.4:
@@ -716,7 +737,10 @@ def bolum_karesi(sahne, durum, bolum, onceki, soru, esik, t):
 def bolum_videosu(durum, bolum, onceki, soru, esik, cikti, kapak=None, anlatim=None):
     """Bölüm 2 ve sonrası: kanca, oy sonucu, sonuç, durum, yeni soru, çağrı (38 sn)."""
     sure = 38.0
-    sahne = Sahne(durum)
+    bas_hava = resimli.SONUC_HAVASI.get(onceki.get("soru_id"), "gun")
+    son_hava = resimli.SORU_HAVASI.get(soru.get("id"), "gun")
+    plan = [(0, bas_hava)] + ([(8.0, "gun")] if bas_hava != "gun" else []) + ([(22.0, son_hava)] if son_hava != "gun" else [])
+    sahne = Sahne(durum, plan=plan, sonuc_sahne=onceki.get("sahne"), sonuc_etiket=onceki.get("kazanan_etiket", ""))
     olaylar = [(0.2, "vuus"), (2.8, "cin")] + [(3.0 + k * 0.12, "tik") for k in range(10)] + [(4.3, "pop"), (8.0, "fanfar")]
     olaylar += [(x, "kus") for x in (10.5, 13.0, 20.2, 27.5)] + [(24.0, "cin")]
     olaylar += [(25.3, "pop")] + [(26.0 + k * 0.35, "tik") for k in range(5)] + [(33.0 + k * 0.5, "tik") for k in range(8)]
@@ -740,7 +764,7 @@ def bolum_videosu(durum, bolum, onceki, soru, esik, cikti, kapak=None, anlatim=N
 def hatirlatma_videosu(durum, bolum, soru, ilk, toplam, esik, cikti, anlatim=None):
     """48 saatte eşik dolmazsa: kısa hatırlatma (12 sn)."""
     sure = 12.0
-    sahne = Sahne(durum)
+    sahne = Sahne(durum, plan=[(0, resimli.SORU_HAVASI.get(soru.get("id"), "gun"))])
     olaylar = [(0.2, "vuus"), (1.0, "cin")] + [(6.0 + k * 0.5, "tik") for k in range(10)]
     ses_yolu = Path(cikti).with_suffix(".wav")
     wav_yaz(ses_yolu, ses_uret(olaylar, sure, tohum=bolum + 1000, anlatim=anlatim))
@@ -748,9 +772,9 @@ def hatirlatma_videosu(durum, bolum, soru, ilk, toplam, esik, cikti, anlatim=Non
     for kare in range(int(sure * FPS)):
         t = kare / FPS
         img, lux = sahne.arka_plan(0.9, t)
-        img = sahne.nesneler(img, lux, t, {"soru": 1.0})
+        img = sahne.nesneler(img, lux, t, {"soru": 1.0, "poz": "dusunuyor"})
         baslik_ust(img, f"YORUMİSTAN · Bölüm {bolum}", 1.0)
-        alt_yazi(img, f"{durum.get('kurucu') or 'Kurucu'} hâlâ senin kararını bekliyor.", aralik(t, 0.3, 0.9) * (1 - aralik(t, 3.6, 4.0)), y=1450)
+        alt_yazi(img, f"{durum.get('kurucu') or 'Kurucu'} hâlâ senin kararını bekliyor.", aralik(t, 0.3, 0.9) * (1 - aralik(t, 3.6, 4.0)))
         fikir_karti(img, ilk, toplam, None, aralik(t, 4.0, 5.0), baslik="Şu ana kadar")
         d = ImageDraw.Draw(img)
         if t > 6:
