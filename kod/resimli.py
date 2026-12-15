@@ -46,6 +46,9 @@ SONUC_HAVASI = {"ilk_gece": "gece", "firtina": "firtina"}
 # Yerleşim (dünya koordinatı, 0-1). Ayak hizası alt üçte birin içinde.
 YER = {"kurucu": (0.30, 0.905), "kopek": (0.72, 0.915), "yolcu": (0.80, 0.895),
        "ates": (0.52, 0.875), "barinak": (0.86, 0.845), "kuyu": (0.12, 0.86)}
+# Pozların ayakta duran Kerem'e göre boyu (oturan, diz çöken, yatan daha kısa görünür)
+POZ_BOY = {"uyanis": 0.60, "ates-basinda": 0.58, "ates-yakiyor": 0.66, "uyuyor": 0.30, "su-iciyor": 0.55,
+           "korkmus": 0.62, "insa": 0.72, "odun": 0.98, "sevincli": 1.08, "lider": 1.0}
 BOY = {"kurucu": 0.285, "kopek": 0.15, "yolcu": 0.28, "ates": 0.12, "barinak": 0.16, "kuyu": 0.11}
 
 
@@ -68,7 +71,8 @@ def _figur(ad, yukseklik):
         return None
     img = Image.open(p)
     if img.mode != "RGBA" or img.getchannel("A").getextrema()[0] == 255:
-        img = kesici.kes(img)
+        yumusak = p.name.startswith(("kopek", "nesne-ates-sonmus"))   # beyaz tüy ve kül: delik açma
+        img = kesici.kes(img, delik=not yumusak, kapat=6 if yumusak else 3)
     olcek = yukseklik / img.height
     return img.resize((max(1, int(img.width * olcek)), int(yukseklik)), Image.LANCZOS)
 
@@ -148,6 +152,8 @@ class ResimliSahne:
                     gen = DW * 0.27
                     f = f.resize((int(gen), int(f.height * gen / f.width)), Image.LANCZOS)
             else:
+                if kim == "kurucu" and _bul(f"kurucu-{poz}"):
+                    yuk = int(yuk * POZ_BOY.get(poz, 1.0))
                 f = _figur(f"{kim}-{poz}", yuk)
             if f is None and kim == "kurucu":
                 f = _figur("kurucu-ayakta", yuk)
@@ -213,23 +219,28 @@ class ResimliSahne:
         # kurucu: görünürlük (uyanış), poz, nefes
         poz = insan_durumu.get("poz") or "ayakta"
         aci = insan_durumu.get("aci", 0)
-        gorunur = 1.0 - aci / 90.0
-        if aci > 45 and _bul("kurucu-uyanis"):
-            poz, gorunur = "uyanis", 1.0
-        fig = self.figur("kurucu", poz, hava)
-        if fig is not None and gorunur > 0.01:
+        x = YER["kurucu"][0] * DW + insan_durumu.get("dx", 0) * 0.6
+        y = YER["kurucu"][1] * DH - insan_durumu.get("bob", 0)
+        katmanlar = []                       # (figür, saydamlık)
+        if aci > 0 and _bul("kurucu-uyanis"):
+            a_uy = min(1.0, aci / 45.0)          # 90..45 derece: uyanış pozu, 45..0: ayakta pozuna geçiş
+            katmanlar = [(self.figur("kurucu", "uyanis", hava), a_uy), (self.figur("kurucu", poz, hava), 1 - a_uy)]
+        else:
+            gorunur = 1.0 - aci / 90.0
+            y += (1 - gorunur) * 60
+            katmanlar = [(self.figur("kurucu", poz, hava), gorunur)]
+        ust = None
+        for fig, oran in katmanlar:
+            if fig is None or oran <= 0.01:
+                continue
             nefes = 1 + 0.006 * math.sin(t * 2.4)
-            fw, fh = fig.width, int(fig.height * nefes)
-            f2 = fig.resize((fw, fh), Image.BILINEAR) if nefes != 1 else fig
-            if gorunur < 1:
-                a = np.asarray(f2).copy()
-                a[..., 3] = (a[..., 3] * gorunur).astype(np.uint8)
-                f2 = Image.fromarray(a, "RGBA")
-            x = YER["kurucu"][0] * DW + insan_durumu.get("dx", 0) * 0.6
-            y = YER["kurucu"][1] * DH + (1 - gorunur) * 60 - insan_durumu.get("bob", 0)
-            self._koy(img, f2, (x / DW, y / DH), golge=gorunur)
-            if insan_durumu.get("soru"):
-                self._baloncuk(img, int(x + fw * 0.42), int(y - fh * 1.02), insan_durumu["soru"])
+            f2 = fig.resize((fig.width, int(fig.height * nefes)), Image.BILINEAR)
+            self._koy(img, self._saydam(f2, oran), (x / DW, y / DH), golge=oran)
+            if ust is None or oran > ust[1]:
+                ust = (f2, oran)
+        if ust and insan_durumu.get("soru"):
+            f2 = ust[0]
+            self._baloncuk(img, int(x + f2.width * 0.30), int(y - f2.height * 1.02), insan_durumu["soru"])
         self._efekt(img, h1, h2, k, t)
         return self._kamera(img, t)
 

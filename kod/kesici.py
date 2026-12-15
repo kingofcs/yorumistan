@@ -1,89 +1,68 @@
 """Beyaz zeminli çizimlerden (karakter kartı, poz, nesne) şeffaf arka planlı figür keser.
-Gemini görselleri düz beyaz zeminde üretiliyor; zemin kenarlardan taşkın doldurmayla silinir,
-figürün içindeki beyaz yerler (köpeğin göğsü, gözler) korunur. Etiket yazıları gibi ayrı
-parçalar atılır: sadece en büyük parça kalır."""
-from collections import deque
 
+Gemini görselleri düz beyaz zeminde üretiliyor. Kesim tam çözünürlükte yapılır:
+  1. Zemin adayı: beyaz ya da renksiz açık gri (figür altına çizilen gölge lekesi dahil).
+  2. Kenara bağlı zemin adayları silinir.
+  3. Figürün içinde kalan kapalı boşluklar (bacak arası, kol ile gövde arası) da silinir,
+     ama yalnız düz kâğıt beyazıysa: köpeğin beyaz göğsü gibi çizgili/gölgeli beyazlar kalır.
+  4. Küçük kopuk parçalar (etiket yazısı, leke) atılır; büyük parçalar (çalı çırpı) kalır.
+  5. Kenar: beyaza dönen kenar pikselleri saydamlaştırılır, beyaz çerçeve kalmaz.
+"""
 import numpy as np
 from PIL import Image, ImageFilter
+from scipy import ndimage
 
-ESIK = 232      # bundan açık pikseller "beyaz zemin" sayılır
-KUCULT = 4      # taşkın doldurma bu oranda küçültülmüş maskede yapılır (hız için)
-
-
-def _tasma(beyaz):
-    """Kenarlara bağlı beyaz bölge (True = zemin)."""
-    h, w = beyaz.shape
-    zemin = np.zeros_like(beyaz)
-    q = deque()
-    for x in range(w):
-        for y in (0, h - 1):
-            if beyaz[y, x] and not zemin[y, x]:
-                zemin[y, x] = True
-                q.append((y, x))
-    for y in range(h):
-        for x in (0, w - 1):
-            if beyaz[y, x] and not zemin[y, x]:
-                zemin[y, x] = True
-                q.append((y, x))
-    while q:
-        y, x = q.popleft()
-        for ny, nx in ((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)):
-            if 0 <= ny < h and 0 <= nx < w and beyaz[ny, nx] and not zemin[ny, nx]:
-                zemin[ny, nx] = True
-                q.append((ny, nx))
-    return zemin
+ESIK = 226          # bundan açık ve renksiz pikseller zemin adayı
+GRI_ESIK = 178      # gölge lekesi: bundan açık ve neredeyse renksiz
+RENKSIZ = 24        # en büyük ile en küçük kanal farkı bundan azsa renksiz
 
 
-def _en_buyuk_parca(dolu):
-    h, w = dolu.shape
-    etiket = np.zeros((h, w), np.int32)
-    boyut, no = {}, 0
-    for y0 in range(h):
-        for x0 in range(w):
-            if dolu[y0, x0] and not etiket[y0, x0]:
-                no += 1
-                etiket[y0, x0] = no
-                q, n = deque([(y0, x0)]), 0
-                while q:
-                    y, x = q.popleft()
-                    n += 1
-                    for ny, nx in ((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)):
-                        if 0 <= ny < h and 0 <= nx < w and dolu[ny, nx] and not etiket[ny, nx]:
-                            etiket[ny, nx] = no
-                            q.append((ny, nx))
-                boyut[no] = n
-    if not boyut:
-        return dolu
-    return etiket == max(boyut, key=boyut.get)
-
-
-def kes(img, kutu=None, tek_parca=True):
-    """img: PIL görsel. kutu: (x0, y0, x1, y1) varsa önce kırpılır. Döner: kırpılmış RGBA."""
+def kes(img, kutu=None, delik=True, en_az_parca=0.04, kapat=3):
+    """img: PIL görsel. kutu: (x0, y0, x1, y1) varsa önce kırpılır.
+    delik: kapalı beyaz boşlukları da sil. Döner: kırpılmış RGBA."""
     img = img.convert("RGB")
     if kutu:
         img = img.crop(kutu)
-    w, h = img.size
-    kucuk = img.resize((max(1, w // KUCULT), max(1, h // KUCULT)), Image.BILINEAR)
-    a = np.asarray(kucuk).astype(np.int16)
-    beyaz = a.min(axis=2) > ESIK - 6
-    zemin = _tasma(beyaz)
+    a = np.asarray(img).astype(np.int16)
+    en_az, en_cok = a.min(axis=2), a.max(axis=2)
+    renk = en_cok - en_az
+    aday = (en_az > ESIK) | ((en_az > GRI_ESIK) & (renk < RENKSIZ))
+
+    # çizgideki küçük açıklıkları geçici kapat (tüy, saç uçları), sonra kenara bağlı zemini bul
+    kapali = ndimage.binary_dilation(~aday, iterations=kapat)
+    etiket0, _ = ndimage.label(~kapali)
+    kenar0 = np.unique(np.concatenate([etiket0[0], etiket0[-1], etiket0[:, 0], etiket0[:, -1]]))
+    zemin = ndimage.binary_dilation(np.isin(etiket0, kenar0[kenar0 > 0]), iterations=kapat + 1) & aday
+
+    if delik:
+        # kapalı boşluklar: zemin olmayan, yeterince büyük, çoğu düz kâğıt beyazı parçalar
+        kalan = aday & ~zemin
+        etiket, n = ndimage.label(kalan)
+        if n:
+            toplam = aday.size
+            idx = np.arange(1, n + 1)
+            boy = ndimage.sum(kalan, etiket, index=idx)
+            kagit = ndimage.sum(en_az > 236, etiket, index=idx)
+            delikler = [i + 1 for i in range(n) if boy[i] > toplam * 0.00015 and kagit[i] / boy[i] > 0.6]
+            if delikler:
+                zemin |= np.isin(etiket, delikler)
+
     figur = ~zemin
-    if tek_parca:
-        figur = _en_buyuk_parca(figur)
-    # maskeyi büyüt, kenarları tam çözünürlükte inceltip yumuşat
-    maske = Image.fromarray((figur * 255).astype(np.uint8)).resize((w, h), Image.BILINEAR)
-    maske = maske.filter(ImageFilter.MaxFilter(5))
-    m = np.asarray(maske).astype(np.float32) / 255
-    tam = np.asarray(img).astype(np.int16)
-    beyazlik = np.clip((tam.min(axis=2) - (ESIK - 20)) / 20.0, 0, 1)   # 1 = beyaz
-    kenar = (m > 0.02) & (m < 0.98) | (m >= 0.98)
-    alfa = np.where(kenar, m * (1 - beyazlik * (m < 0.999)), 0)
-    alfa = np.clip(alfa, 0, 1)
-    # beyaz hâleyi azaltmak için kenarı 1 piksel içeri çek
-    alfa = np.asarray(Image.fromarray((alfa * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(3))).astype(np.float32) / 255
-    rgba = np.dstack([np.asarray(img), (alfa * 255).astype(np.uint8)])
-    sonuc = Image.fromarray(rgba, "RGBA").filter(ImageFilter.SMOOTH)
-    sonuc.putalpha(Image.fromarray((alfa * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.8)))
-    bb = sonuc.getchannel("A").point(lambda v: 255 if v > 24 else 0).getbbox()
+    # küçük kopuk parçaları at
+    fe, fn = ndimage.label(figur)
+    if fn > 1:
+        boy = ndimage.sum(figur, fe, index=np.arange(1, fn + 1))
+        tut = [i + 1 for i, b in enumerate(boy) if b >= boy.max() * en_az_parca]
+        figur = np.isin(fe, tut)
+
+    # kenar: figür sınırındaki açık pikselleri beyazlığına göre saydamlaştır
+    ic = ndimage.binary_erosion(figur, iterations=2)
+    bant = figur & ~ic
+    beyazlik = np.clip((en_az - 170) / 60.0, 0, 1) * np.clip((30 - renk) / 20.0, 0, 1)
+    alfa = figur.astype(np.float32)
+    alfa[bant] = 1.0 - beyazlik[bant]
+    alfa = np.asarray(Image.fromarray((alfa * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.7))).astype(np.uint8)
+
+    sonuc = Image.fromarray(np.dstack([np.asarray(img), alfa]), "RGBA")
+    bb = Image.fromarray(alfa).point(lambda v: 255 if v > 24 else 0).getbbox()
     return sonuc.crop(bb) if bb else sonuc
