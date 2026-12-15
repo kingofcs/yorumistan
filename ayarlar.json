@@ -99,5 +99,21 @@
     "saat": "17:00",
     "en_az_bolum": 5,
     "not": "Pazar (gun 6) günü haftanın bölümlerini tek uzun videoda birleştirip YouTube'a koyar. Uzun video izlenme saati kazandırır. Kapatmak için acik: false."
+  },
+  "tanitim": {
+    "acik": true,
+    "bitis": "2026-12-31",
+    "saatlik_en_fazla_cevap": 25,
+    "gonderiler": {
+      "youtube": {
+        "gonderi_id": "6b21c5cbe6e06c8238542cc2",
+        "hesap_id": "6b1ff84675b0df8d84110883"
+      },
+      "instagram": {
+        "gonderi_id": "6b21c5cd0d9c93a9aef6f963",
+        "hesap_id": "6b2026f8d13dd6170a19500b"
+      }
+    },
+    "not": "Tanıtım videosunun yorumlarına cevap yazar, oylamaya saymaz; izleyiciyi Bölüm 1'e yönlendirir. bitis tarihinden sonra durur. Kapatmak için acik: false."
   }
 }

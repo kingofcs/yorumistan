@@ -1,0 +1,39 @@
+name: Yorumistan tanitim cevaplari
+
+on:
+  schedule:
+    - cron: "37 * * * *"      # her saat 37 geçe (UTC); oyun duraklıyken de çalışır
+  workflow_dispatch: {}
+
+concurrency:
+  group: yorumistan            # saatlik iş akışıyla aynı anda çalışmaz
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  cevapla:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: vars.YORUMISTAN_TANITIM_DURDUR != '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - name: Tanitim yorumlarina cevap
+        env:
+          CANLI: "1"
+          ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
+        run: python kod/tanitim_cevap.py
+      - name: Durumu kaydet
+        if: always()
+        run: |
+          git config user.name "yorumistan-bot"
+          git config user.email "yorumistan-bot@users.noreply.github.com"
+          git add veri/
+          git diff --cached --quiet && exit 0
+          git commit -m "Tanitim cevaplari $(date -u +%Y-%m-%dT%H:%MZ)"
+          git pull --rebase origin main && git push
