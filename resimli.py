@@ -1,0 +1,358 @@
+"""Resimli sahne: Gemini ile çizilen masal kitabı görselleriyle bölüm kareleri.
+
+gorseller/ klasöründeki dosyaları kullanır (adlar görsel belgesindeki tablolarla aynı):
+  arka-<aşama>-<gun|aksam|gece|firtina>.jpg|png   dikey vadi
+  kurucu-<poz>.png, kopek-<poz>.png, yolcu-<poz>.png   beyaz zeminli ya da şeffaf figürler
+  nesne-<ad>.png                                       beyaz zeminli nesneler
+Beyaz zeminli dosyalar yüklenirken kesilir (kesici.py); yeni bir poz gorseller/ klasörüne
+konduğu an kullanılmaya başlar. Eksik görselin yerine en yakını kullanılır:
+  arka plan: aynı aşamanın gündüz görseli renk tonlanarak, yoksa önceki aşama;
+  poz: kurucu-ayakta.
+"""
+import math
+import random
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
+
+import kesici
+
+KOK = Path(__file__).resolve().parent.parent
+KLASOR = KOK / "gorseller"
+W, H = 1080, 1920
+PAY = 1.08                      # kamera hareketi için dünya ekrandan bu kadar büyük
+DW, DH = int(W * PAY), int(H * PAY)
+HAVALAR = ("gun", "aksam", "gece", "firtina")
+
+# Gündüz görselinden türetilen sürümlerin renk tonu (eksik akşam/gece/fırtına için)
+TON = {"gun": (1.0, 1.0, 1.0, 1.0), "aksam": (1.08, 0.86, 0.68, 0.92),
+       "gece": (0.42, 0.50, 0.78, 0.62), "firtina": (0.62, 0.66, 0.74, 0.80)}
+# Figürlerin her havadaki ışığı (çarpan)
+FIGUR_ISIK = {"gun": (1.0, 1.0, 1.0), "aksam": (1.05, 0.86, 0.72),
+              "gece": (0.48, 0.55, 0.80), "firtina": (0.66, 0.70, 0.78)}
+
+# Bir önceki bölümün sonucuna (kart seçeneğindeki "sahne") göre Kerem'in pozu
+SONUC_POZU = {"ates": "ates-basinda", "barinak": "insa", "av": "mizrak", "nehir": "su-iciyor",
+              "yagmur": "insa", "kuyu": "insa", "orman": "odun", "tepe": "isaret", "kiyi": "yuruyor",
+              "firtina": "korkmus", "kopek": "el-sallar", "dinlen": "uyuyor", "calis": "odun",
+              "tabela": "sevincli", "yolcu": "el-sallar", "saklan": "korkmus", "alet": "ayakta"}
+ALET_POZU = {"balta": "balta", "mızrak": "mizrak", "mizrak": "mizrak", "olta": "olta"}
+# Sorulara göre bölüm sonundaki hava (soru sorulurken)
+SORU_HAVASI = {"ilk_gece": "aksam", "firtina": "firtina"}
+# Önceki soruya göre bölüm başındaki hava
+SONUC_HAVASI = {"ilk_gece": "gece", "firtina": "firtina"}
+
+# Yerleşim (dünya koordinatı, 0-1). Ayak hizası alt üçte birin içinde.
+YER = {"kurucu": (0.30, 0.905), "kopek": (0.72, 0.915), "yolcu": (0.80, 0.895),
+       "ates": (0.52, 0.875), "barinak": (0.86, 0.845), "kuyu": (0.12, 0.86)}
+# Pozların ayakta duran Kerem'e göre boyu (oturan, diz çöken, yatan daha kısa görünür)
+POZ_BOY = {"uyanis": 0.60, "ates-basinda": 0.58, "ates-yakiyor": 0.66, "uyuyor": 0.30, "su-iciyor": 0.55,
+           "korkmus": 0.62, "insa": 0.72, "odun": 0.98, "sevincli": 1.08, "lider": 1.0}
+BOY = {"kurucu": 0.285, "kopek": 0.15, "yolcu": 0.28, "ates": 0.12, "barinak": 0.16, "kuyu": 0.11}
+
+
+def hazir():
+    return (KLASOR / "arka-1-gun.jpg").exists() or (KLASOR / "arka-1-gun.png").exists()
+
+
+def _bul(ad):
+    for uz in (".png", ".jpg", ".jpeg", ".webp"):
+        p = KLASOR / f"{ad}{uz}"
+        if p.exists():
+            return p
+    return None
+
+
+def _figur(ad, yukseklik):
+    """Figürü yükler; şeffaf değilse beyaz zemini keser; istenen yüksekliğe ölçekler."""
+    p = _bul(ad)
+    if not p:
+        return None
+    img = Image.open(p)
+    if img.mode != "RGBA" or img.getchannel("A").getextrema()[0] == 255:
+        yumusak = p.name.startswith(("kopek", "nesne-ates-sonmus"))   # beyaz tüy ve kül: delik açma
+        img = kesici.kes(img, delik=not yumusak, kapat=6 if yumusak else 3)
+    olcek = yukseklik / img.height
+    return img.resize((max(1, int(img.width * olcek)), int(yukseklik)), Image.LANCZOS)
+
+
+def _ton(img, hava):
+    r, g, b, parlak = TON[hava]
+    a = np.asarray(img, np.float32)
+    a = a * np.array([r, g, b], np.float32) * parlak
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGB")
+
+
+def _isikla(fig, hava):
+    if fig is None or hava == "gun":
+        return fig
+    r, g, b = FIGUR_ISIK[hava]
+    a = np.asarray(fig, np.float32).copy()
+    a[..., :3] *= np.array([r, g, b], np.float32)
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGBA")
+
+
+def _kolay(t):
+    t = max(0.0, min(1.0, t))
+    return t * t * (3 - 2 * t)
+
+
+class ResimliSahne:
+    resimli = True
+
+    def __init__(self, durum, plan=None, sonuc_sahne=None, sonuc_etiket=""):
+        """plan: [(saniye, hava), ...] hava geçiş anahtarları (sıralı)."""
+        self.durum = durum
+        self.asama = int(durum.get("asama", 1) or 1)
+        self.plan = plan or [(0, "gun")]
+        self._arka, self._fig, self._yagmur = {}, {}, None
+        self.binalar = set(durum.get("binalar", []))
+        dostlar = durum.get("dostlar", [])
+        self.kopek_var = "Köpek" in dostlar
+        self.yolcu_var = "Yolcu" in dostlar
+        poz = SONUC_POZU.get(sonuc_sahne or "", "ayakta")
+        if sonuc_sahne == "alet":
+            poz = next((v for k, v in ALET_POZU.items() if k in (sonuc_etiket or "").lower()), "ayakta")
+        self.sonuc_pozu = poz
+        self.rnd = random.Random(int(durum.get("bolum", 1)) * 7919)
+        self.yildizlar = [(self.rnd.random() * DW, self.rnd.random() * DH * 0.36, self.rnd.random() * 6.28)
+                          for _ in range(26)]
+
+    # ------------------------------------------------------------ varlıklar
+    def arka(self, hava):
+        if hava not in self._arka:
+            img = None
+            for a in range(self.asama, 0, -1):
+                p = _bul(f"arka-{a}-{hava}")
+                if p:
+                    img = Image.open(p).convert("RGB")
+                    break
+                p = _bul(f"arka-{a}-gun")
+                if p:
+                    img = _ton(Image.open(p).convert("RGB"), hava)
+                    break
+            if img is None:
+                raise RuntimeError("gorseller/arka-1-gun bulunamadı")
+            # dünyaya oturt: genişliği DW'ye göre ölçekle, dikeyde ortala/kırp
+            olcek = max(DW / img.width, DH / img.height)
+            img = img.resize((int(img.width * olcek + 0.5), int(img.height * olcek + 0.5)), Image.LANCZOS)
+            x0, y0 = (img.width - DW) // 2, (img.height - DH) // 2
+            self._arka[hava] = img.crop((x0, y0, x0 + DW, y0 + DH))
+        return self._arka[hava]
+
+    def figur(self, kim, poz, hava):
+        anahtar = (kim, poz, hava)
+        if anahtar not in self._fig:
+            yuk = int(DH * BOY.get(kim, 0.28))
+            if kim == "nesne" and poz.startswith("ates"):
+                # yanan ve sönmüş ateşin taş çemberi aynı genişlikte olsun
+                f = _figur(f"{kim}-{poz}", 1000)
+                if f is not None:
+                    gen = DW * 0.27
+                    f = f.resize((int(gen), int(f.height * gen / f.width)), Image.LANCZOS)
+            else:
+                if kim == "kurucu" and _bul(f"kurucu-{poz}"):
+                    yuk = int(yuk * POZ_BOY.get(poz, 1.0))
+                f = _figur(f"{kim}-{poz}", yuk)
+            if f is None and kim == "kurucu":
+                f = _figur("kurucu-ayakta", yuk)
+            if f is None and kim == "kopek":
+                f = _figur("kopek-oturuyor", yuk)
+            if f is None and kim == "yolcu":
+                f = _figur("yolcu-ayakta", yuk)
+            self._fig[anahtar] = _isikla(f, hava)
+        return self._fig[anahtar]
+
+    def portre(self):
+        p = _bul("kurucu-portre")
+        return Image.open(p).convert("RGBA").resize((280, 280), Image.LANCZOS) if p else None
+
+    # ------------------------------------------------------------ zaman
+    def hava_agirlik(self, t):
+        """(hava1, hava2, karışım) -- iki hava arasında 2,5 saniyelik geçiş."""
+        onceki = self.plan[0][1]
+        for bas, hava in self.plan[1:]:
+            if t < bas:
+                return onceki, onceki, 0.0
+            if t < bas + 2.5:
+                return onceki, hava, _kolay((t - bas) / 2.5)
+            onceki = hava
+        return onceki, onceki, 0.0
+
+    # ------------------------------------------------------------ eski arayüz
+    def arka_plan(self, p, t):
+        """Eski çizim motoruyla aynı imza: (dünya görseli, ışık). p kullanılmaz; hava plandan gelir."""
+        h1, h2, k = self.hava_agirlik(t)
+        img = self.arka(h1)
+        if k > 0:
+            img = Image.blend(img, self.arka(h2), k)
+        img = img.convert("RGBA")
+        self._hava = (h1, h2, k)
+        return img, None
+
+    def nesneler(self, img, lux, t, insan_durumu):
+        """Binalar, ateş, köpek, yolcu ve kurucu; sonra hava efektleri ve kamera."""
+        h1, h2, k = getattr(self, "_hava", ("gun", "gun", 0.0))
+        hava = h2 if k > 0.5 else h1
+        d = ImageDraw.Draw(img)
+        gece_mi = {"gece": 1.0, "aksam": 0.4}
+        karanlik = gece_mi.get(h1, 0) * (1 - k) + gece_mi.get(h2, 0) * k
+        # yıldız pırıltısı (gece)
+        if karanlik > 0.7:
+            for (x, y, f) in self.yildizlar:
+                al = int(200 * (karanlik - 0.7) / 0.3 * max(0, math.sin(t * 2.2 + f)))
+                if al > 20:
+                    d.ellipse([x - 2, y - 2, x + 2, y + 2], fill=(255, 255, 230, al))
+        # ateş (izleyiciler yaktırdıysa)
+        if "ates" in self.binalar:
+            self._ates(img, t, karanlik)
+        for bina in ("barinak", "kuyu"):
+            if bina in self.binalar:
+                f = self.figur("nesne", bina, hava) if _bul(f"nesne-{bina}") else None
+                if f is not None:
+                    self._koy(img, f, YER[bina])
+        if self.yolcu_var:
+            self._koy(img, self.figur("yolcu", "ayakta", hava), YER["yolcu"])
+        if self.kopek_var:
+            self._koy(img, self.figur("kopek", "oturuyor", hava), YER["kopek"])
+        # kurucu: görünürlük (uyanış), poz, nefes
+        poz = insan_durumu.get("poz") or "ayakta"
+        aci = insan_durumu.get("aci", 0)
+        x = YER["kurucu"][0] * DW + insan_durumu.get("dx", 0) * 0.6
+        y = YER["kurucu"][1] * DH - insan_durumu.get("bob", 0)
+        katmanlar = []                       # (figür, saydamlık)
+        if aci > 0 and _bul("kurucu-uyanis"):
+            a_uy = min(1.0, aci / 45.0)          # 90..45 derece: uyanış pozu, 45..0: ayakta pozuna geçiş
+            katmanlar = [(self.figur("kurucu", "uyanis", hava), a_uy), (self.figur("kurucu", poz, hava), 1 - a_uy)]
+        else:
+            gorunur = 1.0 - aci / 90.0
+            y += (1 - gorunur) * 60
+            katmanlar = [(self.figur("kurucu", poz, hava), gorunur)]
+        ust = None
+        for fig, oran in katmanlar:
+            if fig is None or oran <= 0.01:
+                continue
+            nefes = 1 + 0.006 * math.sin(t * 2.4)
+            f2 = fig.resize((fig.width, int(fig.height * nefes)), Image.BILINEAR)
+            self._koy(img, self._saydam(f2, oran), (x / DW, y / DH), golge=oran)
+            if ust is None or oran > ust[1]:
+                ust = (f2, oran)
+        if ust and insan_durumu.get("soru"):
+            f2 = ust[0]
+            self._baloncuk(img, int(x + f2.width * 0.30), int(y - f2.height * 1.02), insan_durumu["soru"])
+        self._efekt(img, h1, h2, k, t)
+        return self._kamera(img, t)
+
+    # ------------------------------------------------------------ yardımcılar
+    def _koy(self, img, fig, yer, golge=1.0):
+        if fig is None:
+            return
+        x, y = yer[0] * DW if yer[0] <= 1 else yer[0], yer[1] * DH if yer[1] <= 1 else yer[1]
+        g = Image.new("RGBA", (int(fig.width * 0.9), 40), (0, 0, 0, 0))
+        ImageDraw.Draw(g).ellipse((0, 0, g.width - 1, 39), fill=(20, 30, 15, int(90 * golge)))
+        g = g.filter(ImageFilter.GaussianBlur(8))
+        img.alpha_composite(g, (int(x - g.width / 2), int(y - 22)))
+        img.alpha_composite(fig, (int(x - fig.width / 2), int(y - fig.height)))
+
+    def _baloncuk(self, img, bx, by, s):
+        d = ImageDraw.Draw(img)
+        r = 40 * s
+        d.ellipse([bx - r, by - r, bx + r, by + r], fill=(255, 252, 240, int(240 * s)), outline=(60, 50, 40, int(220 * s)), width=3)
+        d.polygon([(bx - 18 * s, by + r - 6), (bx - 2, by + r - 2), (bx - 30 * s, by + r + 20 * s)], fill=(255, 252, 240, int(240 * s)))
+        if s > 0.5:
+            import sehir
+            d.text((bx, by + 2), "?", font=sehir.font(52), fill=(60, 45, 35), anchor="mm")
+
+    def _ates(self, img, t, karanlik):
+        """Yanan ateş gece ve akşam görünür, gündüz ve fırtınada sönmüş ateşe döner (görselleri varsa)."""
+        h1, h2, k = getattr(self, "_hava", ("gun", "gun", 0.0))
+        firtina = (1 - k) * (h1 == "firtina") + k * (h2 == "firtina")
+        yanik = max(0.0, min(1.0, (karanlik - 0.15) / 0.45)) * (1 - firtina)
+        x, y = YER["ates"][0] * DW, YER["ates"][1] * DH
+        f = self.figur("nesne", "ates", "gun") if _bul("nesne-ates") else None
+        fs = self.figur("nesne", "ates-sonmus", h2 if k > 0.5 else h1) if _bul("nesne-ates-sonmus") else None
+        if fs is not None and yanik < 1:
+            self._koy(img, self._saydam(fs, 1 - yanik), (x / DW, y / DH), golge=0.5 * (1 - yanik))
+        if yanik <= 0.01:
+            return
+        # sıcak ışık halesi (gece daha belirgin)
+        r = int(230 + 18 * math.sin(t * 7))
+        pay = r                      # bulanıklık kenarda kesilmesin diye boşluk
+        hale = Image.new("RGBA", (2 * (r + pay), 2 * (r + pay)), (255, 150, 60, 0))
+        ImageDraw.Draw(hale).ellipse((pay, pay, pay + 2 * r, pay + 2 * r), fill=(255, 150, 60, int((30 + 80 * karanlik) * yanik)))
+        hale = hale.filter(ImageFilter.GaussianBlur(r // 2))
+        img.alpha_composite(hale, (int(x - r - pay), int(y - r - pay - 40)))
+        if f is not None:
+            olcek = 1 + 0.035 * math.sin(t * 11) + 0.02 * math.sin(t * 17)
+            f2 = f.resize((f.width, int(f.height * olcek)), Image.BILINEAR)
+            self._koy(img, self._saydam(f2, yanik), (x / DW, y / DH), golge=0.3)
+            self._kivilcim(img, x, y - f.height * 0.55, t, yanik)
+            return
+        # nesne-ates.png yoksa: alev çizmek yerine sıcak ışık ve yükselen kıvılcımlar
+        d = ImageDraw.Draw(img)
+        cekirdek = Image.new("RGBA", (220, 220), (255, 200, 90, 0))
+        ImageDraw.Draw(cekirdek).ellipse((60, 70, 160, 170), fill=(255, 190, 80, int(150 + 60 * math.sin(t * 9))))
+        cekirdek = cekirdek.filter(ImageFilter.GaussianBlur(22))
+        img.alpha_composite(cekirdek, (int(x - 110), int(y - 150)))
+        for n in range(18):
+            faz = (t * (0.35 + (n % 5) * 0.07) + n * 0.137) % 1.0
+            kx = x + 40 * math.sin(n * 2.1 + t * 1.3) * (0.4 + faz)
+            ky = y - 40 - faz * 320
+            al = int(230 * (1 - faz))
+            r = 3 if n % 3 else 4
+            d.ellipse([kx - r, ky - r, kx + r, ky + r], fill=(255, 190 - int(faz * 80), 80, al))
+
+    @staticmethod
+    def _saydam(fig, oran):
+        if oran >= 0.999:
+            return fig
+        a = np.asarray(fig).copy()
+        a[..., 3] = (a[..., 3] * max(0.0, oran)).astype(np.uint8)
+        return Image.fromarray(a, "RGBA")
+
+    def _kivilcim(self, img, x, y, t, oran):
+        d = ImageDraw.Draw(img)
+        for n in range(12):
+            faz = (t * (0.4 + (n % 4) * 0.08) + n * 0.173) % 1.0
+            kx = x + 30 * math.sin(n * 2.3 + t * 1.5) * (0.3 + faz)
+            ky = y - faz * 260
+            al = int(220 * (1 - faz) * oran)
+            d.ellipse([kx - 3, ky - 3, kx + 3, ky + 3], fill=(255, 200 - int(faz * 90), 90, al))
+
+    def _efekt(self, img, h1, h2, k, t):
+        firtina = (1 - k) * (h1 == "firtina") + k * (h2 == "firtina")
+        if firtina > 0.05:
+            if self._yagmur is None:
+                r = random.Random(5)
+                self._yagmur = [(r.random() * DW, r.random() * DH, 40 + r.random() * 50, 0.6 + r.random() * 0.8)
+                                for _ in range(260)]
+            kat = Image.new("RGBA", img.size, (0, 0, 0, 0))
+            d = ImageDraw.Draw(kat)
+            for (x, y, uz, hiz) in self._yagmur:
+                yy = (y + t * 1600 * hiz) % DH
+                xx = (x - (yy - y) * 0.25) % DW
+                d.line([(xx, yy), (xx - uz * 0.25, yy + uz)], fill=(210, 220, 235, int(120 * firtina)), width=2)
+            img.alpha_composite(kat)
+            # şimşek çakması: birkaç saniyede bir kısa parlama
+            faz = (t * 0.37) % 1.0
+            if faz < 0.035:
+                parlak = (1 - abs(faz - 0.017) / 0.017) * 0.55 * firtina
+                img.alpha_composite(Image.new("RGBA", img.size, (235, 235, 255, int(255 * max(0, parlak)))))
+        else:
+            # gündüz/akşam: havada süzülen ışık zerreleri
+            d = ImageDraw.Draw(img)
+            for n in range(14):
+                x = (n * 173 + t * 22 * (1 + n % 3)) % DW
+                y = DH * 0.62 + 140 * math.sin(t * 0.5 + n) + n * 18
+                al = int(70 + 60 * math.sin(t * 2 + n))
+                d.ellipse([x - 3, y - 3, x + 3, y + 3], fill=(255, 245, 200, max(0, al)))
+
+    def _kamera(self, img, t):
+        """Yavaş yakınlaşma: dünyanın ortasından ekran boyutunda bir pencere alır."""
+        z = 1.0 + 0.055 * _kolay(min(1.0, t / 36.0))
+        gw, gh = W / z, H / z
+        cx = DW * 0.5 + DW * 0.01 * math.sin(t * 0.15)
+        cy = DH * 0.52 - DH * 0.015 * _kolay(min(1.0, t / 36.0))
+        kutu = (cx - gw / 2, cy - gh / 2, cx + gw / 2, cy + gh / 2)
+        return img.resize((W, H), Image.BILINEAR, box=kutu)
