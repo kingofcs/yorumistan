@@ -2,8 +2,9 @@
 
   python kod/tarih.py site     -> site/index.html (ve harita varsa içine gömülü)
 
-Saatlik iş akışı, TARIH_TOKEN anahtarı tanımlıysa bu sayfayı ayrı bir herkese açık depoya
-(kullanici/yorumistan-tarih) gönderir; GitHub Pages orayı web sitesi olarak yayınlar.
+Saatlik iş akışı bu sayfayı Cloudflare Pages'e (CLOUDFLARE_API_TOKEN ve CLOUDFLARE_ACCOUNT_ID
+tanımlıysa; adres <proje>.pages.dev) ya da GitHub Pages'e (TARIH_TOKEN tanımlıysa; ayrı bir herkese
+açık yorumistan-tarih deposu) yayınlar. Sayfa sadece içerik değişince yeniden yayınlanır.
 Sayfada: krallığın künyesi, son kararlar, onur listesi (usta olan yorumcular), en sadık
 yorumcular, eski liderler ve komşu krallıklar.
 """
@@ -82,6 +83,7 @@ def sayfa(d, cfg):
     return f'''<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(ad)} · Yorumistan tarihi</title>
+<meta name="ozet" content="__OZET__">
 <style>
 body{{margin:0;background:#f3ead7;color:#3a2a1c;font:17px/1.5 Georgia,"Times New Roman",serif}}
 header{{background:linear-gradient(#5b3a22,#7a4a2a);color:#fff3dc;padding:34px 20px 26px;text-align:center}}
@@ -111,8 +113,19 @@ footer{{text-align:center;color:#8d7a62;font-size:14px;padding:0 16px 30px}} a{{
 </body></html>'''
 
 
-if __name__ == "__main__":
-    hedef = Path(sys.argv[1] if len(sys.argv) > 1 else "site")
+def uret(hedef):
+    """Sayfayı yazar; içeriğin özetini (son güncelleme saati hariç) sayfaya gömer ve döndürür.
+    Özet değişmediyse yeniden yayınlamaya gerek yok (Cloudflare'in aylık yayın hakkı korunur)."""
+    import hashlib
+    import re
+    metin = sayfa(motor.durum_oku(), motor.ayarlar())
+    ozet = hashlib.sha256(re.sub(r"Son güncelleme: [^·]*", "", metin).encode()).hexdigest()[:16]
     hedef.mkdir(parents=True, exist_ok=True)
-    (hedef / "index.html").write_text(sayfa(motor.durum_oku(), motor.ayarlar()), encoding="utf-8")
-    print("Tarih sayfası:", hedef / "index.html")
+    (hedef / "index.html").write_text(metin.replace("__OZET__", ozet), encoding="utf-8")
+    return ozet
+
+
+if __name__ == "__main__":
+    hedef = Path(next((a for a in sys.argv[1:] if not a.startswith("--")), "site"))
+    ozet = uret(hedef)
+    print(ozet if "--ozet" in sys.argv else f"Tarih sayfası: {hedef / 'index.html'} ({ozet})")

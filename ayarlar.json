@@ -145,6 +145,7 @@
       "YouTube": "https://www.youtube.com/@yorumistann",
       "Instagram": "https://www.instagram.com/yorumistan_/"
     },
-    "not": "Herkese açık tarih sayfası. TARIH_TOKEN anahtarı eklenince saatlik iş sayfayı yorumistan-tarih deposuna gönderir (GitHub Pages)."
+    "not": "Herkese açık tarih sayfası. CLOUDFLARE_API_TOKEN ve CLOUDFLARE_ACCOUNT_ID eklenince saatlik iş sayfayı <cloudflare_proje>.pages.dev adresine yayınlar (sadece değişince).",
+    "cloudflare_proje": "yorumistan"
   }
 }

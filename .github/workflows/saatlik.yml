@@ -20,6 +20,8 @@ jobs:
     timeout-minutes: 40
     env:
       TARIH_TOKEN: ${{ secrets.TARIH_TOKEN }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -71,3 +73,14 @@ jobs:
           git add index.html
           git commit -qm "Tarih $(date -u +%Y-%m-%dT%H:%MZ)"
           git push -qf "https://x-access-token:${TARIH_TOKEN}@github.com/${{ github.repository_owner }}/yorumistan-tarih.git" main
+      - name: Tarih sayfasi (Cloudflare)
+        # CLOUDFLARE_API_TOKEN ve CLOUDFLARE_ACCOUNT_ID eklendiyse sayfayı <proje>.pages.dev adresine yayınlar;
+        # içerik değişmediyse yayınlamaz (ücretsiz planda ayda 500 yayın hakkı var)
+        if: always() && env.CLOUDFLARE_API_TOKEN != ''
+        continue-on-error: true
+        run: |
+          PROJE=$(python -c "import json;print(json.load(open('ayarlar.json')).get('tarih_sayfasi',{}).get('cloudflare_proje','yorumistan'))")
+          YENI=$(python kod/tarih.py site --ozet)
+          ESKI=$(curl -s "https://${PROJE}.pages.dev/" | grep -o 'name="ozet" content="[a-f0-9]*"' | grep -o '[a-f0-9]\{16\}' || true)
+          if [ "$YENI" = "$ESKI" ]; then echo "Tarih sayfası değişmedi, yayın atlandı."; exit 0; fi
+          npx --yes wrangler@3 pages deploy site --project-name="$PROJE" --branch=main --commit-dirty=true
