@@ -148,6 +148,7 @@
     "not": "Herkese açık tarih sayfası (Cloudflare). CLOUDFLARE_API_TOKEN ve CLOUDFLARE_ACCOUNT_ID eklenince saatlik iş sayfayı 'adres'e yayınlar, sadece içerik değişince. cloudflare_tur: worker (Workers statik dosya) ya da pages.",
     "cloudflare_proje": "yorumistan",
     "cloudflare_tur": "worker",
-    "adres": "https://yorumistan.harunakyasan.workers.dev/"
+    "adres": "https://yorumistan.harunakyasan.workers.dev/",
+    "aciklamada_goster": true
   }
 }

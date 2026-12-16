@@ -13,6 +13,11 @@ from zoneinfo import ZoneInfo
 
 import motor
 
+
+def _site(cfg, tam_adres=False):
+    import calistir
+    return calistir.site_satiri(cfg, tam_adres)
+
 KOK = motor.KOK
 EN_AZ_SANIYE = 190
 
@@ -122,7 +127,7 @@ def haftalik(d, cfg, an, canli, log):
     metin = "\n".join([
         f"Yorumistan'da bu hafta: Bölüm {ilk}–{son} arasında olan her şey tek videoda.",
         "Her kararı yorumlarda siz verdiniz. Sıradaki kararı vermek için kanaldaki son Shorts'a yorum yaz.",
-        "", *bolum_satirlari, "", " ".join(cfg["hashtagler"])])
+        "", *bolum_satirlari, "", *_site(cfg, True), "", " ".join(cfg["hashtagler"])])
     saat, dakika = (int(p) for p in h.get("saat", "17:00").split(":"))
     yayin = an.replace(hour=saat, minute=dakika, second=0, microsecond=0)
     if yayin < an + timedelta(minutes=30):
@@ -183,7 +188,8 @@ def ozet(d, cfg, an, canli, log):
     ilk, son = kararlar[0]["bolum"], kararlar[-1]["bolum"]
     baslik = f"Yorumistan: şimdiye kadar neler oldu? (Bölüm {ilk}–{son})"
     metin = "\n".join([f"Yorumistan'da bu hafta: Bölüm {ilk}–{son} arasında verdiğiniz kararlar.",
-                       "Sıradaki kararı sen ver: kanaldaki son bölüme yorumunu yaz!", "",
+                       "Sıradaki kararı sen ver: kanaldaki son bölüme yorumunu yaz!",
+                       *_site(cfg), "",
                        " ".join(cfg["hashtagler"])])
     saat, dakika = (int(p) for p in h.get("saat", "13:00").split(":"))
     yayin = an.replace(hour=saat, minute=dakika, second=0, microsecond=0)

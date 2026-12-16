@@ -75,9 +75,21 @@ def cta(soru):
     return CTA_ISIM if soru.get("tur") == "isim" else CTA_YOL
 
 
+def site_satiri(cfg, tam_adres=False):
+    """Açıklamalara tarih sayfası hatırlatması. Shorts ve Reels'te bağlantıya tıklanamadığı için
+    "profildeki bağlantı" denir; uzun YouTube videosunda (derleme) adresin kendisi yazılır."""
+    t = cfg.get("tarih_sayfasi", {})
+    if not t.get("adres") or not t.get("aciklamada_goster", True):
+        return []
+    if tam_adres:
+        return [f"Canlı oylar ve dünyanın tarihi: {t['adres']}"]
+    return ["Canlı oylar ve dünyanın tarihi: profildeki bağlantıda."]
+
+
 def aciklama(d, bolum, soru):
+    cfg = motor.ayarlar()
     satirlar = [f"Yorumistan · Bölüm {bolum}: {soru['baslik']}", "", soru["soru"], "", cta(soru),
-                "Bölüm 1'den başlamak için profile bak.", "", " ".join(motor.ayarlar()["hashtagler"])]
+                "Bölüm 1'den başlamak için profile bak.", *site_satiri(cfg), "", " ".join(cfg["hashtagler"])]
     return "\n".join(satirlar)
 
 
@@ -87,7 +99,7 @@ def yayinla(d, cfg, video, kapak, story, bolum, soru, tur="bolum"):
     an = motor.sonraki_yayin(cfg, simdi(), dolu)
     metin = aciklama(d, bolum, soru) if tur == "bolum" else (
         f"Yorumistan · Bölüm {bolum} kararı hâlâ sende!\n\n{soru['soru']}\n\n{cta(soru)}\n"
-        + " ".join(cfg["hashtagler"]))
+        + "".join(x + "\n" for x in site_satiri(cfg)) + " ".join(cfg["hashtagler"]))
     kayit = {"yayin": an.isoformat(), "zernio": None, "video_url": None}
     if not CANLI:
         log(f"[deneme] {tur} {bolum} -> {an:%d.%m %H:%M} planlanırdı. Video: {video}")
