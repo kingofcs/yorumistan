@@ -33,7 +33,7 @@
   },
   "gunluk_en_fazla_bolum": 2,
   "esikler": {
-    "1": 10,
+    "1": 5,
     "2": 40,
     "3": 75,
     "4": 150,
@@ -42,8 +42,8 @@
   },
   "esik_buyume_siniri": 0.25,
   "esik_ortalama_payi": 0.8,
-  "hatirlatma_saat": 48,
-  "kader_saat": 96,
+  "hatirlatma_saat": 24,
+  "kader_saat": 48,
   "kader_esik_indirimi": 0.3,
   "saatlik_en_fazla_cevap": 25,
   "platformlar": {
