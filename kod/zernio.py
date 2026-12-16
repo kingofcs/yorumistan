@@ -116,7 +116,14 @@ class Zernio:
             params = {"postId": gonderi_id, "accountId": hesap_id, "limit": 100}
             if imlec:
                 params["cursor"] = imlec
-            v = self._istek("GET", "/comments", params=params)
+            try:
+                v = self._istek("GET", "/comments", params=params)
+            except RuntimeError as e:
+                # Gönderi henüz yayına girmediyse ya da platform hâlâ işliyorsa yorum yok sayılır, hata değil
+                if "no platform post ID" in str(e) or "status: scheduled" in str(e) or "status: publishing" in str(e):
+                    print(f"Zernio: {gonderi_id} henüz yayında değil, yorum okunmadı.", flush=True)
+                    return sonuc
+                raise
             sonuc += v.get("data") or v.get("comments") or []
             sayfa = v.get("pagination") or {}
             if not sayfa.get("hasMore"):
