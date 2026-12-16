@@ -58,9 +58,10 @@
     "instagram": {
       "acik": true,
       "zernio_hesap_id": "6b2026f8d13dd6170a19500b",
-      "begeni": true,
+      "begeni": false,
       "story": true,
-      "not": "Instagram hesabı yorumistan_, aynı Zernio hesabında. Kapatmak için acik: false."
+      "not": "Instagram hesabı yorumistan_, aynı Zernio hesabında. Kapatmak için acik: false.",
+      "begeni_not": "Zernio, Instagram yorum beğenisi için hesabın Facebook girişiyle bağlanmasını istiyor; o zamana kadar kapalı."
     }
   },
   "hashtagler": [
