@@ -66,7 +66,9 @@ def ek(ad, tur):
 
 def metin(sablon, d):
     return (sablon.replace("{kurucu}", d.get("kurucu") or "Kurucu").replace("{vadi}", d.get("vadi") or "vadi")
-            .replace("{krallik}", d.get("krallik") or "krallık").replace("{unvan}", d.get("unvan") or "lider"))
+            .replace("{krallik}", d.get("krallik") or "krallık").replace("{unvan}", d.get("unvan") or "lider")
+            .replace("{rakip}", d.get("aktif_rakip") or "komşu krallık")
+            .replace("{son_sehir}", (d.get("dunya", {}).get("topraklar") or [{}])[-1].get("sehir", "yeni şehir")))
 
 
 def soru_hazirla(d, soru_id=None):
@@ -94,6 +96,7 @@ def soru_hazirla(d, soru_id=None):
                 # (aşama atlatan soru varsa o tekrar gelir ki oyun bir aşamada takılı kalmasın)
                 eski = [k for k in d["kullanilan_kartlar"] if k in havuz_secilir and havuz[k].get("asama") == d["asama"]
                         and havuz[k].get("tur") != "isim"]
+                eski = [k for k in eski if kosul_tutuyor(havuz[k], d)] or eski
                 ileri = [k for k in eski if any(x.get("asama_atla") for x in havuz[k]["secenekler"])]
                 if d["asama"] < 6 and ileri:
                     eski = ileri
@@ -102,6 +105,9 @@ def soru_hazirla(d, soru_id=None):
                 uygun = [havuz[eski[int(zar(d, "tekrar") * min(len(eski), 5))]]]
             soru_id = sorted(uygun, key=lambda s: s["id"])[int(zar(d, "soru") * len(uygun))]["id"]
     s = havuz[soru_id]
+    dunya_hazirla(d)
+    if s.get("rakip"):
+        d["aktif_rakip"] = rakip_sec(d, s["rakip"], soru_id)
     return {
         "id": s["id"],
         "baslik": s["baslik"],
@@ -117,11 +123,119 @@ def soru_hazirla(d, soru_id=None):
 
 def kosul_tutuyor(s, d):
     """kosul: {"alan": [alt, ust]}. Özel alan "asama_bolum": bu aşamada geçen bölüm sayısı."""
+    if s.get("rakip") and not rakip_sec(d, s["rakip"], s["id"]):
+        return False
     for alan, (alt, ust) in s.get("kosul", {}).items():
-        deger = d.get("bolum", 0) - d.get("asama_basi", 0) if alan == "asama_bolum" else d.get(alan, 0)
+        if alan == "asama_bolum":
+            deger = d.get("bolum", 0) - d.get("asama_basi", 0)
+        elif alan == "ordu":
+            deger = ordu_gucu(d)
+        elif alan == "savas_ara":       # son savaştan bu yana geçen bölüm
+            deger = 999 if d.get("savas") is None and "son_savas" not in d else (
+                -1 if d.get("savas") else d.get("bolum", 0) - d["son_savas"])
+        elif alan.startswith("iliski:"):
+            deger = d.get("dunya", {}).get("krallar", {}).get(alan[7:], {}).get("iliski", 0)
+        else:
+            deger = d.get(alan, 0)
         if not (alt <= deger <= ust):
             return False
     return True
+
+
+# ------------------------------------------------------------------ dünya: komşu krallıklar, ordu, savaş
+
+def dunya_hazirla(d):
+    """Kasaba aşamasından itibaren komşu krallıkları (veri/krallik.json) durum dosyasına ekler."""
+    if d.get("dunya") or d.get("asama", 1) < 4:
+        return d.get("dunya")
+    yol = KOK / "veri" / "krallik.json"
+    if not yol.exists():
+        return None
+    d["dunya"] = {"krallar": {k["ad"]: {"iliski": k["iliski"], "ordu": k["ordu"], "sehirler": list(k["sehirler"])}
+                              for k in oku(yol)["krallar"]},
+                  "topraklar": [], "kayiplar": []}
+    return d["dunya"]
+
+
+def ordu_gucu(d):
+    """Bizim ordunun gücü: nüfus, surlar, demirci, silahlar ve kararlardan gelen eğitim."""
+    b = set(d.get("binalar", []))
+    g = min(60, d.get("nufus", 1) * 0.6) + 15 * ("sur" in b) + 10 * ("demirci" in b) \
+        + 5 * ("mizrak" in d.get("esyalar", [])) + d.get("ordu_bonus", 0) + 4 * len(d.get("dunya", {}).get("topraklar", []))
+    return int(max(1, g))
+
+
+def rakip_sec(d, kural, kart_id=None):
+    """kural: krallık adı, "en_dusman", "en_dost", "rastgele" ya da "savas" (süren savaşın rakibi).
+    Seçilen rakip soru hazırlanırken d["aktif_rakip"]e yazılır; sonuç da aynı rakiple işlenir."""
+    dunya = d.get("dunya") or dunya_hazirla(d)
+    if not dunya:
+        return None
+    if kural == "savas":
+        return (d.get("savas") or {}).get("rakip")
+    adaylar = {a: k for a, k in dunya["krallar"].items() if k["sehirler"] or kural != "en_dusman"}
+    if kural in dunya["krallar"]:
+        return kural
+    if not adaylar:
+        return None
+    if kural == "en_dusman":
+        return min(adaylar, key=lambda a: (adaylar[a]["iliski"], a))
+    if kural == "en_dost":
+        return max(adaylar, key=lambda a: (adaylar[a]["iliski"], a))
+    sirali = sorted(adaylar)
+    return sirali[int(zar(d, f"rakip:{kart_id}") * len(sirali))]
+
+
+def savas_orani(d, ihtimal):
+    """Savaşı kazanma ihtimali: bizim ordu (+hazırlık) ile rakibin ordusu karşılaştırılır; %20-%85 arası."""
+    s = d.get("savas") or {}
+    rakip = (d.get("dunya") or {}).get("krallar", {}).get(s.get("rakip") or d.get("aktif_rakip"), {})
+    biz = ordu_gucu(d) + s.get("bonus", 0)
+    onlar = max(1, rakip.get("ordu", 40))
+    return max(0.2, min(0.85, biz / (biz + onlar) + ihtimal.get("ek", 0)))
+
+
+def ek_uygula(d, x):
+    """Seçeneklerin ve zar dallarının dünya ile ilgili ekleri. Dönen: videoda harita gösterilsin mi."""
+    dunya = d.get("dunya") or {}
+    rakip = d.get("aktif_rakip")
+    harita = False
+    for ad, deger in (x.get("iliski") or {}).items():
+        ad = rakip if ad == "{rakip}" else ad
+        k = dunya.get("krallar", {}).get(ad)
+        if k:
+            k["iliski"] = max(-100, min(100, k["iliski"] + deger))
+    if x.get("ordu"):
+        d["ordu_bonus"] = d.get("ordu_bonus", 0) + x["ordu"]
+    if x.get("savas_baslat") and rakip:
+        d["savas"] = {"rakip": rakip, "bonus": 0, "basladi": d.get("bolum", 0)}
+        harita = True
+    if x.get("savas_bonus") and d.get("savas"):
+        d["savas"]["bonus"] += x["savas_bonus"]
+    if x.get("fetih"):
+        r = (d.get("savas") or {}).get("rakip") or rakip
+        k = dunya.get("krallar", {}).get(r)
+        if k and k["sehirler"]:
+            sehir = k["sehirler"].pop(0)
+            dunya["topraklar"].append({"sehir": sehir, "kimden": r, "bolum": d.get("bolum", 0)})
+            k["ordu"] = max(10, k["ordu"] - 15)
+            k["iliski"] = max(-100, k["iliski"] - 30)
+            d["nufus"] = d.get("nufus", 1) + 15
+        harita = True
+    if x.get("kayip"):
+        if dunya.get("topraklar"):
+            t = dunya["topraklar"].pop()
+            dunya["krallar"].get(t["kimden"], {}).get("sehirler", []).insert(0, t["sehir"])
+            dunya.setdefault("kayiplar", []).append(t["sehir"])
+        else:
+            d["nufus"] = max(1, d.get("nufus", 1) - 5)
+        harita = True
+    if x.get("savas_bitir"):
+        d["savas"] = None
+        d["son_savas"] = d.get("bolum", 0)
+    if x.get("sonraki"):
+        d["zorunlu_soru"] = x["sonraki"]
+    return harita
 
 
 def kazanani_uygula(d, soru_id, kazanan, oy_ozeti, isim=None):
@@ -137,10 +251,18 @@ def kazanani_uygula(d, soru_id, kazanan, oy_ozeti, isim=None):
     zar_sonucu = None
     if "ihtimal" in sec:
         zar_sonucu = zar(d, "sonuc")
-        dal = sec["ihtimal"]["basari"] if zar_sonucu < sec["ihtimal"]["oran"] else sec["ihtimal"]["basarisiz"]
+        oran = sec["ihtimal"]["oran"]
+        if oran == "savas":
+            oran = savas_orani(d, sec["ihtimal"])
+        dal = sec["ihtimal"]["basari"] if zar_sonucu < oran else sec["ihtimal"]["basarisiz"]
         etki, sonuc = dal.get("etki", {}), dal["sonuc"]
         if dal.get("dost"):
             d["dostlar"].append(dal["dost"])
+    else:
+        dal = {}
+    harita = s["id"].startswith("tanisma")       # harita: tanışmada, savaş başlarken ve toprak el değiştirince
+    harita = ek_uygula(d, sec) or harita
+    harita = ek_uygula(d, dal) or harita
     for alan, deger in etki.items():
         d[alan] = d.get(alan, 0) + deger
         if alan in SINIRLAR:
@@ -181,7 +303,8 @@ def kazanani_uygula(d, soru_id, kazanan, oy_ozeti, isim=None):
         "bolum": d["bolum"], "soru": soru_id, "kazanan": kazanan, "etiket": metin(sec["etiket"], d),
         "oylar": oy_ozeti, "zar": zar_sonucu, "sonuc": sonuc,
     })
-    return {"sonuc": sonuc, "sahne": sec.get("sahne", "genel"), "olay": sec.get("olay"), "etiket": metin(sec["etiket"], d),
+    return {"sonuc": sonuc, "sahne": dal.get("sahne") or sec.get("sahne", "genel"), "olay": dal.get("olay") or sec.get("olay"),
+            "harita": harita, "etiket": metin(sec["etiket"], d),
             "zar": zar_sonucu}
 
 
@@ -194,7 +317,7 @@ def durum_sonuclari(d, kart):
     kurucu = d.get("kurucu") or "Kurucu"
     if kart.get("ozel"):          # kriz kartının kendisi yeni bir kriz açmaz
         return olan
-    if d["saglik"] <= 0 and not d.get("kriz"):
+    if d["saglik"] <= 0 and not d.get("kriz") and not d.get("zorunlu_soru"):
         d["kriz"] = "hasta"
         d["zorunlu_soru"] = "kriz_hasta"
         olan.append(f"Ama {kurucu} ağır hastalandı ve yatağa düştü!")
@@ -204,7 +327,7 @@ def durum_sonuclari(d, kart):
         giden = max(1, nufus // 8)
         d["nufus"] = nufus - giden
         olan.append(f"Mutsuz olan {giden} kişi vadiyi terk etti.")
-        if d["mutluluk"] <= 0 and d["asama"] >= 3 and not d.get("kriz"):
+        if d["mutluluk"] <= 0 and d["asama"] >= 3 and not d.get("kriz") and not d.get("zorunlu_soru"):
             d["kriz"] = "huzursuz"
             d["zorunlu_soru"] = "kriz_huzursuz"
             olan.append("Halk meydanda toplanıyor, öfkeliler!")

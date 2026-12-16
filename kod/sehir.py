@@ -484,10 +484,18 @@ def durum_cubugu(img, d_, gor, t):
     d = ImageDraw.Draw(img)
     f = font(38)
     ogeler = [f"Gün {d_['gun']}", f"Nüfus {d_['nufus']}", f"Yiyecek {d_['yiyecek']}", f"Su {d_['su']}", f"Odun {d_['odun']}"]
+    if d_.get("asama", 1) >= 5 and d_.get("dunya"):
+        import motor
+        ogeler[-1] = f"Ordu {motor.ordu_gucu(d_)}"
+    boy = 38
+    while boy > 26 and sum(font(boy).getlength(o) for o in ogeler) + 42 * (len(ogeler) - 1) > W - 160:
+        boy -= 2          # sayılar büyüyünce satır taşmasın
+    f = font(boy)
+    bosluk = (W - 160 - sum(f.getlength(o) for o in ogeler)) / max(1, len(ogeler) - 1)
     x = 80
     for o in ogeler:
         d.text((x, 108 + kay), o, font=f, fill=(255, 255, 255), anchor="lm")
-        x += f.getlength(o) + 42
+        x += f.getlength(o) + min(42, bosluk)
     for k, (ad, deger, renk) in enumerate([("Sağlık", d_["saglik"], (110, 220, 120)), ("Mutluluk", d_["mutluluk"], (255, 200, 80))]):
         y = 175 + kay + k * 0
         x0 = 80 + k * 480
@@ -720,6 +728,7 @@ def fikir_karti(img, fikirler, toplam, kazanan, gor, baslik="Siz bunları dedini
 
 
 _OLAY_ONBELLEK = {}
+YEDEK_OLAY = {"savas-ilan": "sehir-kapisi", "zafer": "ulke", "ittifak": "ulke", "kusatma": "sehir-kapisi"}
 
 
 def soru_ismi_miydi(onceki):
@@ -729,6 +738,8 @@ def soru_ismi_miydi(onceki):
 
 def olay_sahnesi(img, ad, t, al):
     """Büyük anlar için hazır olay görseli (gorseller/sahne-<ad>.jpg): sonuç anında yavaş yakınlaşarak gelir."""
+    if ad not in _OLAY_ONBELLEK and not any((KOK_GORSEL / f"sahne-{ad}{u}").exists() for u in (".jpg", ".png")):
+        ad = YEDEK_OLAY.get(ad, ad)      # görseli henüz üretilmemiş olaylar için yakın bir sahne
     if ad not in _OLAY_ONBELLEK:
         yol = next((Path(__file__).resolve().parent.parent / "gorseller" / f"sahne-{ad}{u}"
                     for u in (".jpg", ".png") if (Path(__file__).resolve().parent.parent / "gorseller" / f"sahne-{ad}{u}").exists()), None)
@@ -755,6 +766,8 @@ def bolum_karesi(sahne, durum, bolum, onceki, soru, esik, t):
     img = sahne.nesneler(img, lux, t, {"soru": kolay(aralik(t, 24, 24.6)) if t < 33 else 0,
                                        "poz": "dusunuyor" if t >= 24 else getattr(sahne, "sonuc_pozu", "ayakta")})
     olay_al = aralik(t, 7.4, 8.0) * (1 - aralik(t, 13.0, 13.8)) if onceki.get("olay") else 0
+    if onceki.get("harita") and durum.get("dunya"):
+        img = harita_goster(img, durum, aralik(t, 13.2, 13.8) * (1 - aralik(t, 17.3, 17.9)), ("bolum", bolum))
     if olay_al > 0:
         img = olay_sahnesi(img, onceki["olay"], t, olay_al)
     d = ImageDraw.Draw(img)
@@ -880,3 +893,106 @@ def ozet_videosu(durum, kararlar, cikti, kapak=None):
     if proc.returncode:
         raise RuntimeError("ffmpeg başarısız")
     return cikti
+
+
+# ------------------------------------------------------------------ dünya haritası (krallıklar)
+
+BIZIM_RENK = (196, 98, 48)       # pas turuncusu sancak
+HARITA_W, HARITA_H = 960, 860
+BOLGELER = {
+    "merkez": [(0.35, 0.36), (0.65, 0.36), (0.68, 0.62), (0.5, 0.72), (0.32, 0.62)],
+    "kuzey": [(0.04, 0.04), (0.96, 0.04), (0.78, 0.30), (0.65, 0.36), (0.35, 0.36), (0.22, 0.30)],
+    "bati": [(0.04, 0.04), (0.22, 0.30), (0.35, 0.36), (0.32, 0.62), (0.20, 0.80), (0.04, 0.96)],
+    "dogu": [(0.96, 0.04), (0.96, 0.96), (0.80, 0.80), (0.68, 0.62), (0.65, 0.36), (0.78, 0.30)],
+    "guney": [(0.04, 0.96), (0.20, 0.80), (0.32, 0.62), (0.5, 0.72), (0.68, 0.62), (0.80, 0.80), (0.96, 0.96)],
+}
+ETIKET_YERI = {"merkez": (0.5, 0.52), "kuzey": (0.5, 0.15), "bati": (0.165, 0.49), "dogu": (0.835, 0.49), "guney": (0.5, 0.83)}
+SEHIR_YERI = {"kuzey": [(0.32, 0.25), (0.68, 0.24), (0.5, 0.27)], "bati": [(0.24, 0.66), (0.14, 0.30), (0.12, 0.80)],
+              "dogu": [(0.76, 0.66), (0.84, 0.30), (0.86, 0.80)], "guney": [(0.24, 0.89), (0.76, 0.89), (0.5, 0.915)]}
+
+
+def _parsomen():
+    yol = next((KOK_GORSEL / f"harita{u}" for u in (".png", ".jpg") if (KOK_GORSEL / f"harita{u}").exists()), None)
+    if yol:
+        g = Image.open(yol).convert("RGBA")
+        o = max(HARITA_W / g.width, HARITA_H / g.height)
+        g = g.resize((int(g.width * o + 1), int(g.height * o + 1)), Image.LANCZOS)
+        x0, y0 = (g.width - HARITA_W) // 2, (g.height - HARITA_H) // 2
+        return g.crop((x0, y0, x0 + HARITA_W, y0 + HARITA_H))
+    rnd = np.random.default_rng(7)
+    taban = np.zeros((HARITA_H, HARITA_W, 3), np.float32) + np.array([233, 214, 172], np.float32)
+    gurultu = rnd.normal(0, 9, (HARITA_H // 8, HARITA_W // 8)).astype(np.float32)
+    gurultu = np.array(Image.fromarray(gurultu).resize((HARITA_W, HARITA_H), Image.BICUBIC))
+    yy, xx = np.mgrid[0:HARITA_H, 0:HARITA_W]
+    kenar = ((xx / HARITA_W - 0.5) ** 2 + (yy / HARITA_H - 0.5) ** 2) * 120
+    taban = taban + gurultu[..., None] - kenar[..., None]
+    return Image.fromarray(np.clip(taban, 0, 255).astype(np.uint8)).convert("RGBA")
+
+
+KOK_GORSEL = Path(__file__).resolve().parent.parent / "gorseller"
+
+
+def harita_ciz(durum):
+    """Dünya haritası: bizim krallık ortada, dört komşu çevrede. Fethedilen şehirler bizim renkte görünür."""
+    import motor
+    dunya = durum.get("dunya") or {}
+    tanim = {k["ad"]: k for k in motor.oku(motor.KOK / "veri" / "krallik.json")["krallar"]}
+    img = _parsomen()
+    kat = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(kat)
+    P = lambda p: (p[0] * HARITA_W, p[1] * HARITA_H)  # noqa: E731
+    # deniz (doğu kıyısı)
+    d.polygon([P((0.90, 0.04)), P((0.96, 0.04)), P((0.96, 0.96)), P((0.88, 0.96)), P((0.92, 0.6))], fill=(90, 150, 200, 120))
+    for ad, k in tanim.items():
+        d.polygon([P(p) for p in BOLGELER[k["bolge"]]], fill=tuple(k["renk"]) + (70,), outline=(90, 70, 50, 200), width=3)
+    d.polygon([P(p) for p in BOLGELER["merkez"]], fill=BIZIM_RENK + (110,), outline=(90, 50, 30, 230), width=4)
+    img.alpha_composite(kat)
+    d = ImageDraw.Draw(img)
+    f_buyuk, f_kucuk, f_sehir = font(34), font(24, False), font(23)
+    topraklar = {t["sehir"] for t in dunya.get("topraklar", [])}
+    for ad, k in tanim.items():
+        sehirler = k["sehirler"]
+        for i, sehir in enumerate(sehirler):
+            x, y = P(SEHIR_YERI[k["bolge"]][i % 3])
+            bizim = sehir in topraklar
+            if bizim:   # fethedilen şehirle başkent arasında yol
+                d.line([P(ETIKET_YERI["merkez"]), (x, y)], fill=BIZIM_RENK + (255,), width=5)
+            renk = BIZIM_RENK if bizim else tuple(k["renk"])
+            d.ellipse([x - 13, y - 13, x + 13, y + 13], fill=renk, outline=(40, 30, 20), width=3)
+            d.text((x, y + 30), sehir, font=f_sehir, fill=(60, 40, 25), anchor="mm")
+        lx, ly = P(ETIKET_YERI[k["bolge"]])
+        golgeli_yazi(d, (lx, ly - 36), ad, f_buyuk, tuple(k["renk"]), kenar=4, kenar_renk=(250, 240, 215))
+        il = dunya.get("krallar", {}).get(ad, {}).get("iliski", k["iliski"])
+        durum_ad, renk = ("Dost", (40, 130, 60)) if il >= 30 else ("Düşman", (170, 40, 40)) if il <= -30 else ("Tarafsız", (110, 95, 70))
+        d.text((lx, ly + 4), durum_ad, font=f_kucuk, fill=renk, anchor="mm")
+    bizim_ad = durum.get("krallik") or durum.get("vadi") or "Yorumistan"
+    mx, my = P(ETIKET_YERI["merkez"])
+    d.polygon([(mx, my - 78), (mx + 26, my - 66), (mx, my - 54)], fill=BIZIM_RENK)        # sancak
+    d.line([(mx, my - 80), (mx, my - 30)], fill=(60, 40, 25), width=4)
+    golgeli_yazi(d, (mx, my), bizim_ad, font(44), (255, 240, 220), kenar=5, kenar_renk=(90, 45, 20))
+    d.rounded_rectangle([2, 2, HARITA_W - 3, HARITA_H - 3], 26, outline=(110, 80, 50), width=6)
+    maske = Image.new("L", img.size, 0)
+    ImageDraw.Draw(maske).rounded_rectangle([0, 0, HARITA_W - 1, HARITA_H - 1], 28, fill=255)
+    img.putalpha(maske)
+    return img
+
+
+_HARITA_ONBELLEK = {}
+
+
+def harita_goster(img, durum, al, anahtar):
+    if al <= 0:
+        return img
+    if anahtar not in _HARITA_ONBELLEK:
+        _HARITA_ONBELLEK.clear()
+        _HARITA_ONBELLEK[anahtar] = harita_ciz(durum)
+    h = _HARITA_ONBELLEK[anahtar]
+    img = img.convert("RGBA")
+    kat = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    kay = int(lerp(50, 0, kolay(al)))
+    kat.paste(h, ((W - HARITA_W) // 2, 900 + kay), h)
+    if al < 1:
+        a = kat.getchannel("A").point(lambda v: int(v * al))
+        kat.putalpha(a)
+    img.alpha_composite(kat)
+    return img

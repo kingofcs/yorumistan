@@ -114,12 +114,12 @@
     5,
     6
    ],
-   "metin": "Sürpriz! Ufukta yabancı bir ordu belirdi!",
+   "metin": "Sürpriz! Ufukta düşman sancakları belirdi!",
    "etki": {
     "mutluluk": -5
    },
    "sonraki_soru": "kusatma",
-   "olay": "sehir-kapisi"
+   "olay": "kusatma"
   },
   {
    "id": "bayram",

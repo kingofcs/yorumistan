@@ -1,0 +1,9 @@
+{
+ "aciklama": "Komşu krallıklar. Kasaba aşamasından (4) itibaren dünyaya girerler. iliski: -100 (düşman) ile 100 (dost) arası başlangıç. ordu: başlangıç gücü. sehirler: fethedilebilecek şehirleri (ilk sıradaki önce düşer). bolge: haritadaki yeri (kuzey, dogu, guney, bati). Savaş masal diliyle anlatılır: kan, ölüm, şiddet yok.",
+ "krallar": [
+  {"ad": "Kara Sancak", "renk": [52, 52, 60], "karakter": "savaşçı, toprak ister", "ordu": 70, "iliski": -25, "bolge": "bati", "sehirler": ["Karakale", "Demirkapı", "Kül Ovası"]},
+  {"ad": "Mavi Liman", "renk": [48, 112, 196], "karakter": "tüccar, zengin, anlaşma sever", "ordu": 35, "iliski": 10, "bolge": "dogu", "sehirler": ["Mavikent", "Tuzlu Koy", "Fener Adası"]},
+  {"ad": "Kuzey Dağları", "renk": [58, 128, 72], "karakter": "yalnız kalmak ister, güçlü kaleler", "ordu": 60, "iliski": 0, "bolge": "kuzey", "sehirler": ["Kayalık", "Sisli Geçit", "Buzpınar"]},
+  {"ad": "Altın Ova", "renk": [214, 172, 52], "karakter": "kalabalık ama zayıf ordu", "ordu": 25, "iliski": 15, "bolge": "guney", "sehirler": ["Sarıbaşak", "Değirmenova", "Yelova"]}
+ ]
+}

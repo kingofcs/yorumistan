@@ -2535,7 +2535,7 @@
    "id": "elci",
    "asama": 5,
    "baslik": "Elçi geldi",
-   "soru": "Komşu Demirtepe şehrinden bir elçi geldi. Ne yapalım?",
+   "soru": "{rakip} krallığından bir elçi geldi. Ne yapalım?",
    "secenekler": [
     {
      "etiket": "Dostluk anlaşması",
@@ -2545,13 +2545,15 @@
       "baris"
      ],
      "aciklama": "Dostluk ve ticaret anlaşması",
-     "sonuc": "İki şehir dost oldu, yollar açıldı.",
+     "sonuc": "{rakip} ile dostluk antlaşması imzalandı, yollar açıldı.",
      "etki": {
       "mutluluk": 8,
       "yiyecek": 4
      },
      "sahne": "el-sallar",
-     "dost": "Demirtepe"
+     "iliski": {
+      "{rakip}": 25
+     }
     },
     {
      "etiket": "Haraç iste",
@@ -2568,14 +2570,20 @@
         "tas": 8,
         "yiyecek": 6
        },
-       "sonuc": "Demirtepe korkup haraç verdi."
+       "sonuc": "{rakip} korkup haraç verdi.",
+       "iliski": {
+        "{rakip}": -20
+       }
       },
       "basarisiz": {
        "etki": {
         "mutluluk": -12,
         "saglik": -10
        },
-       "sonuc": "Demirtepe kızdı, sınırda çatışma çıktı."
+       "sonuc": "{rakip} kızdı, sınırda gerginlik çıktı.",
+       "iliski": {
+        "{rakip}": -30
+       }
       }
      },
      "sahne": "tepe"
@@ -2592,7 +2600,8 @@
      "etki": {},
      "sahne": "ayakta"
     }
-   ]
+   ],
+   "rakip": "en_dost"
   },
   {
    "id": "bayrak",
@@ -2817,7 +2826,7 @@
    "id": "sinir_kalesi",
    "asama": 6,
    "baslik": "Sınır",
-   "soru": "Kuzeyde Karadağ Krallığı ordusunu topluyor. {krallik} ne yapmalı?",
+   "soru": "Sınırda {rakip} ordusu toplanıyor. {krallik} ne yapmalı?",
    "secenekler": [
     {
      "etiket": "Kale yap",
@@ -2828,13 +2837,14 @@
       "duvar"
      ],
      "aciklama": "Sınıra kale yapmak",
-     "sonuc": "Sınır kalesi tamamlandı. Karadağ geri çekildi.",
+     "sonuc": "Sınır kalesi tamamlandı. {rakip} geri çekildi.",
      "etki": {
       "tas": -10,
       "mutluluk": 6
      },
      "sahne": "calis",
-     "bina": "sur"
+     "bina": "sur",
+     "ordu": 6
     },
     {
      "etiket": "Elçi gönder",
@@ -2850,7 +2860,10 @@
        "etki": {
         "mutluluk": 10
        },
-       "sonuc": "Karadağ barışı kabul etti."
+       "sonuc": "{rakip} barışı kabul etti.",
+       "iliski": {
+        "{rakip}": 20
+       }
       },
       "basarisiz": {
        "etki": {
@@ -2869,33 +2882,32 @@
       "once"
      ],
      "aciklama": "Onlar gelmeden saldırmak",
-     "ihtimal": {
-      "oran": 0.4,
-      "basari": {
-       "etki": {
-        "nufus": 10,
-        "yiyecek": 10
-       },
-       "sonuc": "Zafer! Karadağ'ın sınır köyleri artık bizim."
-      },
-      "basarisiz": {
-       "etki": {
-        "nufus": -6,
-        "saglik": -20,
-        "mutluluk": -15
-       },
-       "sonuc": "Yenildik. Çok kayıp verdik."
-      }
+     "sahne": "firtina",
+     "sonuc": "Savaş davulları çalıyor! {rakip} ile savaş başladı.",
+     "etki": {
+      "mutluluk": -3
      },
-     "sahne": "firtina"
+     "savas_baslat": true,
+     "sonraki": "savas_hazirlik",
+     "iliski": {
+      "{rakip}": -30
+     },
+     "olay": "savas-ilan"
     }
-   ]
+   ],
+   "rakip": "en_dusman",
+   "kosul": {
+    "savas_ara": [
+     10,
+     999
+    ]
+   }
   },
   {
    "id": "muttefik",
    "asama": 6,
    "baslik": "Yardım çağrısı",
-   "soru": "Dost Demirtepe saldırıya uğradı ve yardım istiyor. Ne yapalım?",
+   "soru": "Dostumuz {rakip} saldırıya uğradı ve yardım istiyor. Ne yapalım?",
    "secenekler": [
     {
      "etiket": "Asker gönder",
@@ -2912,7 +2924,10 @@
         "mutluluk": 12,
         "tas": 6
        },
-       "sonuc": "Demirtepe kurtuldu. Sonsuz dostluk!"
+       "sonuc": "{rakip} kurtuldu. Sonsuz dostluk!",
+       "iliski": {
+        "{rakip}": 30
+       }
       },
       "basarisiz": {
        "etki": {
@@ -2932,12 +2947,15 @@
       "gonder"
      ],
      "aciklama": "Asker değil erzak göndermek",
-     "sonuc": "Erzak yetişti, Demirtepe dayandı.",
+     "sonuc": "Erzak yetişti, {rakip} dayandı.",
      "etki": {
       "yiyecek": -8,
       "mutluluk": 6
      },
-     "sahne": "calis"
+     "sahne": "calis",
+     "iliski": {
+      "{rakip}": 20
+     }
     },
     {
      "etiket": "Karışma",
@@ -2947,13 +2965,17 @@
       "uzak"
      ],
      "aciklama": "Tarafsız kalmak",
-     "sonuc": "Demirtepe tek başına savaştı ve bize kırıldı.",
+     "sonuc": "{rakip} tek başına savaştı ve bize kırıldı.",
      "etki": {
       "mutluluk": -8
      },
-     "sahne": "ayakta"
+     "sahne": "ayakta",
+     "iliski": {
+      "{rakip}": -20
+     }
     }
-   ]
+   ],
+   "rakip": "en_dost"
   },
   {
    "id": "kitlik",
@@ -3002,12 +3024,15 @@
       "ticaret"
      ],
      "aciklama": "Komşu ülkeden yiyecek almak",
-     "sonuc": "Demirtepe yiyecek gönderdi.",
+     "sonuc": "Mavi Liman gemileri yiyecek getirdi.",
      "etki": {
       "yiyecek": 6,
       "tas": -6
      },
-     "sahne": "el-sallar"
+     "sahne": "el-sallar",
+     "iliski": {
+      "Mavi Liman": 5
+     }
     }
    ]
   },
@@ -3479,7 +3504,7 @@
    "id": "kusatma",
    "asama": 0,
    "baslik": "Kuşatma",
-   "soru": "Yabancı bir ordu surlara dayandı! {kurucu} ne yapmalı?",
+   "soru": "{rakip} ordusu surlara dayandı! {kurucu} ne yapmalı?",
    "secenekler": [
     {
      "etiket": "Savun",
@@ -3491,24 +3516,30 @@
      ],
      "aciklama": "Surlarda dayanmak",
      "ihtimal": {
-      "oran": 0.6,
+      "oran": "savas",
+      "ek": 0.1,
       "basari": {
        "etki": {
         "mutluluk": 15
        },
-       "sonuc": "Ordu surları aşamadı ve çekildi!"
+       "sonuc": "{rakip} ordusu surları aşamadı ve çekildi!",
+       "iliski": {
+        "{rakip}": -10
+       },
+       "sahne": "sevincli"
       },
       "basarisiz": {
        "etki": {
-        "nufus": -5,
         "yiyecek": -6,
         "mutluluk": -10
        },
-       "sonuc": "Kuşatma uzun sürdü, çok şey kaybettik ama dayandık."
+       "sonuc": "Kuşatma uzun sürdü; bir şehrimizi kaybettik ama başkent ayakta.",
+       "kayip": true,
+       "sahne": "saklan"
       }
      },
      "sahne": "tepe",
-     "olay": "sehir-kapisi"
+     "olay": "kusatma"
     },
     {
      "etiket": "Müttefik çağır",
@@ -3525,7 +3556,7 @@
        "etki": {
         "mutluluk": 12
        },
-       "sonuc": "Dost şehirler geldi, ordu kaçtı!"
+       "sonuc": "Dost krallıklar geldi, {rakip} ordusu kaçtı!"
       },
       "basarisiz": {
        "etki": {
@@ -3535,7 +3566,8 @@
        "sonuc": "Yardım geç geldi ama ordu yine de çekildi."
       }
      },
-     "sahne": "el-sallar"
+     "sahne": "el-sallar",
+     "olay": "kusatma"
     },
     {
      "etiket": "Anlaş",
@@ -3551,7 +3583,897 @@
       "yiyecek": -8,
       "mutluluk": -4
      },
+     "sahne": "tabela",
+     "iliski": {
+      "{rakip}": 10
+     },
+     "olay": "kusatma"
+    }
+   ],
+   "ozel": true,
+   "rakip": "en_dusman"
+  },
+  {
+   "id": "tanisma_mavi",
+   "asama": 4,
+   "baslik": "Mavi yelkenler",
+   "soru": "Limana mavi yelkenli bir gemi yanaştı: Mavi Liman krallığının tüccarları. Ne yapalım?",
+   "secenekler": [
+    {
+     "etiket": "Ticaret anlaşması",
+     "kelimeler": [
+      "ticaret",
+      "anlasma",
+      "takas",
+      "al",
+      "sat"
+     ],
+     "aciklama": "Düzenli ticaret anlaşması yapmak",
+     "sonuc": "Mavi Liman ile ilk anlaşma imzalandı. Pazara tuz ve kumaş geldi.",
+     "etki": {
+      "yiyecek": 4,
+      "mutluluk": 6
+     },
+     "sahne": "el-sallar",
+     "iliski": {
+      "Mavi Liman": 20
+     }
+    },
+    {
+     "etiket": "Liman vergisi al",
+     "kelimeler": [
+      "vergi",
+      "liman",
+      "ucret"
+     ],
+     "aciklama": "Limana girmeleri için vergi almak",
+     "sonuc": "Tüccarlar söylenerek ödedi.",
+     "etki": {
+      "tas": 4
+     },
+     "sahne": "tabela",
+     "iliski": {
+      "Mavi Liman": -10
+     }
+    },
+    {
+     "etiket": "Geri gönder",
+     "kelimeler": [
+      "geri",
+      "gonder",
+      "istemiyoruz",
+      "yabanci"
+     ],
+     "aciklama": "Yabancı gemiyi geri göndermek",
+     "sonuc": "Gemi yelkenlerini açıp uzaklaştı.",
+     "etki": {
+      "mutluluk": -2
+     },
+     "sahne": "ayakta",
+     "iliski": {
+      "Mavi Liman": -20
+     }
+    }
+   ],
+   "rakip": "Mavi Liman"
+  },
+  {
+   "id": "tanisma_kara",
+   "asama": 4,
+   "baslik": "Kara atlılar",
+   "soru": "Batıdaki tepelerde kara sancaklı atlılar görüldü: Kara Sancak krallığının gözcüleri. Ne yapalım?",
+   "secenekler": [
+    {
+     "etiket": "Selam gönder",
+     "kelimeler": [
+      "selam",
+      "elci",
+      "baris",
+      "konus"
+     ],
+     "aciklama": "Bir elçiyle selam göndermek",
+     "sonuc": "Atlılar selamı aldı ama gülümsemediler.",
+     "etki": {
+      "mutluluk": 2
+     },
+     "sahne": "el-sallar",
+     "iliski": {
+      "Kara Sancak": 10
+     }
+    },
+    {
+     "etiket": "Gözcü kulesi kur",
+     "kelimeler": [
+      "kule",
+      "gozcu",
+      "nobet",
+      "koru"
+     ],
+     "aciklama": "Sınıra gözcü kulesi kurmak",
+     "sonuc": "Artık batı tepeleri gece gündüz izleniyor.",
+     "etki": {
+      "odun": -5
+     },
+     "sahne": "tepe",
+     "ordu": 5
+    },
+    {
+     "etiket": "Görmezden gel",
+     "kelimeler": [
+      "gormezden",
+      "bosver",
+      "aldirma"
+     ],
+     "aciklama": "Hiçbir şey yapmamak",
+     "sonuc": "Atlılar bir süre izledi, sonra kayboldu.",
+     "etki": {},
+     "sahne": "ayakta",
+     "iliski": {
+      "Kara Sancak": -5
+     }
+    }
+   ],
+   "rakip": "Kara Sancak"
+  },
+  {
+   "id": "tanisma_kuzey",
+   "asama": 4,
+   "baslik": "Dağdan gelen usta",
+   "soru": "Kuzey Dağları'ndan yaşlı bir taş ustası geldi; kalelerinin sırrını bildiğini söylüyor. Ne yapalım?",
+   "secenekler": [
+    {
+     "etiket": "Misafir et",
+     "kelimeler": [
+      "misafir",
+      "agirla",
+      "konuk"
+     ],
+     "aciklama": "Ustayı misafir etmek",
+     "sonuc": "Usta kasabada kaldı, Kuzey Dağları bunu duydu ve memnun oldu.",
+     "etki": {
+      "mutluluk": 4,
+      "tas": 3
+     },
+     "sahne": "ates",
+     "iliski": {
+      "Kuzey Dağları": 20
+     }
+    },
+    {
+     "etiket": "Sırrı öğren",
+     "kelimeler": [
+      "sir",
+      "ogren",
+      "kale",
+      "ogret"
+     ],
+     "aciklama": "Kale yapma sırrını öğrenmek",
+     "sonuc": "Taşları kilitleme sırrını öğrendik. Surlarımız daha sağlam.",
+     "etki": {
+      "tas": -2
+     },
+     "sahne": "alet",
+     "ordu": 8
+    },
+    {
+     "etiket": "Casus olabilir",
+     "kelimeler": [
+      "casus",
+      "supheli",
+      "guvenme",
+      "gonder"
+     ],
+     "aciklama": "Şüphelenip geri göndermek",
+     "sonuc": "Usta kırgın döndü.",
+     "etki": {},
+     "sahne": "saklan",
+     "iliski": {
+      "Kuzey Dağları": -15
+     }
+    }
+   ],
+   "rakip": "Kuzey Dağları"
+  },
+  {
+   "id": "tanisma_altin",
+   "asama": 4,
+   "baslik": "Buğday kervanı",
+   "soru": "Güneydeki Altın Ova krallığından buğday yüklü bir kervan geldi. Ne yapalım?",
+   "secenekler": [
+    {
+     "etiket": "Satın al",
+     "kelimeler": [
+      "satin",
+      "al",
+      "bugday",
+      "al"
+     ],
+     "aciklama": "Buğdayı satın almak",
+     "sonuc": "Ambarlar altın sarısı buğdayla doldu.",
+     "etki": {
+      "yiyecek": 7,
+      "tas": -3
+     },
+     "sahne": "calis",
+     "iliski": {
+      "Altın Ova": 15
+     }
+    },
+    {
+     "etiket": "Takas yap",
+     "kelimeler": [
+      "takas",
+      "degis",
+      "odun",
+      "tas"
+     ],
+     "aciklama": "Odun ve taşla takas etmek",
+     "sonuc": "Herkes kazançlı çıktı.",
+     "etki": {
+      "yiyecek": 4,
+      "odun": -3
+     },
+     "sahne": "calis",
+     "iliski": {
+      "Altın Ova": 10
+     }
+    },
+    {
+     "etiket": "İhtiyacımız yok",
+     "kelimeler": [
+      "yok",
+      "gerek",
+      "istemez"
+     ],
+     "aciklama": "Kervanı geri çevirmek",
+     "sonuc": "Kervan başka kasabaya döndü.",
+     "etki": {},
+     "sahne": "ayakta",
+     "iliski": {
+      "Altın Ova": -10
+     }
+    }
+   ],
+   "rakip": "Altın Ova"
+  },
+  {
+   "id": "ittifak",
+   "asama": 5,
+   "baslik": "İttifak teklifi",
+   "soru": "{rakip} krallığı bize sonsuz dostluk ve ittifak teklif ediyor. Ne diyelim?",
+   "secenekler": [
+    {
+     "etiket": "İmzala",
+     "kelimeler": [
+      "imzala",
+      "kabul",
+      "evet",
+      "ittifak"
+     ],
+     "aciklama": "İttifakı kabul etmek",
+     "sonuc": "Antlaşma imzalandı. {rakip} artık müttefikimiz.",
+     "etki": {
+      "mutluluk": 8
+     },
+     "sahne": "tabela",
+     "iliski": {
+      "{rakip}": 30
+     },
+     "olay": "ittifak"
+    },
+    {
+     "etiket": "Şartlı kabul",
+     "kelimeler": [
+      "sart",
+      "sartli",
+      "ama",
+      "pazarlik"
+     ],
+     "aciklama": "Önce ticaret, sonra ittifak demek",
+     "sonuc": "Önce ticaretle başladık. Güven yavaş yavaş büyüyor.",
+     "etki": {
+      "yiyecek": 3
+     },
+     "sahne": "el-sallar",
+     "iliski": {
+      "{rakip}": 10
+     }
+    },
+    {
+     "etiket": "Reddet",
+     "kelimeler": [
+      "reddet",
+      "hayir",
+      "istemem"
+     ],
+     "aciklama": "Kimseye bağlanmamak",
+     "sonuc": "{rakip} elçisi eli boş döndü.",
+     "etki": {},
+     "sahne": "ayakta",
+     "iliski": {
+      "{rakip}": -20
+     }
+    }
+   ],
+   "rakip": "en_dost"
+  },
+  {
+   "id": "casus",
+   "asama": 5,
+   "baslik": "Yakalanan casus",
+   "soru": "Gece surların dibinde {rakip} adına çalışan bir casus yakalandı. Ne yapalım?",
+   "secenekler": [
+    {
+     "etiket": "Geri gönder",
+     "kelimeler": [
+      "geri",
+      "gonder",
+      "birak",
+      "affet"
+     ],
+     "aciklama": "Affedip geri göndermek",
+     "sonuc": "Casus utanarak döndü; {rakip} bu cömertliği konuşuyor.",
+     "etki": {
+      "mutluluk": 2
+     },
+     "sahne": "el-sallar",
+     "iliski": {
+      "{rakip}": 15
+     }
+    },
+    {
+     "etiket": "Bilgi al",
+     "kelimeler": [
+      "sorgula",
+      "bilgi",
+      "ogren",
+      "konustur"
+     ],
+     "aciklama": "Onların planlarını öğrenmek",
+     "sonuc": "Casus her şeyi anlattı. Artık onların ordusunu tanıyoruz.",
+     "etki": {},
+     "sahne": "saklan",
+     "ordu": 6,
+     "iliski": {
+      "{rakip}": -10
+     }
+    },
+    {
+     "etiket": "Zindana at",
+     "kelimeler": [
+      "zindan",
+      "hapis",
+      "kapat"
+     ],
+     "aciklama": "Casusu zindana atmak",
+     "sonuc": "Casus zindanda. {rakip} çok öfkeli.",
+     "etki": {
+      "mutluluk": 3
+     },
+     "sahne": "tabela",
+     "iliski": {
+      "{rakip}": -20
+     }
+    }
+   ],
+   "rakip": "en_dusman"
+  },
+  {
+   "id": "sinir_derisi",
+   "asama": 5,
+   "baslik": "Sınırdaki dere",
+   "soru": "{rakip} krallığı sınırdaki derenin kendilerine ait olduğunu söylüyor. Ne yapalım?",
+   "secenekler": [
+    {
+     "etiket": "Paylaşalım",
+     "kelimeler": [
+      "paylas",
+      "ortak",
+      "bol"
+     ],
+     "aciklama": "Dereyi ortak kullanmak",
+     "sonuc": "Dere iki krallığın ortak suyu oldu.",
+     "etki": {
+      "su": 3,
+      "mutluluk": 3
+     },
+     "sahne": "nehir",
+     "iliski": {
+      "{rakip}": 15
+     }
+    },
+    {
+     "etiket": "Kale yapalım",
+     "kelimeler": [
+      "kale",
+      "sur",
+      "koru",
+      "tut"
+     ],
+     "aciklama": "Dere başına kale yapmak",
+     "sonuc": "Dere başında taş bir kale yükseldi.",
+     "etki": {
+      "tas": -8
+     },
+     "sahne": "calis",
+     "bina": "sur",
+     "ordu": 6,
+     "iliski": {
+      "{rakip}": -10
+     }
+    },
+    {
+     "etiket": "Savaş ilan et",
+     "kelimeler": [
+      "savas",
+      "ilan",
+      "saldir"
+     ],
+     "aciklama": "Dere için savaşa girmek",
+     "sonuc": "Savaş davulları çalıyor! {rakip} ile savaş başladı.",
+     "etki": {
+      "mutluluk": -4
+     },
+     "sahne": "tepe",
+     "savas_baslat": true,
+     "sonraki": "savas_hazirlik",
+     "iliski": {
+      "{rakip}": -30
+     },
+     "olay": "savas-ilan"
+    }
+   ],
+   "rakip": "en_dusman",
+   "kosul": {
+    "asama_bolum": [
+     2,
+     999
+    ],
+    "savas_ara": [
+     10,
+     999
+    ]
+   }
+  },
+  {
+   "id": "yardim_cagrisi",
+   "asama": 5,
+   "baslik": "Yardım çağrısı",
+   "soru": "Dostumuz {rakip} krallığını kuzeyden gelen bir fırtına ve kıtlık vurdu. Yardım istiyorlar.",
+   "secenekler": [
+    {
+     "etiket": "Erzak gönder",
+     "kelimeler": [
+      "erzak",
+      "yiyecek",
+      "gonder",
+      "yardim"
+     ],
+     "aciklama": "Erzak kervanı göndermek",
+     "sonuc": "Kervan yetişti. {rakip} bunu asla unutmayacak.",
+     "etki": {
+      "yiyecek": -6,
+      "mutluluk": 6
+     },
+     "sahne": "calis",
+     "iliski": {
+      "{rakip}": 25
+     }
+    },
+    {
+     "etiket": "İnsan gönder",
+     "kelimeler": [
+      "insan",
+      "isci",
+      "usta",
+      "gonder"
+     ],
+     "aciklama": "Usta ve işçi göndermek",
+     "sonuc": "Ustalarımız onların evlerini onardı.",
+     "etki": {
+      "odun": -4,
+      "mutluluk": 4
+     },
+     "sahne": "yuruyor",
+     "iliski": {
+      "{rakip}": 20
+     }
+    },
+    {
+     "etiket": "Kendimize yeter",
+     "kelimeler": [
+      "yetmez",
+      "kendimiz",
+      "yok"
+     ],
+     "aciklama": "Kendi halkımızı düşünmek",
+     "sonuc": "{rakip} kendi başının çaresine baktı ve bize kırıldı.",
+     "etki": {},
+     "sahne": "ayakta",
+     "iliski": {
+      "{rakip}": -15
+     }
+    }
+   ],
+   "rakip": "en_dost"
+  },
+  {
+   "id": "ticaret_yolu",
+   "asama": 6,
+   "baslik": "Büyük ticaret yolu",
+   "soru": "{rakip} ile aramızda taş döşeli bir ticaret yolu yapılmasını öneriyorlar. Ne yapalım?",
+   "secenekler": [
+    {
+     "etiket": "Yolu yapalım",
+     "kelimeler": [
+      "yol",
+      "yap",
+      "tas",
+      "ticaret"
+     ],
+     "aciklama": "Ortak ticaret yolunu yapmak",
+     "sonuc": "Yol bitti, kervanlar gidip geliyor.",
+     "etki": {
+      "tas": -6,
+      "yiyecek": 6,
+      "mutluluk": 5
+     },
+     "sahne": "calis",
+     "iliski": {
+      "{rakip}": 20
+     },
+     "gun": 3
+    },
+    {
+     "etiket": "Gümrük kapısı",
+     "kelimeler": [
+      "gumruk",
+      "vergi",
+      "kapi"
+     ],
+     "aciklama": "Yolu yapıp gümrük almak",
+     "sonuc": "Hazine doluyor ama tüccarlar homurdanıyor.",
+     "etki": {
+      "tas": 6
+     },
+     "sahne": "tabela",
+     "iliski": {
+      "{rakip}": -5
+     }
+    },
+    {
+     "etiket": "Gerek yok",
+     "kelimeler": [
+      "gerek",
+      "yok",
+      "istemez"
+     ],
+     "aciklama": "Yol istememek",
+     "sonuc": "Her krallık kendi yolunda kaldı.",
+     "etki": {},
+     "sahne": "ayakta"
+    }
+   ],
+   "rakip": "rastgele"
+  },
+  {
+   "id": "dusman_tehdidi",
+   "asama": 6,
+   "baslik": "Sancaklar ufukta",
+   "soru": "{rakip} ordusu sınırımızda toplanıyor! {kurucu} ne yapmalı?",
+   "secenekler": [
+    {
+     "etiket": "Savaşa hazırlan",
+     "kelimeler": [
+      "savas",
+      "hazirlan",
+      "ordu"
+     ],
+     "aciklama": "Savaşa hazırlanmak",
+     "sonuc": "Savaş kaçınılmaz. Hazırlık başlıyor!",
+     "etki": {
+      "mutluluk": -3
+     },
+     "sahne": "tepe",
+     "savas_baslat": true,
+     "sonraki": "savas_hazirlik",
+     "olay": "savas-ilan"
+    },
+    {
+     "etiket": "Haraç öde",
+     "kelimeler": [
+      "harac",
+      "ode",
+      "ver",
+      "anlas"
+     ],
+     "aciklama": "Barış için haraç ödemek",
+     "sonuc": "Ordu çekildi ama halk utanç duyuyor.",
+     "etki": {
+      "yiyecek": -8,
+      "tas": -5,
+      "mutluluk": -8
+     },
+     "sahne": "tabela",
+     "iliski": {
+      "{rakip}": 15
+     }
+    },
+    {
+     "etiket": "Müttefik çağır",
+     "kelimeler": [
+      "muttefik",
+      "cagir",
+      "dost",
+      "yardim"
+     ],
+     "aciklama": "Dost krallıklardan yardım istemek",
+     "sonuc": "Dostlarımız sınıra asker gönderdi; {rakip} ordusu geri çekildi.",
+     "etki": {
+      "mutluluk": 6
+     },
+     "sahne": "el-sallar",
+     "iliski": {
+      "{rakip}": -10
+     }
+    }
+   ],
+   "rakip": "en_dusman",
+   "kosul": {
+    "asama_bolum": [
+     3,
+     999
+    ],
+    "savas_ara": [
+     10,
+     999
+    ]
+   }
+  },
+  {
+   "id": "savas_hazirlik",
+   "asama": 0,
+   "baslik": "Savaş hazırlığı",
+   "soru": "{rakip} ile savaş yaklaşıyor. Son hazırlık ne olsun?",
+   "secenekler": [
+    {
+     "etiket": "Surları güçlendir",
+     "kelimeler": [
+      "sur",
+      "guclendir",
+      "kale",
+      "tas"
+     ],
+     "aciklama": "Surları ve kapıları güçlendirmek",
+     "sonuc": "Surlar kalınlaştı, kapılar demirle kaplandı.",
+     "etki": {
+      "tas": -8
+     },
+     "sahne": "calis",
+     "savas_bonus": 12,
+     "sonraki": "savas_meydan"
+    },
+    {
+     "etiket": "Orduyu eğit",
+     "kelimeler": [
+      "egit",
+      "talim",
+      "ordu",
+      "asker"
+     ],
+     "aciklama": "Askerlere gece gündüz talim yaptırmak",
+     "sonuc": "Ordu her sabah meydanda talim yapıyor.",
+     "etki": {
+      "yiyecek": -5
+     },
+     "sahne": "alet",
+     "savas_bonus": 10,
+     "sonraki": "savas_meydan"
+    },
+    {
+     "etiket": "Son kez barış iste",
+     "kelimeler": [
+      "baris",
+      "iste",
+      "elci",
+      "son"
+     ],
+     "aciklama": "Son bir kez barış teklif etmek",
+     "ihtimal": {
+      "oran": 0.45,
+      "basari": {
+       "etki": {
+        "mutluluk": 10
+       },
+       "sonuc": "{rakip} barışı kabul etti! Savaş olmadı.",
+       "savas_bitir": true,
+       "iliski": {
+        "{rakip}": 25
+       }
+      },
+      "basarisiz": {
+       "etki": {
+        "mutluluk": -4
+       },
+       "sonuc": "Teklif reddedildi. Savaş kapıda.",
+       "sonraki": "savas_meydan"
+      }
+     },
+     "sahne": "el-sallar"
+    }
+   ],
+   "rakip": "savas",
+   "ozel": true
+  },
+  {
+   "id": "savas_meydan",
+   "asama": 0,
+   "baslik": "Büyük gün",
+   "soru": "İki ordu ovada karşı karşıya. {rakip} sancakları rüzgârda dalgalanıyor. Nasıl savaşalım?",
+   "secenekler": [
+    {
+     "etiket": "Cepheden saldır",
+     "kelimeler": [
+      "cephe",
+      "saldir",
+      "hucum",
+      "ileri"
+     ],
+     "aciklama": "Bütün orduyla cepheden saldırmak",
+     "ihtimal": {
+      "oran": "savas",
+      "ek": 0.0,
+      "basari": {
+       "etki": {
+        "mutluluk": 15
+       },
+       "sonuc": "Zafer! {rakip} ordusu dağıldı ve {son_sehir} artık bizim!",
+       "fetih": true,
+       "savas_bitir": true,
+       "sonraki": "fetih_sonrasi",
+       "sahne": "sevincli",
+       "olay": "zafer"
+      },
+      "basarisiz": {
+       "etki": {
+        "mutluluk": -10,
+        "yiyecek": -5
+       },
+       "sonuc": "Ordumuz geri çekilmek zorunda kaldı.",
+       "kayip": true,
+       "savas_bitir": true,
+       "sahne": "saklan"
+      }
+     },
+     "sahne": "tepe"
+    },
+    {
+     "etiket": "Gece baskını",
+     "kelimeler": [
+      "gece",
+      "baskin",
+      "pusu",
+      "sessiz"
+     ],
+     "aciklama": "Gece sessizce baskın yapmak",
+     "ihtimal": {
+      "oran": "savas",
+      "ek": 0.05,
+      "basari": {
+       "etki": {
+        "mutluluk": 15
+       },
+       "sonuc": "Gece baskını işe yaradı! {son_sehir} sabaha bizimdi.",
+       "fetih": true,
+       "savas_bitir": true,
+       "sonraki": "fetih_sonrasi",
+       "sahne": "sevincli",
+       "olay": "zafer"
+      },
+      "basarisiz": {
+       "etki": {
+        "mutluluk": -12
+       },
+       "sonuc": "Baskın fark edildi, ordu geri döndü.",
+       "kayip": true,
+       "savas_bitir": true,
+       "sahne": "saklan"
+      }
+     },
+     "sahne": "saklan"
+    },
+    {
+     "etiket": "Kuşatıp bekle",
+     "kelimeler": [
+      "kusat",
+      "bekle",
+      "sabir"
+     ],
+     "aciklama": "Şehri kuşatıp teslim olmalarını beklemek",
+     "ihtimal": {
+      "oran": "savas",
+      "ek": 0.08,
+      "basari": {
+       "etki": {
+        "mutluluk": 10,
+        "yiyecek": -6
+       },
+       "sonuc": "Beş gün sonra kapılar açıldı. {son_sehir} teslim oldu!",
+       "fetih": true,
+       "savas_bitir": true,
+       "sonraki": "fetih_sonrasi",
+       "sahne": "sevincli",
+       "olay": "zafer"
+      },
+      "basarisiz": {
+       "etki": {
+        "yiyecek": -8,
+        "mutluluk": -8
+       },
+       "sonuc": "Kuşatma uzadı, erzak bitti, geri dönüldü.",
+       "kayip": true,
+       "savas_bitir": true,
+       "sahne": "saklan"
+      }
+     },
+     "sahne": "ates",
+     "gun": 5
+    }
+   ],
+   "rakip": "savas",
+   "ozel": true
+  },
+  {
+   "id": "fetih_sonrasi",
+   "asama": 0,
+   "baslik": "Yeni şehir",
+   "soru": "{son_sehir} artık bizim. Bu şehri nasıl yönetelim?",
+   "secenekler": [
+    {
+     "etiket": "Halka özgürlük",
+     "kelimeler": [
+      "ozgurluk",
+      "serbest",
+      "affet",
+      "halk"
+     ],
+     "aciklama": "Şehir halkına özgürlük ve af",
+     "sonuc": "{son_sehir} halkı yeni krallığını sevdi.",
+     "etki": {
+      "mutluluk": 10
+     },
+     "sahne": "sevincli"
+    },
+    {
+     "etiket": "Vergi topla",
+     "kelimeler": [
+      "vergi",
+      "topla",
+      "hazine"
+     ],
+     "aciklama": "Şehirden vergi almak",
+     "sonuc": "Hazine doldu ama şehir küskün.",
+     "etki": {
+      "yiyecek": 6,
+      "tas": 6,
+      "mutluluk": -5
+     },
      "sahne": "tabela"
+    },
+    {
+     "etiket": "Yeni vali ata",
+     "kelimeler": [
+      "vali",
+      "ata",
+      "yonetici"
+     ],
+     "aciklama": "Sadık birini vali yapmak",
+     "sonuc": "Yeni vali şehre yerleşti, işler düzene girdi.",
+     "etki": {
+      "mutluluk": 4
+     },
+     "sahne": "tabela",
+     "ordu": 4
     }
    ],
    "ozel": true

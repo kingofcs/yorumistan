@@ -320,7 +320,7 @@ def sonraki_bolum(d, cfg, a, kader=False):
               "beraberlik": beraberlik or (kader and a["oy_veren"] == 0),
               "sonuc": sonuc["sonuc"], "ozet": " ".join(ekler[:2]) or motor.ozet_satiri(d), "ek": ekler[:2],
               "kader": kader, "fikir_sahibi": fikir_sahibi,
-              "sahne": sonuc.get("sahne"), "olay": sonuc.get("olay") or (srp or {}).get("olay"),
+              "sahne": sonuc.get("sahne"), "olay": sonuc.get("olay") or (srp or {}).get("olay"), "harita": sonuc.get("harita"),
               "soru_id": onceki_soru["id"]}
     log(f"Bölüm {a['bolum']} kararı: {kazanan_etiket} ({ilk}) -> Bölüm {bolum} üretiliyor")
     d["bekleyen"] = uret_ve_planla(d, cfg, bolum, onceki, soru, d["esik"])
