@@ -719,13 +719,42 @@ def fikir_karti(img, fikirler, toplam, kazanan, gor, baslik="Siz bunları dedini
             d.rounded_rectangle([102, y - 8, 978, y + 96], 30, outline=(255, 255, 255), width=6)
 
 
+_OLAY_ONBELLEK = {}
+
+
+def olay_sahnesi(img, ad, t, al):
+    """Büyük anlar için hazır olay görseli (gorseller/sahne-<ad>.jpg): sonuç anında yavaş yakınlaşarak gelir."""
+    if ad not in _OLAY_ONBELLEK:
+        yol = next((Path(__file__).resolve().parent.parent / "gorseller" / f"sahne-{ad}{u}"
+                    for u in (".jpg", ".png") if (Path(__file__).resolve().parent.parent / "gorseller" / f"sahne-{ad}{u}").exists()), None)
+        g = None
+        if yol:
+            g = Image.open(yol).convert("RGBA")
+            o = max(W * 1.08 / g.width, H * 1.08 / g.height)
+            g = g.resize((int(g.width * o), int(g.height * o)), Image.LANCZOS)
+        _OLAY_ONBELLEK[ad] = g
+    g = _OLAY_ONBELLEK[ad]
+    if g is None:
+        return img
+    z = 1.0 + 0.07 * aralik(t, 7.4, 13.8)
+    gw, gh = g.width / 1.08 / z * 1.0, g.height / 1.08 / z
+    cx, cy = g.width / 2, g.height / 2
+    kare = g.resize((W, H), Image.BILINEAR, box=(cx - gw / 2, cy - gh / 2, cx + gw / 2, cy + gh / 2))
+    img = img.convert("RGBA")
+    return Image.blend(img, kare, max(0.0, min(1.0, al)))
+
+
 def bolum_karesi(sahne, durum, bolum, onceki, soru, esik, t):
     p = 0.55 + 0.45 * kolay(aralik(t, 0, 8))
     img, lux = sahne.arka_plan(p, t)
     img = sahne.nesneler(img, lux, t, {"soru": kolay(aralik(t, 24, 24.6)) if t < 33 else 0,
                                        "poz": "dusunuyor" if t >= 24 else getattr(sahne, "sonuc_pozu", "ayakta")})
+    olay_al = aralik(t, 7.4, 8.0) * (1 - aralik(t, 13.0, 13.8)) if onceki.get("olay") else 0
+    if olay_al > 0:
+        img = olay_sahnesi(img, onceki["olay"], t, olay_al)
     d = ImageDraw.Draw(img)
-    kuslar(d, t, 9, p)
+    if olay_al < 1:
+        kuslar(d, t, 9, p)
     baslik_ust(img, f"YORUMİSTAN · Bölüm {bolum}", 1.0)
     if t < 2.8:
         al = 1 - aralik(t, 2.3, 2.8)

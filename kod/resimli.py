@@ -36,7 +36,8 @@ FIGUR_ISIK = {"gun": (1.0, 1.0, 1.0), "aksam": (1.05, 0.86, 0.72),
 SONUC_POZU = {"ates": "ates-basinda", "barinak": "insa", "av": "mizrak", "nehir": "su-iciyor",
               "yagmur": "insa", "kuyu": "insa", "orman": "odun", "tepe": "isaret", "kiyi": "yuruyor",
               "firtina": "korkmus", "kopek": "el-sallar", "dinlen": "uyuyor", "calis": "odun",
-              "tabela": "sevincli", "yolcu": "el-sallar", "saklan": "korkmus", "alet": "ayakta"}
+              "tabela": "sevincli", "yolcu": "el-sallar", "saklan": "korkmus", "alet": "ayakta",
+              "sevincli": "sevincli", "el-sallar": "el-sallar", "yuruyor": "yuruyor", "ayakta": "ayakta"}
 ALET_POZU = {"balta": "balta", "mızrak": "mizrak", "mizrak": "mizrak", "olta": "olta"}
 # Sorulara göre bölüm sonundaki hava (soru sorulurken)
 SORU_HAVASI = {"ilk_gece": "aksam", "firtina": "firtina"}
@@ -373,10 +374,10 @@ class ResimliSahne:
             if int(self.durum.get("yiyecek", 0) or 0) > 2 and _bul("nesne-kurutma"):
                 liste.append("kurutma")
         gorulen = []
-        for b in liste:
+        for b in reversed(liste):  # aynı yapı birden çok kez kurulduysa en son hâli sayılır
             if b not in gorulen:
-                gorulen.append(b)
-        for i, b in enumerate(gorulen[:len(NESNE_YUVA)]):
+                gorulen.insert(0, b)
+        for i, b in enumerate(gorulen[-len(NESNE_YUVA):]):
             anahtar = ("yapi", b, hava)
             if anahtar not in self._fig:
                 f = _figur(f"nesne-{b}", 2000)

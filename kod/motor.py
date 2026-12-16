@@ -45,7 +45,8 @@ def zar(d, etiket):
 
 
 def metin(sablon, d):
-    return sablon.replace("{kurucu}", d.get("kurucu") or "Kurucu").replace("{vadi}", d.get("vadi") or "vadi")
+    return (sablon.replace("{kurucu}", d.get("kurucu") or "Kurucu").replace("{vadi}", d.get("vadi") or "vadi")
+            .replace("{krallik}", d.get("krallik") or "krallık").replace("{unvan}", d.get("unvan") or "lider"))
 
 
 def soru_hazirla(d, soru_id=None):
@@ -58,10 +59,24 @@ def soru_hazirla(d, soru_id=None):
         if sirali:
             soru_id = sirali[0]["id"]
         else:
-            uygun = [s for s in havuz.values() if s.get("asama", 1) <= d["asama"] and s["id"] not in kullanilan
-                     and kosul_tutuyor(s, d)]
+            adaylar = [s for s in havuz.values() if s.get("asama", 1) <= d["asama"] and s["id"] not in kullanilan
+                       and (s.get("asama", 1) == d["asama"]
+                            or (s.get("tur") != "isim" and not any(x.get("asama_atla") for x in s["secenekler"])))]
+            # Önce bu aşamanın soruları, yoksa önceki aşamalardan kalanlar
+            uygun = [s for s in adaylar if s.get("asama", 1) == d["asama"] and kosul_tutuyor(s, d)] \
+                or [s for s in adaylar if kosul_tutuyor(s, d)] \
+                or [s for s in adaylar if s.get("asama", 1) == d["asama"]] or adaylar
             if not uygun:
-                raise RuntimeError("Kart havuzu bitti: veri/kartlar.json'a yeni soru eklenmeli.")
+                # Güvenlik ağı: havuz bittiyse oyun durmasın, bu aşamanın en eski sorusu yeniden sorulur
+                # (aşama atlatan soru varsa o tekrar gelir ki oyun bir aşamada takılı kalmasın)
+                eski = [k for k in d["kullanilan_kartlar"] if k in havuz and havuz[k].get("asama") == d["asama"]
+                        and havuz[k].get("tur") != "isim"]
+                ileri = [k for k in eski if any(x.get("asama_atla") for x in havuz[k]["secenekler"])]
+                if d["asama"] < 6 and ileri:
+                    eski = ileri
+                if not eski:
+                    raise RuntimeError("Kart havuzu bitti: veri/kartlar.json'a yeni soru eklenmeli.")
+                uygun = [havuz[eski[int(zar(d, "tekrar") * min(len(eski), 5))]]]
             soru_id = sorted(uygun, key=lambda s: s["id"])[int(zar(d, "soru") * len(uygun))]["id"]
     s = havuz[soru_id]
     return {
@@ -78,8 +93,10 @@ def soru_hazirla(d, soru_id=None):
 
 
 def kosul_tutuyor(s, d):
+    """kosul: {"alan": [alt, ust]}. Özel alan "asama_bolum": bu aşamada geçen bölüm sayısı."""
     for alan, (alt, ust) in s.get("kosul", {}).items():
-        if not (alt <= d.get(alan, 0) <= ust):
+        deger = d.get("bolum", 0) - d.get("asama_basi", 0) if alan == "asama_bolum" else d.get(alan, 0)
+        if not (alt <= deger <= ust):
             return False
     return True
 
@@ -125,25 +142,26 @@ def kazanani_uygula(d, soru_id, kazanan, oy_ozeti, isim=None):
         d["mutluluk"] = max(0, d["mutluluk"] - 5)
     if sec.get("asama_atla") and d["asama"] < 6:
         d["asama"] += 1
+        d["asama_basi"] = d["bolum"]
     d["kullanilan_kartlar"].append(soru_id)
     sonuc = metin(sonuc, d)
     d["gecmis"].append({
         "bolum": d["bolum"], "soru": soru_id, "kazanan": kazanan, "etiket": metin(sec["etiket"], d),
         "oylar": oy_ozeti, "zar": zar_sonucu, "sonuc": sonuc,
     })
-    return {"sonuc": sonuc, "sahne": sec.get("sahne", "genel"), "etiket": metin(sec["etiket"], d),
+    return {"sonuc": sonuc, "sahne": sec.get("sahne", "genel"), "olay": sec.get("olay"), "etiket": metin(sec["etiket"], d),
             "zar": zar_sonucu}
 
 
 def yeni_esik(d, cfg, kader=False):
-    """Taban eşik ile son 3 bölümün ortalamasının %80'inden büyüğünü alır; artış en fazla %25."""
+    """Taban eşik ile son 3 bölümün ortalamasının %80'inden büyüğünü alır; artış bölüm başına en fazla %25
+    (aşama değişince de eşik bir anda sıçramaz, tabana adım adım yaklaşır)."""
     taban = cfg["esikler"][str(d["asama"])]
     son = d["esik_gecmisi"][-3:]
     hedef = taban
     if son:
         hedef = max(taban, round(sum(son) / len(son) * cfg["esik_ortalama_payi"]))
-    hedef = min(hedef, round(d["esik"] * (1 + cfg["esik_buyume_siniri"])) if d["esik"] else hedef)
-    hedef = max(hedef, taban) if not kader else hedef
+    hedef = min(hedef, max(d["esik"] + 1, round(d["esik"] * (1 + cfg["esik_buyume_siniri"])))) if d["esik"] else hedef
     if kader:
         hedef = max(5, round(hedef * (1 - cfg["kader_esik_indirimi"])))
     return int(hedef)

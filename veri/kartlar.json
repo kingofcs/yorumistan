@@ -1,642 +1,3242 @@
 {
-  "aciklama": "Soru havuzu. Videoda seçenek gösterilmez: soru açık sorulur, izleyici fikrini yazar. Her seçenek gizli bir 'yol'dur; yapay zekâ her yorumu en yakın yola koyar ya da dışarıda bırakır. 'aciklama' yapay zekânın neyi bu yola sayacağını anlatır, 'kelimeler' yedek eşleştirmedir (anahtar yoksa). tur 'isim' olan sorularda izleyicinin yazdığı isimler sayılır; seçenekler sadece kimse isim yazmazsa kullanılır. 'kosul' sağlanmadan soru çıkmaz. 'sira' Aşama 1'in sabit açılışını belirler; sonra uygun sorular arasından zarla seçilir.",
-  "sorular": [
+ "aciklama": "Soru havuzu. Videoda seçenek gösterilmez: soru açık sorulur, izleyici fikrini yazar. Her seçenek gizli bir 'yol'dur; yapay zekâ her yorumu en yakın yola koyar ya da dışarıda bırakır. 'aciklama' yapay zekânın neyi bu yola sayacağını anlatır, 'kelimeler' yedek eşleştirmedir (anahtar yoksa). tur 'isim' olan sorularda izleyicinin yazdığı isimler sayılır; seçenekler sadece kimse isim yazmazsa kullanılır. 'kosul' sağlanmadan soru çıkmaz. 'sira' Aşama 1'in sabit açılışını belirler; sonra uygun sorular arasından zarla seçilir.",
+ "sorular": [
+  {
+   "id": "uyanis",
+   "asama": 1,
+   "sira": 1,
+   "baslik": "Uyanış",
+   "soru": "Kurucunun adı ne olsun?",
+   "secenekler": [
     {
-      "id": "uyanis",
-      "asama": 1,
-      "sira": 1,
-      "baslik": "Uyanış",
-      "soru": "Kurucunun adı ne olsun?",
-      "secenekler": [
-        {
-          "etiket": "Kerem",
-          "kelimeler": [
-            "kerem"
-          ],
-          "ayarla": {
-            "kurucu": "Kerem"
-          },
-          "sonuc": "Adı artık Kerem. Yorumistan'ın ilk insanı.",
-          "aciklama": "Kimse isim yazmazsa zarla seçilen yedek isim."
-        },
-        {
-          "etiket": "Arda",
-          "kelimeler": [
-            "arda"
-          ],
-          "ayarla": {
-            "kurucu": "Arda"
-          },
-          "sonuc": "Adı artık Arda. Yorumistan'ın ilk insanı.",
-          "aciklama": "Kimse isim yazmazsa zarla seçilen yedek isim."
-        },
-        {
-          "etiket": "Tolga",
-          "kelimeler": [
-            "tolga"
-          ],
-          "ayarla": {
-            "kurucu": "Tolga"
-          },
-          "sonuc": "Adı artık Tolga. Yorumistan'ın ilk insanı.",
-          "aciklama": "Kimse isim yazmazsa zarla seçilen yedek isim."
-        }
-      ],
-      "tur": "isim",
-      "alan": "kurucu",
-      "isim_sonuc": "Adı artık {isim}. Yorumistan'ın ilk insanı.",
-      "isim_kurali": "kurucu"
+     "etiket": "Kerem",
+     "kelimeler": [
+      "kerem"
+     ],
+     "ayarla": {
+      "kurucu": "Kerem"
+     },
+     "sonuc": "Adı artık Kerem. Yorumistan'ın ilk insanı.",
+     "aciklama": "Kimse isim yazmazsa zarla seçilen yedek isim."
     },
     {
-      "id": "ilk_gece",
-      "asama": 1,
-      "sira": 2,
-      "baslik": "İlk gece",
-      "soru": "Gece yaklaşıyor. Sence {kurucu} şimdi ne yapmalı?",
-      "secenekler": [
-        {
-          "etiket": "Ateş yak",
-          "kelimeler": [
-            "ates",
-            "atesi",
-            "atesle",
-            "cakmak",
-            "isin",
-            "isinsin",
-            "kamp",
-            "odun",
-            "yak"
-          ],
-          "etki": {
-            "saglik": 5,
-            "mutluluk": 5
-          },
-          "bina": "ates",
-          "sonuc": "Ateş yandı. Kurtlar yaklaşamadı, gece güvenli geçti.",
-          "sahne": "ates",
-          "aciklama": "Isınmak ya da korunmak için ateş yakmak, odun toplayıp ateş yapmak, çakmaktaşı kullanmak"
-        },
-        {
-          "etiket": "Barınak yap",
-          "kelimeler": [
-            "barinak",
-            "cadir",
-            "ev",
-            "kulube",
-            "magara",
-            "siginak",
-            "yuva"
-          ],
-          "etki": {
-            "mutluluk": 10,
-            "saglik": -5
-          },
-          "bina": "barinak",
-          "sonuc": "Dallardan bir barınak çıktı. Soğuktu ama kuru kaldı.",
-          "sahne": "barinak",
-          "aciklama": "Sığınak, barınak, kulübe, çadır yapmak; mağara bulmak; uyuyacak korunaklı yer hazırlamak"
-        },
-        {
-          "etiket": "Avlan",
-          "kelimeler": [
-            "acikti",
-            "av",
-            "avla",
-            "avlan",
-            "balik",
-            "meyve",
-            "tavsan",
-            "yemek",
-            "yiyecek"
-          ],
-          "ihtimal": {
-            "oran": 0.6,
-            "basari": {
-              "etki": {
-                "yiyecek": 3,
-                "mutluluk": 5
-              },
-              "sonuc": "Av tuttu! 3 yiyecek."
-            },
-            "basarisiz": {
-              "etki": {
-                "saglik": -10,
-                "mutluluk": -5
-              },
-              "sonuc": "Eli boş döndü, gece üşüdü."
-            }
-          },
-          "sahne": "av",
-          "aciklama": "Yiyecek bulmak: avlanmak, balık tutmak, meyve toplamak, karnını doyurmak"
-        }
-      ]
+     "etiket": "Arda",
+     "kelimeler": [
+      "arda"
+     ],
+     "ayarla": {
+      "kurucu": "Arda"
+     },
+     "sonuc": "Adı artık Arda. Yorumistan'ın ilk insanı.",
+     "aciklama": "Kimse isim yazmazsa zarla seçilen yedek isim."
     },
     {
-      "id": "su",
-      "asama": 1,
-      "sira": 3,
-      "baslik": "Su",
-      "soru": "Su bitmek üzere. Sence {kurucu} suyu nereden bulmalı?",
-      "secenekler": [
-        {
-          "etiket": "Nehirden iç",
-          "kelimeler": [
-            "akarsu",
-            "dere",
-            "gol",
-            "irmak",
-            "nehir",
-            "nehirden",
-            "pinar"
-          ],
-          "ihtimal": {
-            "oran": 0.75,
-            "basari": {
-              "etki": {
-                "su": 5
-              },
-              "sonuc": "Nehir temiz çıktı. Su dertsiz."
-            },
-            "basarisiz": {
-              "etki": {
-                "su": 3,
-                "saglik": -15
-              },
-              "sonuc": "Su bulanıktı, karnı ağrıdı."
-            }
-          },
-          "sahne": "nehir",
-          "aciklama": "Nehirden, dereden, gölden ya da pınardan doğrudan su içmek"
-        },
-        {
-          "etiket": "Yağmur suyu topla",
-          "kelimeler": [
-            "biriktir",
-            "cig",
-            "kova",
-            "topla",
-            "yagmur"
-          ],
-          "etki": {
-            "su": 3,
-            "odun": -1
-          },
-          "esya": "kova",
-          "sonuc": "Kabuktan bir kova yaptı, yağmur suyu birikti.",
-          "sahne": "yagmur",
-          "aciklama": "Yağmur suyunu ya da çiyi bir kapta biriktirmek"
-        },
-        {
-          "etiket": "Kuyu kaz",
-          "kelimeler": [
-            "kaz",
-            "kazi",
-            "kazsin",
-            "kuyu",
-            "yeralti"
-          ],
-          "etki": {
-            "su": 8,
-            "saglik": -10,
-            "tas": -2
-          },
-          "bina": "kuyu",
-          "sonuc": "İki gün kazdı. Vadinin ilk kuyusu.",
-          "sahne": "kuyu",
-          "gun": 2,
-          "aciklama": "Toprağı kazarak kuyu açmak, yeraltı suyu aramak"
-        }
-      ]
-    },
-    {
-      "id": "kesif",
-      "asama": 1,
-      "sira": 4,
-      "baslik": "Keşif",
-      "soru": "Sabah oldu. Sence {kurucu} bugün nereye gitmeli?",
-      "secenekler": [
-        {
-          "etiket": "Ormana gir",
-          "kelimeler": [
-            "agac",
-            "agaclar",
-            "orman",
-            "ormana"
-          ],
-          "etki": {
-            "odun": 5,
-            "yiyecek": 2
-          },
-          "sonuc": "Ormandan odun ve böğürtlen getirdi.",
-          "sahne": "orman",
-          "aciklama": "Ormana, ağaçların arasına gitmek; odun ya da meyve aramak"
-        },
-        {
-          "etiket": "Tepeye çık",
-          "kelimeler": [
-            "dag",
-            "tepe",
-            "tepeye",
-            "tirman",
-            "yuksek",
-            "zirve"
-          ],
-          "etki": {
-            "tas": 4,
-            "mutluluk": 5
-          },
-          "esya": "harita",
-          "sonuc": "Tepeden bütün vadiyi gördü. Uzakta bir göl var.",
-          "sahne": "tepe",
-          "aciklama": "Tepeye, dağa ya da yüksek bir yere çıkıp çevreye bakmak"
-        },
-        {
-          "etiket": "Kıyıyı dolaş",
-          "kelimeler": [
-            "kenar",
-            "kiyi",
-            "kiyiya",
-            "kiyiyi",
-            "sahil"
-          ],
-          "etki": {
-            "yiyecek": 4,
-            "tas": 1
-          },
-          "sonuc": "Kıyıda yabani ot ve yumuşak taşlar buldu.",
-          "sahne": "kiyi",
-          "aciklama": "Kıyı boyunca, nehir ya da göl kenarında yürümek"
-        }
-      ]
-    },
-    {
-      "id": "firtina",
-      "asama": 1,
-      "sira": 5,
-      "baslik": "Fırtına",
-      "olay": true,
-      "soru": "Fırtına geliyor! Sence {kurucu} ne yapmalı?",
-      "secenekler": [
-        {
-          "etiket": "Saklan",
-          "kelimeler": [
-            "gizlen",
-            "kaya",
-            "magara",
-            "saklan",
-            "sigin"
-          ],
-          "etki": {
-            "mutluluk": -5
-          },
-          "sonuc": "Kayaların arkasında bekledi. Fırtına geçti.",
-          "sahne": "firtina",
-          "aciklama": "Kendini korumak için saklanmak, mağaraya ya da kayanın arkasına sığınmak"
-        },
-        {
-          "etiket": "Eşyaları koru",
-          "kelimeler": [
-            "esya",
-            "esyalar",
-            "koru"
-          ],
-          "ihtimal": {
-            "oran": 0.5,
-            "basari": {
-              "etki": {
-                "mutluluk": 5
-              },
-              "sonuc": "Hiçbir şey kaybolmadı."
-            },
-            "basarisiz": {
-              "etki": {
-                "saglik": -15,
-                "odun": -3
-              },
-              "sonuc": "Rüzgâr odunları savurdu, kendisi de yaralandı."
-            }
-          },
-          "sahne": "firtina",
-          "aciklama": "Eşyalarını, aletlerini, yiyeceğini fırtınadan korumak, örtmek"
-        },
-        {
-          "etiket": "Kaç",
-          "kelimeler": [
-            "kac",
-            "kacsin",
-            "kos",
-            "uzaklas"
-          ],
-          "etki": {
-            "odun": -2,
-            "yiyecek": -2,
-            "saglik": 5
-          },
-          "sonuc": "Tepeye koştu. Kurtuldu ama yiyecek ıslandı.",
-          "sahne": "firtina",
-          "aciklama": "Bölgeden kaçmak, koşup uzaklaşmak, başka yere gitmek"
-        }
-      ]
-    },
-    {
-      "id": "kopek",
-      "asama": 1,
-      "sira": 6,
-      "baslik": "Bir köpek",
-      "soru": "Çalılıkta bir köpek var. Sence {kurucu} ne yapmalı?",
-      "secenekler": [
-        {
-          "etiket": "Yaklaş",
-          "kelimeler": [
-            "arkadas",
-            "dost",
-            "sahiplen",
-            "sev",
-            "yaklas"
-          ],
-          "ihtimal": {
-            "oran": 0.6,
-            "basari": {
-              "etki": {
-                "mutluluk": 15
-              },
-              "dost": "Köpek",
-              "sonuc": "Köpek kuyruğunu salladı. Artık yalnız değil."
-            },
-            "basarisiz": {
-              "etki": {
-                "saglik": -10
-              },
-              "sonuc": "Köpek ürktü, ısırıp kaçtı."
-            }
-          },
-          "sahne": "kopek",
-          "aciklama": "Köpeğe yaklaşmak, sevmek, dost olmaya çalışmak, sahiplenmek"
-        },
-        {
-          "etiket": "Yemek at",
-          "kelimeler": [
-            "at",
-            "besle",
-            "mama",
-            "yemek"
-          ],
-          "etki": {
-            "yiyecek": -2,
-            "mutluluk": 10
-          },
-          "dost": "Köpek",
-          "sonuc": "Köpek yemeği aldı ve gitmedi.",
-          "sahne": "kopek",
-          "aciklama": "Köpeğe yemek vermek, beslemek"
-        },
-        {
-          "etiket": "Uzak dur",
-          "kelimeler": [
-            "dikkat",
-            "dur",
-            "kov",
-            "tehlike",
-            "uzak"
-          ],
-          "etki": {},
-          "sonuc": "Köpek bir süre baktı, sonra ormana döndü.",
-          "sahne": "kopek_gider",
-          "aciklama": "Köpekten uzak durmak, kaçmak, kovmak, dikkatli olmak"
-        }
-      ]
-    },
-    {
-      "id": "alet",
-      "asama": 1,
-      "sira": 7,
-      "baslik": "Alet",
-      "soru": "{kurucu} bir alet yapabilir. Sence ne yapmalı?",
-      "secenekler": [
-        {
-          "etiket": "Balta",
-          "kelimeler": [
-            "balta",
-            "kesici",
-            "odun"
-          ],
-          "etki": {
-            "odun": -1,
-            "tas": -1
-          },
-          "esya": "balta",
-          "sonuc": "Balta hazır. Odun artık iki kat hızlı.",
-          "sahne": "alet",
-          "aciklama": "Balta yapmak; odun kesmek, ağaç kesmek için alet"
-        },
-        {
-          "etiket": "Mızrak",
-          "kelimeler": [
-            "bicak",
-            "mizrak",
-            "silah",
-            "yay"
-          ],
-          "etki": {
-            "odun": -1
-          },
-          "esya": "mizrak",
-          "sonuc": "Mızrak hazır. Av daha kolay.",
-          "sahne": "alet",
-          "aciklama": "Mızrak, ok, yay ya da silah yapmak; avlanmak ya da korunmak için"
-        },
-        {
-          "etiket": "Olta",
-          "kelimeler": [
-            "balik",
-            "balikci",
-            "olta",
-            "oltasi"
-          ],
-          "etki": {
-            "odun": -1
-          },
-          "esya": "olta",
-          "sonuc": "Olta hazır. Nehir artık yiyecek demek.",
-          "sahne": "alet",
-          "aciklama": "Olta, ağ ya da balık tutmak için alet yapmak"
-        }
-      ]
-    },
-    {
-      "id": "yorgunluk",
-      "asama": 1,
-      "sira": 8,
-      "baslik": "Yorgunluk",
-      "soru": "{kurucu} çok yorgun. Sence ne yapmalı?",
-      "secenekler": [
-        {
-          "etiket": "Dinlen",
-          "kelimeler": [
-            "dinlen",
-            "dinlensin",
-            "mola",
-            "uyu",
-            "uyusun",
-            "yat"
-          ],
-          "etki": {
-            "saglik": 15,
-            "yiyecek": -2
-          },
-          "sonuc": "Bütün gün uyudu. Kendine geldi.",
-          "sahne": "dinlen",
-          "aciklama": "Dinlenmek, uyumak, yatmak, mola vermek"
-        },
-        {
-          "etiket": "Çalışmaya devam",
-          "kelimeler": [
-            "calis",
-            "calissin",
-            "devam",
-            "durma"
-          ],
-          "ihtimal": {
-            "oran": 0.5,
-            "basari": {
-              "etki": {
-                "odun": 4,
-                "tas": 2
-              },
-              "sonuc": "Dayanıklı çıktı, çok iş bitti."
-            },
-            "basarisiz": {
-              "etki": {
-                "saglik": -20
-              },
-              "sonuc": "Hastalandı. Ateşi var."
-            }
-          },
-          "sahne": "calis",
-          "aciklama": "Yorgunluğa rağmen çalışmaya, iş yapmaya devam etmek"
-        }
-      ]
-    },
-    {
-      "id": "vadi_adi",
-      "asama": 1,
-      "sira": 9,
-      "baslik": "Vadinin adı",
-      "soru": "Bu vadinin adı ne olsun?",
-      "secenekler": [
-        {
-          "etiket": "Yeşilvadi",
-          "kelimeler": [
-            "yesil"
-          ],
-          "ayarla": {
-            "vadi": "Yeşilvadi"
-          },
-          "etki": {
-            "mutluluk": 5
-          },
-          "sonuc": "Vadinin adı artık Yeşilvadi.",
-          "sahne": "tabela",
-          "aciklama": "Kimse isim yazmazsa zarla seçilen yedek isim."
-        },
-        {
-          "etiket": "Sessizdere",
-          "kelimeler": [
-            "sessiz",
-            "dere"
-          ],
-          "ayarla": {
-            "vadi": "Sessizdere"
-          },
-          "etki": {
-            "mutluluk": 5
-          },
-          "sonuc": "Vadinin adı artık Sessizdere.",
-          "sahne": "tabela",
-          "aciklama": "Kimse isim yazmazsa zarla seçilen yedek isim."
-        },
-        {
-          "etiket": "Yorumköy",
-          "kelimeler": [
-            "yorumkoy",
-            "koy"
-          ],
-          "ayarla": {
-            "vadi": "Yorumköy"
-          },
-          "etki": {
-            "mutluluk": 5
-          },
-          "sonuc": "Vadinin adı artık Yorumköy.",
-          "sahne": "tabela",
-          "aciklama": "Kimse isim yazmazsa zarla seçilen yedek isim."
-        }
-      ],
-      "tur": "isim",
-      "alan": "vadi",
-      "isim_sonuc": "Vadinin adı artık {isim}."
-    },
-    {
-      "id": "duman",
-      "asama": 1,
-      "sira": 10,
-      "baslik": "Uzakta duman",
-      "soru": "Uzakta duman yükseliyor. Sence {kurucu} ne yapmalı?",
-      "kapi": 2,
-      "secenekler": [
-        {
-          "etiket": "Yolcuya git",
-          "kelimeler": [
-            "dumana",
-            "git",
-            "gitsin",
-            "yolcu"
-          ],
-          "etki": {
-            "nufus": 1,
-            "mutluluk": 10
-          },
-          "dost": "Yolcu",
-          "sonuc": "Bir yolcu buldu. Artık iki kişiler.",
-          "sahne": "yolcu",
-          "asama_atla": true,
-          "aciklama": "Dumanın olduğu yere gitmek, oradaki kişiyi bulmak, yolcuya gitmek"
-        },
-        {
-          "etiket": "İşaret ateşi yak",
-          "kelimeler": [
-            "ates",
-            "bagir",
-            "isaret",
-            "seslen",
-            "sinyal"
-          ],
-          "etki": {
-            "odun": -3,
-            "nufus": 1
-          },
-          "dost": "Yolcu",
-          "sonuc": "Yolcu ateşi gördü ve vadiye geldi.",
-          "sahne": "yolcu",
-          "asama_atla": true,
-          "aciklama": "Kendi ateşini yakıp işaret vermek, dikkat çekmek, seslenmek"
-        },
-        {
-          "etiket": "Saklan",
-          "kelimeler": [
-            "bekle",
-            "gizlen",
-            "saklan",
-            "tehlike"
-          ],
-          "etki": {
-            "mutluluk": -10
-          },
-          "sonuc": "Duman kayboldu. Vadi yine sessiz.",
-          "sahne": "saklan",
-          "aciklama": "Saklanmak, gizlenmek, tehlikeli olabilir diye beklemek"
-        }
-      ]
+     "etiket": "Tolga",
+     "kelimeler": [
+      "tolga"
+     ],
+     "ayarla": {
+      "kurucu": "Tolga"
+     },
+     "sonuc": "Adı artık Tolga. Yorumistan'ın ilk insanı.",
+     "aciklama": "Kimse isim yazmazsa zarla seçilen yedek isim."
     }
-  ]
+   ],
+   "tur": "isim",
+   "alan": "kurucu",
+   "isim_sonuc": "Adı artık {isim}. Yorumistan'ın ilk insanı.",
+   "isim_kurali": "kurucu"
+  },
+  {
+   "id": "ilk_gece",
+   "asama": 1,
+   "sira": 2,
+   "baslik": "İlk gece",
+   "soru": "Gece yaklaşıyor. Sence {kurucu} şimdi ne yapmalı?",
+   "secenekler": [
+    {
+     "etiket": "Ateş yak",
+     "kelimeler": [
+      "ates",
+      "atesi",
+      "atesle",
+      "cakmak",
+      "isin",
+      "isinsin",
+      "kamp",
+      "odun",
+      "yak"
+     ],
+     "etki": {
+      "saglik": 5,
+      "mutluluk": 5
+     },
+     "bina": "ates",
+     "sonuc": "Ateş yandı. Kurtlar yaklaşamadı, gece güvenli geçti.",
+     "sahne": "ates",
+     "aciklama": "Isınmak ya da korunmak için ateş yakmak, odun toplayıp ateş yapmak, çakmaktaşı kullanmak"
+    },
+    {
+     "etiket": "Barınak yap",
+     "kelimeler": [
+      "barinak",
+      "cadir",
+      "ev",
+      "kulube",
+      "magara",
+      "siginak",
+      "yuva"
+     ],
+     "etki": {
+      "mutluluk": 10,
+      "saglik": -5
+     },
+     "bina": "barinak",
+     "sonuc": "Dallardan bir barınak çıktı. Soğuktu ama kuru kaldı.",
+     "sahne": "barinak",
+     "aciklama": "Sığınak, barınak, kulübe, çadır yapmak; mağara bulmak; uyuyacak korunaklı yer hazırlamak"
+    },
+    {
+     "etiket": "Avlan",
+     "kelimeler": [
+      "acikti",
+      "av",
+      "avla",
+      "avlan",
+      "balik",
+      "meyve",
+      "tavsan",
+      "yemek",
+      "yiyecek"
+     ],
+     "ihtimal": {
+      "oran": 0.6,
+      "basari": {
+       "etki": {
+        "yiyecek": 3,
+        "mutluluk": 5
+       },
+       "sonuc": "Av tuttu! 3 yiyecek."
+      },
+      "basarisiz": {
+       "etki": {
+        "saglik": -10,
+        "mutluluk": -5
+       },
+       "sonuc": "Eli boş döndü, gece üşüdü."
+      }
+     },
+     "sahne": "av",
+     "aciklama": "Yiyecek bulmak: avlanmak, balık tutmak, meyve toplamak, karnını doyurmak"
+    }
+   ]
+  },
+  {
+   "id": "su",
+   "asama": 1,
+   "sira": 3,
+   "baslik": "Su",
+   "soru": "Su bitmek üzere. Sence {kurucu} suyu nereden bulmalı?",
+   "secenekler": [
+    {
+     "etiket": "Nehirden iç",
+     "kelimeler": [
+      "akarsu",
+      "dere",
+      "gol",
+      "irmak",
+      "nehir",
+      "nehirden",
+      "pinar"
+     ],
+     "ihtimal": {
+      "oran": 0.75,
+      "basari": {
+       "etki": {
+        "su": 5
+       },
+       "sonuc": "Nehir temiz çıktı. Su dertsiz."
+      },
+      "basarisiz": {
+       "etki": {
+        "su": 3,
+        "saglik": -15
+       },
+       "sonuc": "Su bulanıktı, karnı ağrıdı."
+      }
+     },
+     "sahne": "nehir",
+     "aciklama": "Nehirden, dereden, gölden ya da pınardan doğrudan su içmek"
+    },
+    {
+     "etiket": "Yağmur suyu topla",
+     "kelimeler": [
+      "biriktir",
+      "cig",
+      "kova",
+      "topla",
+      "yagmur"
+     ],
+     "etki": {
+      "su": 3,
+      "odun": -1
+     },
+     "esya": "kova",
+     "sonuc": "Kabuktan bir kova yaptı, yağmur suyu birikti.",
+     "sahne": "yagmur",
+     "aciklama": "Yağmur suyunu ya da çiyi bir kapta biriktirmek"
+    },
+    {
+     "etiket": "Kuyu kaz",
+     "kelimeler": [
+      "kaz",
+      "kazi",
+      "kazsin",
+      "kuyu",
+      "yeralti"
+     ],
+     "etki": {
+      "su": 8,
+      "saglik": -10,
+      "tas": -2
+     },
+     "bina": "kuyu",
+     "sonuc": "İki gün kazdı. Vadinin ilk kuyusu.",
+     "sahne": "kuyu",
+     "gun": 2,
+     "aciklama": "Toprağı kazarak kuyu açmak, yeraltı suyu aramak"
+    }
+   ]
+  },
+  {
+   "id": "kesif",
+   "asama": 1,
+   "sira": 4,
+   "baslik": "Keşif",
+   "soru": "Sabah oldu. Sence {kurucu} bugün nereye gitmeli?",
+   "secenekler": [
+    {
+     "etiket": "Ormana gir",
+     "kelimeler": [
+      "agac",
+      "agaclar",
+      "orman",
+      "ormana"
+     ],
+     "etki": {
+      "odun": 5,
+      "yiyecek": 2
+     },
+     "sonuc": "Ormandan odun ve böğürtlen getirdi.",
+     "sahne": "orman",
+     "aciklama": "Ormana, ağaçların arasına gitmek; odun ya da meyve aramak"
+    },
+    {
+     "etiket": "Tepeye çık",
+     "kelimeler": [
+      "dag",
+      "tepe",
+      "tepeye",
+      "tirman",
+      "yuksek",
+      "zirve"
+     ],
+     "etki": {
+      "tas": 4,
+      "mutluluk": 5
+     },
+     "esya": "harita",
+     "sonuc": "Tepeden bütün vadiyi gördü. Uzakta bir göl var.",
+     "sahne": "tepe",
+     "aciklama": "Tepeye, dağa ya da yüksek bir yere çıkıp çevreye bakmak"
+    },
+    {
+     "etiket": "Kıyıyı dolaş",
+     "kelimeler": [
+      "kenar",
+      "kiyi",
+      "kiyiya",
+      "kiyiyi",
+      "sahil"
+     ],
+     "etki": {
+      "yiyecek": 4,
+      "tas": 1
+     },
+     "sonuc": "Kıyıda yabani ot ve yumuşak taşlar buldu.",
+     "sahne": "kiyi",
+     "aciklama": "Kıyı boyunca, nehir ya da göl kenarında yürümek"
+    }
+   ]
+  },
+  {
+   "id": "firtina",
+   "asama": 1,
+   "sira": 5,
+   "baslik": "Fırtına",
+   "olay": true,
+   "soru": "Fırtına geliyor! Sence {kurucu} ne yapmalı?",
+   "secenekler": [
+    {
+     "etiket": "Saklan",
+     "kelimeler": [
+      "gizlen",
+      "kaya",
+      "magara",
+      "saklan",
+      "sigin"
+     ],
+     "etki": {
+      "mutluluk": -5
+     },
+     "sonuc": "Kayaların arkasında bekledi. Fırtına geçti.",
+     "sahne": "firtina",
+     "aciklama": "Kendini korumak için saklanmak, mağaraya ya da kayanın arkasına sığınmak"
+    },
+    {
+     "etiket": "Eşyaları koru",
+     "kelimeler": [
+      "esya",
+      "esyalar",
+      "koru"
+     ],
+     "ihtimal": {
+      "oran": 0.5,
+      "basari": {
+       "etki": {
+        "mutluluk": 5
+       },
+       "sonuc": "Hiçbir şey kaybolmadı."
+      },
+      "basarisiz": {
+       "etki": {
+        "saglik": -15,
+        "odun": -3
+       },
+       "sonuc": "Rüzgâr odunları savurdu, kendisi de yaralandı."
+      }
+     },
+     "sahne": "firtina",
+     "aciklama": "Eşyalarını, aletlerini, yiyeceğini fırtınadan korumak, örtmek"
+    },
+    {
+     "etiket": "Kaç",
+     "kelimeler": [
+      "kac",
+      "kacsin",
+      "kos",
+      "uzaklas"
+     ],
+     "etki": {
+      "odun": -2,
+      "yiyecek": -2,
+      "saglik": 5
+     },
+     "sonuc": "Tepeye koştu. Kurtuldu ama yiyecek ıslandı.",
+     "sahne": "firtina",
+     "aciklama": "Bölgeden kaçmak, koşup uzaklaşmak, başka yere gitmek"
+    }
+   ]
+  },
+  {
+   "id": "kopek",
+   "asama": 1,
+   "sira": 6,
+   "baslik": "Bir köpek",
+   "soru": "Çalılıkta bir köpek var. Sence {kurucu} ne yapmalı?",
+   "secenekler": [
+    {
+     "etiket": "Yaklaş",
+     "kelimeler": [
+      "arkadas",
+      "dost",
+      "sahiplen",
+      "sev",
+      "yaklas"
+     ],
+     "ihtimal": {
+      "oran": 0.6,
+      "basari": {
+       "etki": {
+        "mutluluk": 15
+       },
+       "dost": "Köpek",
+       "sonuc": "Köpek kuyruğunu salladı. Artık yalnız değil."
+      },
+      "basarisiz": {
+       "etki": {
+        "saglik": -10
+       },
+       "sonuc": "Köpek ürktü, ısırıp kaçtı."
+      }
+     },
+     "sahne": "kopek",
+     "aciklama": "Köpeğe yaklaşmak, sevmek, dost olmaya çalışmak, sahiplenmek"
+    },
+    {
+     "etiket": "Yemek at",
+     "kelimeler": [
+      "at",
+      "besle",
+      "mama",
+      "yemek"
+     ],
+     "etki": {
+      "yiyecek": -2,
+      "mutluluk": 10
+     },
+     "dost": "Köpek",
+     "sonuc": "Köpek yemeği aldı ve gitmedi.",
+     "sahne": "kopek",
+     "aciklama": "Köpeğe yemek vermek, beslemek"
+    },
+    {
+     "etiket": "Uzak dur",
+     "kelimeler": [
+      "dikkat",
+      "dur",
+      "kov",
+      "tehlike",
+      "uzak"
+     ],
+     "etki": {},
+     "sonuc": "Köpek bir süre baktı, sonra ormana döndü.",
+     "sahne": "kopek_gider",
+     "aciklama": "Köpekten uzak durmak, kaçmak, kovmak, dikkatli olmak"
+    }
+   ]
+  },
+  {
+   "id": "alet",
+   "asama": 1,
+   "sira": 7,
+   "baslik": "Alet",
+   "soru": "{kurucu} bir alet yapabilir. Sence ne yapmalı?",
+   "secenekler": [
+    {
+     "etiket": "Balta",
+     "kelimeler": [
+      "balta",
+      "kesici",
+      "odun"
+     ],
+     "etki": {
+      "odun": -1,
+      "tas": -1
+     },
+     "esya": "balta",
+     "sonuc": "Balta hazır. Odun artık iki kat hızlı.",
+     "sahne": "alet",
+     "aciklama": "Balta yapmak; odun kesmek, ağaç kesmek için alet"
+    },
+    {
+     "etiket": "Mızrak",
+     "kelimeler": [
+      "bicak",
+      "mizrak",
+      "silah",
+      "yay"
+     ],
+     "etki": {
+      "odun": -1
+     },
+     "esya": "mizrak",
+     "sonuc": "Mızrak hazır. Av daha kolay.",
+     "sahne": "alet",
+     "aciklama": "Mızrak, ok, yay ya da silah yapmak; avlanmak ya da korunmak için"
+    },
+    {
+     "etiket": "Olta",
+     "kelimeler": [
+      "balik",
+      "balikci",
+      "olta",
+      "oltasi"
+     ],
+     "etki": {
+      "odun": -1
+     },
+     "esya": "olta",
+     "sonuc": "Olta hazır. Nehir artık yiyecek demek.",
+     "sahne": "alet",
+     "aciklama": "Olta, ağ ya da balık tutmak için alet yapmak"
+    }
+   ]
+  },
+  {
+   "id": "yorgunluk",
+   "asama": 1,
+   "sira": 8,
+   "baslik": "Yorgunluk",
+   "soru": "{kurucu} çok yorgun. Sence ne yapmalı?",
+   "secenekler": [
+    {
+     "etiket": "Dinlen",
+     "kelimeler": [
+      "dinlen",
+      "dinlensin",
+      "mola",
+      "uyu",
+      "uyusun",
+      "yat"
+     ],
+     "etki": {
+      "saglik": 15,
+      "yiyecek": -2
+     },
+     "sonuc": "Bütün gün uyudu. Kendine geldi.",
+     "sahne": "dinlen",
+     "aciklama": "Dinlenmek, uyumak, yatmak, mola vermek"
+    },
+    {
+     "etiket": "Çalışmaya devam",
+     "kelimeler": [
+      "calis",
+      "calissin",
+      "devam",
+      "durma"
+     ],
+     "ihtimal": {
+      "oran": 0.5,
+      "basari": {
+       "etki": {
+        "odun": 4,
+        "tas": 2
+       },
+       "sonuc": "Dayanıklı çıktı, çok iş bitti."
+      },
+      "basarisiz": {
+       "etki": {
+        "saglik": -20
+       },
+       "sonuc": "Hastalandı. Ateşi var."
+      }
+     },
+     "sahne": "calis",
+     "aciklama": "Yorgunluğa rağmen çalışmaya, iş yapmaya devam etmek"
+    }
+   ]
+  },
+  {
+   "id": "vadi_adi",
+   "asama": 1,
+   "sira": 9,
+   "baslik": "Vadinin adı",
+   "soru": "Bu vadinin adı ne olsun?",
+   "secenekler": [
+    {
+     "etiket": "Yeşilvadi",
+     "kelimeler": [
+      "yesil"
+     ],
+     "ayarla": {
+      "vadi": "Yeşilvadi"
+     },
+     "etki": {
+      "mutluluk": 5
+     },
+     "sonuc": "Vadinin adı artık Yeşilvadi.",
+     "sahne": "tabela",
+     "aciklama": "Kimse isim yazmazsa zarla seçilen yedek isim."
+    },
+    {
+     "etiket": "Sessizdere",
+     "kelimeler": [
+      "sessiz",
+      "dere"
+     ],
+     "ayarla": {
+      "vadi": "Sessizdere"
+     },
+     "etki": {
+      "mutluluk": 5
+     },
+     "sonuc": "Vadinin adı artık Sessizdere.",
+     "sahne": "tabela",
+     "aciklama": "Kimse isim yazmazsa zarla seçilen yedek isim."
+    },
+    {
+     "etiket": "Yorumköy",
+     "kelimeler": [
+      "yorumkoy",
+      "koy"
+     ],
+     "ayarla": {
+      "vadi": "Yorumköy"
+     },
+     "etki": {
+      "mutluluk": 5
+     },
+     "sonuc": "Vadinin adı artık Yorumköy.",
+     "sahne": "tabela",
+     "aciklama": "Kimse isim yazmazsa zarla seçilen yedek isim."
+    }
+   ],
+   "tur": "isim",
+   "alan": "vadi",
+   "isim_sonuc": "Vadinin adı artık {isim}."
+  },
+  {
+   "id": "duman",
+   "asama": 1,
+   "sira": 10,
+   "baslik": "Uzakta duman",
+   "soru": "Uzakta duman yükseliyor. Sence {kurucu} ne yapmalı?",
+   "kapi": 2,
+   "secenekler": [
+    {
+     "etiket": "Yolcuya git",
+     "kelimeler": [
+      "dumana",
+      "git",
+      "gitsin",
+      "yolcu"
+     ],
+     "etki": {
+      "nufus": 1,
+      "mutluluk": 10
+     },
+     "dost": "Yolcu",
+     "sonuc": "Bir yolcu buldu. Artık iki kişiler.",
+     "sahne": "yolcu",
+     "asama_atla": true,
+     "aciklama": "Dumanın olduğu yere gitmek, oradaki kişiyi bulmak, yolcuya gitmek"
+    },
+    {
+     "etiket": "İşaret ateşi yak",
+     "kelimeler": [
+      "ates",
+      "bagir",
+      "isaret",
+      "seslen",
+      "sinyal"
+     ],
+     "etki": {
+      "odun": -3,
+      "nufus": 1
+     },
+     "dost": "Yolcu",
+     "sonuc": "Yolcu ateşi gördü ve vadiye geldi.",
+     "sahne": "yolcu",
+     "asama_atla": true,
+     "aciklama": "Kendi ateşini yakıp işaret vermek, dikkat çekmek, seslenmek"
+    },
+    {
+     "etiket": "Saklan",
+     "kelimeler": [
+      "bekle",
+      "gizlen",
+      "saklan",
+      "tehlike"
+     ],
+     "etki": {
+      "mutluluk": -10
+     },
+     "sonuc": "Duman kayboldu. Vadi yine sessiz.",
+     "sahne": "saklan",
+     "aciklama": "Saklanmak, gizlenmek, tehlikeli olabilir diye beklemek"
+    }
+   ]
+  },
+  {
+   "id": "ikinci_duman",
+   "asama": 1,
+   "baslik": "Yine duman",
+   "soru": "Ufukta yeniden duman var. Bu sefer {kurucu} ne yapmalı?",
+   "secenekler": [
+    {
+     "etiket": "Dumana yürü",
+     "kelimeler": [
+      "yuru",
+      "git",
+      "gitsin",
+      "dumana",
+      "yolcu"
+     ],
+     "aciklama": "Dumanın olduğu yere gitmek",
+     "sonuc": "Duman bir yolcunun ateşiymiş. Artık iki kişiler.",
+     "etki": {
+      "nufus": 1,
+      "mutluluk": 10
+     },
+     "sahne": "yolcu",
+     "dost": "Yolcu",
+     "asama_atla": true,
+     "olay": "yolcu"
+    },
+    {
+     "etiket": "Büyük ateş yak",
+     "kelimeler": [
+      "ates",
+      "yak",
+      "isaret",
+      "sinyal",
+      "buyuk"
+     ],
+     "aciklama": "Büyük bir işaret ateşi yakıp çağırmak",
+     "sonuc": "Yolcu ateşi gördü, vadiye indi.",
+     "etki": {
+      "odun": -3,
+      "nufus": 1
+     },
+     "sahne": "ates",
+     "dost": "Yolcu",
+     "asama_atla": true,
+     "olay": "yolcu"
+    },
+    {
+     "etiket": "Önce hazırlan",
+     "kelimeler": [
+      "hazirlan",
+      "bekle",
+      "erzak",
+      "topla"
+     ],
+     "aciklama": "Önce erzak toplayıp sonra gitmek",
+     "sonuc": "Erzak topladı ama duman söndü.",
+     "etki": {
+      "yiyecek": 3,
+      "mutluluk": -5
+     },
+     "sahne": "av"
+    }
+   ],
+   "kosul": {
+    "asama_bolum": [
+     11,
+     999
+    ]
+   }
+  },
+  {
+   "id": "yaban_meyve",
+   "asama": 1,
+   "baslik": "Kırmızı meyveler",
+   "soru": "Çalılarda tanımadığı kırmızı meyveler var. Sence {kurucu} ne yapmalı?",
+   "secenekler": [
+    {
+     "etiket": "Ye",
+     "kelimeler": [
+      "ye",
+      "yesin",
+      "tat",
+      "meyve"
+     ],
+     "aciklama": "Meyveleri yemek",
+     "ihtimal": {
+      "oran": 0.6,
+      "basari": {
+       "etki": {
+        "yiyecek": 4,
+        "mutluluk": 5
+       },
+       "sonuc": "Tatlı ve güvenliymiş!"
+      },
+      "basarisiz": {
+       "etki": {
+        "saglik": -20
+       },
+       "sonuc": "Zehirliymiş, bütün gece kıvrandı."
+      }
+     },
+     "sahne": "orman"
+    },
+    {
+     "etiket": "Köpeğe koklat",
+     "kelimeler": [
+      "kopek",
+      "koklat",
+      "koklasin"
+     ],
+     "aciklama": "Önce köpeğe koklatmak",
+     "sonuc": "Köpek burnunu çekti. Meyveye dokunmadılar.",
+     "etki": {
+      "mutluluk": 3
+     },
+     "sahne": "kopek"
+    },
+    {
+     "etiket": "Uzak dur",
+     "kelimeler": [
+      "dur",
+      "yeme",
+      "dokunma",
+      "uzak"
+     ],
+     "aciklama": "Hiç dokunmamak",
+     "sonuc": "Aç kaldı ama risk almadı.",
+     "etki": {
+      "yiyecek": -1
+     },
+     "sahne": "ayakta"
+    }
+   ]
+  },
+  {
+   "id": "kamp_yeri",
+   "asama": 2,
+   "baslik": "Kamp yeri",
+   "soru": "Artık {kurucu} yalnız değil. Kampı nereye kuralım?",
+   "secenekler": [
+    {
+     "etiket": "Nehir kıyısı",
+     "kelimeler": [
+      "nehir",
+      "kiyi",
+      "su",
+      "dere"
+     ],
+     "aciklama": "Kampı nehrin yanına kurmak",
+     "sonuc": "Kamp nehrin yanında. Su hep yakın.",
+     "etki": {
+      "su": 5,
+      "mutluluk": 5
+     },
+     "sahne": "nehir",
+     "bina": "cadir"
+    },
+    {
+     "etiket": "Ormanın kenarı",
+     "kelimeler": [
+      "orman",
+      "agac",
+      "kenar",
+      "odun"
+     ],
+     "aciklama": "Kampı ormanın kenarına kurmak",
+     "sonuc": "Ağaçlar rüzgârı kesiyor, odun bol.",
+     "etki": {
+      "odun": 5
+     },
+     "sahne": "orman",
+     "bina": "cadir"
+    },
+    {
+     "etiket": "Tepenin üstü",
+     "kelimeler": [
+      "tepe",
+      "yuksek",
+      "ust",
+      "bayir"
+     ],
+     "aciklama": "Kampı tepeye kurmak, her yeri görmek",
+     "sonuc": "Tepeden bütün vadi görünüyor.",
+     "etki": {
+      "mutluluk": 8,
+      "su": -2
+     },
+     "sahne": "tepe",
+     "bina": "cadir"
+    }
+   ]
+  },
+  {
+   "id": "yolcu_hikaye",
+   "asama": 2,
+   "baslik": "Yolcunun sırrı",
+   "soru": "Yolcu ateş başında bir şey anlatmak istiyor. Sence ne anlatsın?",
+   "secenekler": [
+    {
+     "etiket": "Geldiği yeri",
+     "kelimeler": [
+      "nereden",
+      "geldi",
+      "memleket",
+      "koy",
+      "yer"
+     ],
+     "aciklama": "Yolcunun nereden geldiğini anlatması",
+     "sonuc": "Yolcu yıkılmış bir köyden gelmiş. Başkaları da yolda olabilir.",
+     "etki": {
+      "mutluluk": 5
+     },
+     "sahne": "ates"
+    },
+    {
+     "etiket": "Bildiği zanaatı",
+     "kelimeler": [
+      "zanaat",
+      "beceri",
+      "meslek",
+      "ogret"
+     ],
+     "aciklama": "Yolcunun bildiği işi öğretmesi",
+     "sonuc": "Yolcu taş yontmayı biliyormuş. Aletler güçlendi.",
+     "etki": {
+      "tas": 4
+     },
+     "sahne": "alet"
+    },
+    {
+     "etiket": "Hiçbir şey",
+     "kelimeler": [
+      "sus",
+      "anlatma",
+      "sorma",
+      "gizli"
+     ],
+     "aciklama": "Sormamak, yolcuyu zorlamamak",
+     "sonuc": "Sessizce ateşe baktılar. Güven yavaş yavaş oluşuyor.",
+     "etki": {
+      "mutluluk": 2,
+      "saglik": 5
+     },
+     "sahne": "dinlen"
+    }
+   ]
+  },
+  {
+   "id": "yiyecek_sakla",
+   "asama": 2,
+   "baslik": "Kış hazırlığı",
+   "soru": "Yiyecekler çabuk bozuluyor. Kamp ne yapmalı?",
+   "secenekler": [
+    {
+     "etiket": "Kurut",
+     "kelimeler": [
+      "kurut",
+      "kurutma",
+      "guneste",
+      "et"
+     ],
+     "aciklama": "Eti ve meyveyi güneşte kurutmak",
+     "sonuc": "Kurutma rafı kuruldu. Yiyecek artık dayanıyor.",
+     "etki": {
+      "yiyecek": 4,
+      "odun": -2
+     },
+     "sahne": "calis",
+     "bina": "kurutma"
+    },
+    {
+     "etiket": "Daha çok avla",
+     "kelimeler": [
+      "avla",
+      "av",
+      "avlan",
+      "mizrak"
+     ],
+     "aciklama": "Bozulmadan önce sürekli avlanmak",
+     "ihtimal": {
+      "oran": 0.65,
+      "basari": {
+       "etki": {
+        "yiyecek": 6
+       },
+       "sonuc": "Av bereketliydi."
+      },
+      "basarisiz": {
+       "etki": {
+        "saglik": -15,
+        "yiyecek": 1
+       },
+       "sonuc": "Yaban domuzu saldırdı, yaralandı."
+      }
+     },
+     "sahne": "av"
+    },
+    {
+     "etiket": "Toprağa göm",
+     "kelimeler": [
+      "gom",
+      "toprak",
+      "kaz",
+      "serin"
+     ],
+     "aciklama": "Yiyecekleri serin toprağa gömmek",
+     "sonuc": "Toprak serin tuttu ama bir kısmını hayvanlar kaptı.",
+     "etki": {
+      "yiyecek": 2
+     },
+     "sahne": "kuyu"
+    }
+   ]
+  },
+  {
+   "id": "kurt_sesi",
+   "asama": 2,
+   "baslik": "Gece ulumaları",
+   "soru": "Gece kurt ulumaları yaklaşıyor. Sence ne yapmalılar?",
+   "secenekler": [
+    {
+     "etiket": "Ateşi büyüt",
+     "kelimeler": [
+      "ates",
+      "buyut",
+      "yak",
+      "odun"
+     ],
+     "aciklama": "Ateşi büyütüp sabaha kadar yakmak",
+     "sonuc": "Kurtlar ateşin ışığına giremedi.",
+     "etki": {
+      "odun": -4,
+      "mutluluk": 3
+     },
+     "sahne": "ates",
+     "olay": "ilk-gece"
+    },
+    {
+     "etiket": "Nöbet tut",
+     "kelimeler": [
+      "nobet",
+      "bekle",
+      "uyuma",
+      "sirayla"
+     ],
+     "aciklama": "Sırayla nöbet tutmak",
+     "sonuc": "Gece boyu nöbet tuttular. Yorgunlar ama güvendeler.",
+     "etki": {
+      "saglik": -8
+     },
+     "sahne": "tepe"
+    },
+    {
+     "etiket": "Kurtları kovala",
+     "kelimeler": [
+      "kovala",
+      "saldir",
+      "mizrak",
+      "kurt"
+     ],
+     "aciklama": "Mızrakla üstlerine gitmek",
+     "ihtimal": {
+      "oran": 0.45,
+      "basari": {
+       "etki": {
+        "mutluluk": 12,
+        "yiyecek": 3
+       },
+       "sonuc": "Kurtlar kaçtı, bir daha gelmediler."
+      },
+      "basarisiz": {
+       "etki": {
+        "saglik": -25
+       },
+       "sonuc": "Bir kurt saldırdı, {kurucu} yaralandı."
+      }
+     },
+     "sahne": "av"
+    }
+   ]
+  },
+  {
+   "id": "ilk_tarla",
+   "asama": 2,
+   "baslik": "Tohumlar",
+   "soru": "Yolcunun cebinde birkaç tohum var. Ne yapalım?",
+   "secenekler": [
+    {
+     "etiket": "Tarla ek",
+     "kelimeler": [
+      "ek",
+      "tarla",
+      "tohum",
+      "ekin"
+     ],
+     "aciklama": "Tohumları toprağa ekip tarla açmak",
+     "sonuc": "İlk tarla açıldı. Hasat birkaç gün sürecek.",
+     "etki": {
+      "yiyecek": -1,
+      "mutluluk": 8
+     },
+     "sahne": "calis",
+     "bina": "tarla",
+     "gun": 2
+    },
+    {
+     "etiket": "Ye",
+     "kelimeler": [
+      "ye",
+      "yesin",
+      "karin",
+      "ac"
+     ],
+     "aciklama": "Tohumları hemen yemek",
+     "sonuc": "Bir öğün doydular. Tohum kalmadı.",
+     "etki": {
+      "yiyecek": 2,
+      "mutluluk": -3
+     },
+     "sahne": "dinlen"
+    },
+    {
+     "etiket": "Sakla",
+     "kelimeler": [
+      "sakla",
+      "bahar",
+      "bekle"
+     ],
+     "aciklama": "Tohumları bahara saklamak",
+     "sonuc": "Tohumlar kesede, doğru zamanı bekliyor.",
+     "etki": {
+      "mutluluk": 2
+     },
+     "sahne": "ayakta"
+    }
+   ]
+  },
+  {
+   "id": "yagmur_mevsimi",
+   "asama": 2,
+   "baslik": "Yağmur mevsimi",
+   "soru": "Günlerdir yağmur yağıyor, çadır su alıyor. Ne yapmalılar?",
+   "secenekler": [
+    {
+     "etiket": "Kulübe yap",
+     "kelimeler": [
+      "kulube",
+      "ev",
+      "yap",
+      "insa",
+      "tahta"
+     ],
+     "aciklama": "Tahtadan sağlam bir kulübe yapmak",
+     "sonuc": "İlk kulübe ayakta. Damdan su sızmıyor.",
+     "etki": {
+      "odun": -5,
+      "saglik": 10
+     },
+     "sahne": "barinak",
+     "bina": "kulube",
+     "gun": 2
+    },
+    {
+     "etiket": "Mağaraya taşın",
+     "kelimeler": [
+      "magara",
+      "tasin",
+      "kaya",
+      "sigin"
+     ],
+     "aciklama": "Yakındaki bir mağaraya sığınmak",
+     "sonuc": "Mağara kuru ama karanlık ve soğuk.",
+     "etki": {
+      "saglik": 3,
+      "mutluluk": -6
+     },
+     "sahne": "saklan"
+    },
+    {
+     "etiket": "Yağmuru biriktir",
+     "kelimeler": [
+      "biriktir",
+      "yagmur",
+      "kap",
+      "kova"
+     ],
+     "aciklama": "Fırsatı değerlendirip su biriktirmek",
+     "sonuc": "Kaplar doldu ama çadır sırılsıklam.",
+     "etki": {
+      "su": 8,
+      "saglik": -6
+     },
+     "sahne": "yagmur",
+     "bina": "yagmur-kabi"
+    }
+   ]
+  },
+  {
+   "id": "yarali_geyik",
+   "asama": 2,
+   "baslik": "Yaralı geyik",
+   "soru": "Ormanda bacağı yaralı bir geyik buldular. Ne yapsınlar?",
+   "secenekler": [
+    {
+     "etiket": "İyileştir",
+     "kelimeler": [
+      "iyilestir",
+      "sar",
+      "bak",
+      "tedavi"
+     ],
+     "aciklama": "Geyiğin yarasını sarıp bakmak",
+     "sonuc": "Geyik iyileşti ve gitti. Kamp bundan mutlu.",
+     "etki": {
+      "mutluluk": 12,
+      "yiyecek": -1
+     },
+     "sahne": "kopek"
+    },
+    {
+     "etiket": "Avla",
+     "kelimeler": [
+      "avla",
+      "ye",
+      "et",
+      "kes"
+     ],
+     "aciklama": "Geyiği yiyecek için avlamak",
+     "sonuc": "Günlerce yetecek et var.",
+     "etki": {
+      "yiyecek": 7,
+      "mutluluk": -4
+     },
+     "sahne": "av"
+    },
+    {
+     "etiket": "Bırak",
+     "kelimeler": [
+      "birak",
+      "git",
+      "dokunma"
+     ],
+     "aciklama": "Doğaya bırakmak",
+     "sonuc": "Geyiği kendi hâline bıraktılar.",
+     "etki": {},
+     "sahne": "ayakta"
+    }
+   ]
+  },
+  {
+   "id": "ikinci_yolcular",
+   "asama": 2,
+   "baslik": "Yolda bir aile",
+   "soru": "Vadiye yorgun bir aile geldi. Kamp ne yapmalı?",
+   "secenekler": [
+    {
+     "etiket": "Kabul et",
+     "kelimeler": [
+      "kabul",
+      "gelsin",
+      "al",
+      "aile",
+      "buyur"
+     ],
+     "aciklama": "Aileyi kampa kabul etmek",
+     "sonuc": "Aile kaldı. Kamp büyüdü, bir köy doğuyor!",
+     "etki": {
+      "nufus": 3,
+      "yiyecek": -3,
+      "mutluluk": 10
+     },
+     "sahne": "yolcu",
+     "asama_atla": true,
+     "olay": "koy-kurulus"
+    },
+    {
+     "etiket": "Yiyecek ver, uğurla",
+     "kelimeler": [
+      "ver",
+      "ugurla",
+      "yolla",
+      "erzak"
+     ],
+     "aciklama": "Yiyecek verip yollarına göndermek",
+     "sonuc": "Aile teşekkür edip yoluna devam etti.",
+     "etki": {
+      "yiyecek": -2,
+      "mutluluk": 4
+     },
+     "sahne": "el-sallar"
+    },
+    {
+     "etiket": "Reddet",
+     "kelimeler": [
+      "reddet",
+      "hayir",
+      "gitsin",
+      "istemem"
+     ],
+     "aciklama": "Aileyi geri çevirmek",
+     "sonuc": "Aile üzgün gitti. Kampta kimse konuşmadı.",
+     "etki": {
+      "mutluluk": -10
+     },
+     "sahne": "saklan"
+    }
+   ],
+   "kosul": {
+    "asama_bolum": [
+     5,
+     999
+    ]
+   }
+  },
+  {
+   "id": "kampa_kalabalik",
+   "asama": 2,
+   "baslik": "Kalabalık geliyor",
+   "soru": "Duyan duyuyor: vadiye bir grup insan geliyor. Ne yapalım?",
+   "secenekler": [
+    {
+     "etiket": "Köy kuralım",
+     "kelimeler": [
+      "koy",
+      "kur",
+      "birlikte",
+      "kalsin"
+     ],
+     "aciklama": "Gelenlerle birlikte köy kurmak",
+     "sonuc": "Gelenler kaldı. Artık burası bir köy!",
+     "etki": {
+      "nufus": 4,
+      "mutluluk": 10
+     },
+     "sahne": "yolcu",
+     "asama_atla": true,
+     "olay": "koy-kurulus"
+    },
+    {
+     "etiket": "Sadece işçi al",
+     "kelimeler": [
+      "isci",
+      "calissin",
+      "is"
+     ],
+     "aciklama": "Sadece çalışabilecekleri almak",
+     "sonuc": "İki işçi kaldı, diğerleri gitti.",
+     "etki": {
+      "nufus": 2,
+      "odun": 4
+     },
+     "sahne": "calis"
+    },
+    {
+     "etiket": "Kimseyi alma",
+     "kelimeler": [
+      "alma",
+      "hayir",
+      "kimse"
+     ],
+     "aciklama": "Kimseyi almamak",
+     "sonuc": "Grup başka vadiye gitti.",
+     "etki": {
+      "mutluluk": -5
+     },
+     "sahne": "saklan"
+    }
+   ],
+   "kosul": {
+    "asama_bolum": [
+     9,
+     999
+    ]
+   }
+  },
+  {
+   "id": "koy_ilk_is",
+   "asama": 3,
+   "baslik": "Köyün ilk işi",
+   "soru": "Köy kuruldu! İlk ortak iş ne olsun?",
+   "secenekler": [
+    {
+     "etiket": "Kuyu",
+     "kelimeler": [
+      "kuyu",
+      "su",
+      "kaz"
+     ],
+     "aciklama": "Köyün ortasına kuyu kazmak",
+     "sonuc": "Köy meydanında kuyu var. Su derdi bitti.",
+     "etki": {
+      "su": 10,
+      "tas": -3
+     },
+     "sahne": "kuyu",
+     "bina": "kuyu",
+     "gun": 2
+    },
+    {
+     "etiket": "Ahır",
+     "kelimeler": [
+      "ahir",
+      "hayvan",
+      "inek",
+      "keci"
+     ],
+     "aciklama": "Hayvanlar için ahır yapmak",
+     "sonuc": "Ahır kuruldu, ilk keçiler geldi.",
+     "etki": {
+      "yiyecek": 5,
+      "odun": -4
+     },
+     "sahne": "calis",
+     "bina": "ahir",
+     "gun": 2
+    },
+    {
+     "etiket": "Evler",
+     "kelimeler": [
+      "ev",
+      "evler",
+      "konut"
+     ],
+     "aciklama": "Herkes için ev yapmak",
+     "sonuc": "Köyün ilk evleri yükseldi.",
+     "etki": {
+      "odun": -6,
+      "saglik": 10,
+      "mutluluk": 8
+     },
+     "sahne": "barinak",
+     "bina": "ev",
+     "gun": 3
+    }
+   ]
+  },
+  {
+   "id": "koy_kavga",
+   "asama": 3,
+   "baslik": "Köyde kavga",
+   "soru": "İki köylü aynı tarla için kavga ediyor. {kurucu} ne yapmalı?",
+   "secenekler": [
+    {
+     "etiket": "Tarlayı böl",
+     "kelimeler": [
+      "bol",
+      "ikiye",
+      "paylas",
+      "esit"
+     ],
+     "aciklama": "Tarlayı ikiye bölmek",
+     "sonuc": "İkisi de yarım tarlaya razı oldu.",
+     "etki": {
+      "mutluluk": 4
+     },
+     "sahne": "tabela"
+    },
+    {
+     "etiket": "Yarış yaptır",
+     "kelimeler": [
+      "yaris",
+      "yarissin",
+      "kazanan"
+     ],
+     "aciklama": "Kim kazanırsa tarla onun olsun",
+     "sonuc": "Bütün köy yarışı izledi. Şenlik gibiydi!",
+     "etki": {
+      "mutluluk": 10,
+      "yiyecek": -1
+     },
+     "sahne": "sevincli"
+    },
+    {
+     "etiket": "Köy karar versin",
+     "kelimeler": [
+      "koy",
+      "oylama",
+      "karar",
+      "herkes"
+     ],
+     "aciklama": "Bütün köyün oylamasına bırakmak",
+     "sonuc": "Köy oyladı. İlk köy meclisi böyle kuruldu.",
+     "etki": {
+      "mutluluk": 6
+     },
+     "sahne": "ates"
+    }
+   ]
+  },
+  {
+   "id": "hasat",
+   "asama": 3,
+   "baslik": "İlk hasat",
+   "soru": "Buğdaylar sarardı. Hasat ne olsun?",
+   "secenekler": [
+    {
+     "etiket": "Değirmen kur",
+     "kelimeler": [
+      "degirmen",
+      "un",
+      "ogut"
+     ],
+     "aciklama": "Buğdayı öğütmek için değirmen kurmak",
+     "sonuc": "Değirmen dönüyor, köy ekmek kokuyor.",
+     "etki": {
+      "yiyecek": 8,
+      "odun": -6,
+      "tas": -4
+     },
+     "sahne": "calis",
+     "bina": "degirmen",
+     "gun": 3
+    },
+    {
+     "etiket": "Şölen yap",
+     "kelimeler": [
+      "solen",
+      "senlik",
+      "bayram",
+      "kutla"
+     ],
+     "aciklama": "Hasadı şölenle kutlamak",
+     "sonuc": "Bütün gece şarkı söylediler.",
+     "etki": {
+      "mutluluk": 15,
+      "yiyecek": -3
+     },
+     "sahne": "sevincli"
+    },
+    {
+     "etiket": "Ambara koy",
+     "kelimeler": [
+      "ambar",
+      "sakla",
+      "depo",
+      "kis"
+     ],
+     "aciklama": "Kış için saklamak",
+     "sonuc": "Ambar doldu. Kış korkutmuyor.",
+     "etki": {
+      "yiyecek": 6
+     },
+     "sahne": "barinak"
+    }
+   ]
+  },
+  {
+   "id": "hastalik",
+   "asama": 3,
+   "baslik": "Öksürük salgını",
+   "soru": "Köyde birkaç kişi öksürmeye başladı. Ne yapmalı?",
+   "secenekler": [
+    {
+     "etiket": "Hastaları ayır",
+     "kelimeler": [
+      "ayir",
+      "uzak",
+      "cadir",
+      "karantina"
+     ],
+     "aciklama": "Hastaları ayrı bir çadıra almak",
+     "sonuc": "Hastalık yayılmadı. Birkaç gün sonra iyileştiler.",
+     "etki": {
+      "saglik": 8,
+      "mutluluk": -4
+     },
+     "sahne": "barinak",
+     "bina": "cadir"
+    },
+    {
+     "etiket": "Şifalı ot ara",
+     "kelimeler": [
+      "ot",
+      "sifa",
+      "bitki",
+      "ilac"
+     ],
+     "aciklama": "Ormanda şifalı ot aramak",
+     "ihtimal": {
+      "oran": 0.6,
+      "basari": {
+       "etki": {
+        "saglik": 15
+       },
+       "sonuc": "Ihlamur buldular, herkes iyileşti."
+      },
+      "basarisiz": {
+       "etki": {
+        "saglik": -15
+       },
+       "sonuc": "Ot işe yaramadı, hastalık yayıldı."
+      }
+     },
+     "sahne": "orman"
+    },
+    {
+     "etiket": "Bekle geçer",
+     "kelimeler": [
+      "bekle",
+      "gecer",
+      "dinlen"
+     ],
+     "aciklama": "Dinlenip geçmesini beklemek",
+     "sonuc": "Hastalık yavaş geçti ama çok yordu.",
+     "etki": {
+      "saglik": -10
+     },
+     "sahne": "dinlen"
+    }
+   ]
+  },
+  {
+   "id": "kopru",
+   "asama": 3,
+   "baslik": "Nehrin karşısı",
+   "soru": "Nehrin karşısında verimli bir ova var. Nasıl geçelim?",
+   "secenekler": [
+    {
+     "etiket": "Ahşap köprü",
+     "kelimeler": [
+      "kopru",
+      "tahta",
+      "ahsap"
+     ],
+     "aciklama": "Nehre ahşap köprü kurmak",
+     "sonuc": "Köprü bitti. Ova artık köyün.",
+     "etki": {
+      "odun": -8,
+      "yiyecek": 4
+     },
+     "sahne": "calis",
+     "bina": "kopru-ahsap",
+     "gun": 2
+    },
+    {
+     "etiket": "Sal yap",
+     "kelimeler": [
+      "sal",
+      "tekne",
+      "kayik"
+     ],
+     "aciklama": "Sal yapıp karşıya geçmek",
+     "ihtimal": {
+      "oran": 0.7,
+      "basari": {
+       "etki": {
+        "yiyecek": 3
+       },
+       "sonuc": "Sal dayandı, karşıya geçtiler."
+      },
+      "basarisiz": {
+       "etki": {
+        "saglik": -15,
+        "odun": -3
+       },
+       "sonuc": "Sal devrildi, akıntı sürükledi."
+      }
+     },
+     "sahne": "kiyi"
+    },
+    {
+     "etiket": "Gerek yok",
+     "kelimeler": [
+      "gerek",
+      "yok",
+      "kal",
+      "bu"
+     ],
+     "aciklama": "Karşıya geçmemek",
+     "sonuc": "Köy kendi yakasında kaldı.",
+     "etki": {},
+     "sahne": "ayakta"
+    }
+   ]
+  },
+  {
+   "id": "tuccar",
+   "asama": 3,
+   "baslik": "Gezgin tüccar",
+   "soru": "Köye eşeğiyle bir tüccar geldi. Ne yapalım?",
+   "secenekler": [
+    {
+     "etiket": "Takas yap",
+     "kelimeler": [
+      "takas",
+      "al",
+      "sat",
+      "degis"
+     ],
+     "aciklama": "Yiyecek verip demir alet almak",
+     "sonuc": "Demir baltalar geldi. İşler hızlandı.",
+     "etki": {
+      "yiyecek": -4,
+      "odun": 6,
+      "tas": 4
+     },
+     "sahne": "alet",
+     "esya": "balta"
+    },
+    {
+     "etiket": "Misafir et",
+     "kelimeler": [
+      "misafir",
+      "agirla",
+      "yemek"
+     ],
+     "aciklama": "Tüccarı ağırlamak",
+     "sonuc": "Tüccar başka köylere bizi anlattı.",
+     "etki": {
+      "yiyecek": -2,
+      "nufus": 2,
+      "mutluluk": 5
+     },
+     "sahne": "ates"
+    },
+    {
+     "etiket": "Güvenme",
+     "kelimeler": [
+      "guvenme",
+      "kov",
+      "git"
+     ],
+     "aciklama": "Tüccara güvenmemek",
+     "sonuc": "Tüccar gitti. Belki de iyi biriydi.",
+     "etki": {
+      "mutluluk": -3
+     },
+     "sahne": "saklan"
+    }
+   ]
+  },
+  {
+   "id": "koy_buyuyor",
+   "asama": 3,
+   "baslik": "Pazar günü",
+   "soru": "Komşu vadilerden insanlar alışveriş için geliyor. Ne yapalım?",
+   "secenekler": [
+    {
+     "etiket": "Pazar kur",
+     "kelimeler": [
+      "pazar",
+      "kur",
+      "tezgah",
+      "carsi"
+     ],
+     "aciklama": "Meydana pazar kurmak",
+     "sonuc": "Pazar kuruldu. Köy artık bir kasaba!",
+     "etki": {
+      "nufus": 6,
+      "mutluluk": 12
+     },
+     "sahne": "sevincli",
+     "bina": "pazar",
+     "asama_atla": true,
+     "gun": 2
+    },
+    {
+     "etiket": "Sadece takas",
+     "kelimeler": [
+      "takas",
+      "sadece"
+     ],
+     "aciklama": "Pazar kurmadan takas yapmak",
+     "sonuc": "Birkaç takas yapıldı, insanlar gitti.",
+     "etki": {
+      "yiyecek": 3
+     },
+     "sahne": "calis"
+    },
+    {
+     "etiket": "Yabancı istemeyiz",
+     "kelimeler": [
+      "istemem",
+      "yabanci",
+      "kapa"
+     ],
+     "aciklama": "Yabancıları almamak",
+     "sonuc": "Köy kapısını kapattı.",
+     "etki": {
+      "mutluluk": -6
+     },
+     "sahne": "saklan"
+    }
+   ],
+   "kosul": {
+    "asama_bolum": [
+     6,
+     999
+    ]
+   }
+  },
+  {
+   "id": "koy_buyuyor2",
+   "asama": 3,
+   "baslik": "Kalabalık köy",
+   "soru": "Köye her gün yeni aileler geliyor. Ne yapmalı?",
+   "secenekler": [
+    {
+     "etiket": "Kasaba olalım",
+     "kelimeler": [
+      "kasaba",
+      "buyu",
+      "buyuyelim"
+     ],
+     "aciklama": "Köyü büyütüp kasaba yapmak",
+     "sonuc": "Yeni sokaklar açıldı. Artık bir kasabayız!",
+     "etki": {
+      "nufus": 6,
+      "odun": -5
+     },
+     "sahne": "sevincli",
+     "bina": "ev",
+     "asama_atla": true
+    },
+    {
+     "etiket": "Yeter artık",
+     "kelimeler": [
+      "yeter",
+      "dur",
+      "dolu"
+     ],
+     "aciklama": "Yeni gelenleri durdurmak",
+     "sonuc": "Köy küçük ve sakin kaldı.",
+     "etki": {
+      "mutluluk": -4
+     },
+     "sahne": "ayakta"
+    }
+   ],
+   "kosul": {
+    "asama_bolum": [
+     10,
+     999
+    ]
+   }
+  },
+  {
+   "id": "demirci",
+   "asama": 4,
+   "baslik": "Demirci geldi",
+   "soru": "Kasabaya bir demirci yerleşmek istiyor. Ne yapsın?",
+   "secenekler": [
+    {
+     "etiket": "Alet yapsın",
+     "kelimeler": [
+      "alet",
+      "orak",
+      "capa",
+      "saban"
+     ],
+     "aciklama": "Tarım aletleri yapması",
+     "sonuc": "Saban ve oraklar geldi. Tarlalar ikiye katlandı.",
+     "etki": {
+      "yiyecek": 8,
+      "tas": -3
+     },
+     "sahne": "alet",
+     "bina": "demirci"
+    },
+    {
+     "etiket": "Silah yapsın",
+     "kelimeler": [
+      "silah",
+      "kilic",
+      "mizrak",
+      "koruma"
+     ],
+     "aciklama": "Korunmak için silah yapması",
+     "sonuc": "Kasabanın artık muhafızları var.",
+     "etki": {
+      "mutluluk": 4,
+      "tas": -4
+     },
+     "sahne": "alet",
+     "bina": "demirci",
+     "esya": "mizrak"
+    },
+    {
+     "etiket": "Gerek yok",
+     "kelimeler": [
+      "gerek",
+      "istemez"
+     ],
+     "aciklama": "Demirciyi almamak",
+     "sonuc": "Demirci başka kasabaya gitti.",
+     "etki": {},
+     "sahne": "ayakta"
+    }
+   ]
+  },
+  {
+   "id": "kasaba_kurallari",
+   "asama": 4,
+   "baslik": "İlk kural",
+   "soru": "Kasaba kalabalıklaştı. İlk kural ne olsun?",
+   "secenekler": [
+    {
+     "etiket": "Herkes çalışsın",
+     "kelimeler": [
+      "calis",
+      "herkes",
+      "is"
+     ],
+     "aciklama": "Herkesin bir işi olsun",
+     "sonuc": "Kasaba bir arı kovanı gibi çalışıyor.",
+     "etki": {
+      "yiyecek": 4,
+      "odun": 4,
+      "mutluluk": -3
+     },
+     "sahne": "calis"
+    },
+    {
+     "etiket": "Haftada bir şenlik",
+     "kelimeler": [
+      "senlik",
+      "eglence",
+      "haftada"
+     ],
+     "aciklama": "Her hafta şenlik yapılsın",
+     "sonuc": "Cuma akşamları meydan şarkılarla doluyor.",
+     "etki": {
+      "mutluluk": 12,
+      "yiyecek": -2
+     },
+     "sahne": "sevincli"
+    },
+    {
+     "etiket": "Kimse aç kalmasın",
+     "kelimeler": [
+      "ac",
+      "paylas",
+      "ekmek",
+      "yardim"
+     ],
+     "aciklama": "Ortak kazandan herkes yesin",
+     "sonuc": "Ortak kazan kuruldu. Kimse aç yatmıyor.",
+     "etki": {
+      "saglik": 8,
+      "yiyecek": -3
+     },
+     "sahne": "ates"
+    }
+   ]
+  },
+  {
+   "id": "yangin",
+   "asama": 4,
+   "baslik": "Yangın!",
+   "soru": "Kasabada bir ahır alev aldı! Ne yapmalı?",
+   "secenekler": [
+    {
+     "etiket": "Kova zinciri",
+     "kelimeler": [
+      "kova",
+      "su",
+      "zincir",
+      "sondur"
+     ],
+     "aciklama": "Elden ele kovayla su taşımak",
+     "ihtimal": {
+      "oran": 0.75,
+      "basari": {
+       "etki": {
+        "mutluluk": 8,
+        "su": -4
+       },
+       "sonuc": "Alevler söndü, kimse yaralanmadı."
+      },
+      "basarisiz": {
+       "etki": {
+        "odun": -8,
+        "saglik": -10
+       },
+       "sonuc": "Yangın yayıldı, iki ev yandı."
+      }
+     },
+     "sahne": "kuyu"
+    },
+    {
+     "etiket": "Hayvanları kurtar",
+     "kelimeler": [
+      "hayvan",
+      "kurtar",
+      "cikar"
+     ],
+     "aciklama": "Önce hayvanları çıkarmak",
+     "sonuc": "Hayvanlar kurtuldu, ahır yandı.",
+     "etki": {
+      "odun": -5,
+      "yiyecek": 2
+     },
+     "sahne": "kopek"
+    },
+    {
+     "etiket": "Etrafı boşalt",
+     "kelimeler": [
+      "bosalt",
+      "yik",
+      "uzak"
+     ],
+     "aciklama": "Yanındakileri yıkıp yayılmayı önlemek",
+     "sonuc": "Yangın yayılmadı ama iş çok.",
+     "etki": {
+      "odun": -6
+     },
+     "sahne": "calis"
+    }
+   ]
+  },
+  {
+   "id": "tas_kopru",
+   "asama": 4,
+   "baslik": "Sel",
+   "soru": "Sel ahşap köprüyü zorluyor. Ne yapalım?",
+   "secenekler": [
+    {
+     "etiket": "Taş köprü yap",
+     "kelimeler": [
+      "tas",
+      "kopru",
+      "saglam"
+     ],
+     "aciklama": "Taştan sağlam köprü yapmak",
+     "sonuc": "Taş köprü yüzyıllar dayanacak.",
+     "etki": {
+      "tas": -8,
+      "mutluluk": 8
+     },
+     "sahne": "calis",
+     "bina": "kopru-tas",
+     "gun": 3,
+     "olay": "firtina"
+    },
+    {
+     "etiket": "Bent kur",
+     "kelimeler": [
+      "bent",
+      "set",
+      "baraj"
+     ],
+     "aciklama": "Nehrin önüne bent kurmak",
+     "sonuc": "Bent suyu tuttu. Tarlalar sulanıyor.",
+     "etki": {
+      "su": 8,
+      "yiyecek": 3,
+      "tas": -5
+     },
+     "sahne": "nehir",
+     "olay": "firtina"
+    },
+    {
+     "etiket": "Yukarı taşın",
+     "kelimeler": [
+      "tasin",
+      "yukari",
+      "tepe"
+     ],
+     "aciklama": "Evleri yukarı taşımak",
+     "sonuc": "Kasaba tepeye doğru büyüdü.",
+     "etki": {
+      "odun": -4,
+      "mutluluk": -4
+     },
+     "sahne": "tepe",
+     "olay": "firtina"
+    }
+   ]
+  },
+  {
+   "id": "eskiya",
+   "asama": 4,
+   "baslik": "Eşkıya",
+   "soru": "Yolda eşkıyalar kervanları soyuyor. Kasaba ne yapmalı?",
+   "secenekler": [
+    {
+     "etiket": "Muhafız kur",
+     "kelimeler": [
+      "muhafiz",
+      "bekci",
+      "asker",
+      "koru"
+     ],
+     "aciklama": "Kervanlara muhafız vermek",
+     "sonuc": "Muhafızlar yolu güvenli yaptı.",
+     "etki": {
+      "mutluluk": 6,
+      "yiyecek": -3
+     },
+     "sahne": "tepe",
+     "esya": "mizrak"
+    },
+    {
+     "etiket": "Pusu kur",
+     "kelimeler": [
+      "pusu",
+      "yakala",
+      "tuzak"
+     ],
+     "aciklama": "Eşkıyalara pusu kurmak",
+     "ihtimal": {
+      "oran": 0.55,
+      "basari": {
+       "etki": {
+        "mutluluk": 15,
+        "tas": 5
+       },
+       "sonuc": "Eşkıyalar yakalandı, ganimet kasabanın!"
+      },
+      "basarisiz": {
+       "etki": {
+        "saglik": -20,
+        "nufus": -1
+       },
+       "sonuc": "Pusu bozuldu, bir muhafız kayboldu."
+      }
+     },
+     "sahne": "saklan"
+    },
+    {
+     "etiket": "Haraç ver",
+     "kelimeler": [
+      "harac",
+      "ode",
+      "ver",
+      "anlas"
+     ],
+     "aciklama": "Eşkıyalarla anlaşıp ödemek",
+     "sonuc": "Yol açık ama kasaba eziliyor.",
+     "etki": {
+      "yiyecek": -5,
+      "mutluluk": -8
+     },
+     "sahne": "ayakta"
+    }
+   ]
+  },
+  {
+   "id": "okul",
+   "asama": 4,
+   "baslik": "Çocuklar",
+   "soru": "Kasabada çocuklar çoğaldı. Onlar için ne yapalım?",
+   "secenekler": [
+    {
+     "etiket": "Okul aç",
+     "kelimeler": [
+      "okul",
+      "ogret",
+      "okuma",
+      "yazi"
+     ],
+     "aciklama": "Okuma yazma öğreten bir okul",
+     "sonuc": "İlk okul açıldı. Çocuklar harf öğreniyor.",
+     "etki": {
+      "mutluluk": 10,
+      "odun": -4
+     },
+     "sahne": "tabela",
+     "bina": "ev"
+    },
+    {
+     "etiket": "Zanaat öğret",
+     "kelimeler": [
+      "zanaat",
+      "cirak",
+      "usta"
+     ],
+     "aciklama": "Ustaların yanında çırak olsunlar",
+     "sonuc": "Çıraklar yetişiyor, işler hızlanıyor.",
+     "etki": {
+      "odun": 3,
+      "tas": 3
+     },
+     "sahne": "alet"
+    },
+    {
+     "etiket": "Oyun alanı",
+     "kelimeler": [
+      "oyun",
+      "park",
+      "eglence"
+     ],
+     "aciklama": "Çocuklar için oyun alanı",
+     "sonuc": "Meydan çocuk kahkahalarıyla doldu.",
+     "etki": {
+      "mutluluk": 12
+     },
+     "sahne": "sevincli"
+    }
+   ]
+  },
+  {
+   "id": "liman",
+   "asama": 4,
+   "baslik": "Göl kıyısı",
+   "soru": "Kasabanın yakınında büyük bir göl var. Ne yapalım?",
+   "secenekler": [
+    {
+     "etiket": "Liman kur",
+     "kelimeler": [
+      "liman",
+      "iskele",
+      "tekne"
+     ],
+     "aciklama": "İskele ve liman kurmak",
+     "sonuc": "Liman açıldı, balıkçı tekneleri denizde.",
+     "etki": {
+      "yiyecek": 6,
+      "odun": -6
+     },
+     "sahne": "kiyi",
+     "bina": "liman",
+     "gun": 2
+    },
+    {
+     "etiket": "Balık tut",
+     "kelimeler": [
+      "balik",
+      "olta",
+      "tut"
+     ],
+     "aciklama": "Kıyıdan balık tutmak",
+     "sonuc": "Akşam sofrası balık.",
+     "etki": {
+      "yiyecek": 4
+     },
+     "sahne": "kiyi",
+     "esya": "olta"
+    },
+    {
+     "etiket": "Dokunma",
+     "kelimeler": [
+      "dokunma",
+      "birak",
+      "dogal"
+     ],
+     "aciklama": "Gölü olduğu gibi bırakmak",
+     "sonuc": "Göl sessiz ve güzel kaldı.",
+     "etki": {
+      "mutluluk": 3
+     },
+     "sahne": "dinlen"
+    }
+   ]
+  },
+  {
+   "id": "kasaba_sur",
+   "asama": 4,
+   "baslik": "Büyük kervan",
+   "soru": "Uzak diyarlardan dev bir kervan kasabaya yerleşmek istiyor. Ne yapalım?",
+   "secenekler": [
+    {
+     "etiket": "Şehir olalım",
+     "kelimeler": [
+      "sehir",
+      "buyu",
+      "kabul"
+     ],
+     "aciklama": "Kervanı alıp şehir olmak",
+     "sonuc": "Kasaba doldu taştı. Artık bir şehiriz!",
+     "etki": {
+      "nufus": 15,
+      "mutluluk": 10
+     },
+     "sahne": "sevincli",
+     "asama_atla": true,
+     "olay": "sehir-kapisi",
+     "bina": "sur"
+    },
+    {
+     "etiket": "Sadece ustaları al",
+     "kelimeler": [
+      "usta",
+      "sadece",
+      "zanaatkar"
+     ],
+     "aciklama": "Sadece ustaları almak",
+     "sonuc": "Birkaç usta kaldı.",
+     "etki": {
+      "nufus": 4,
+      "tas": 4
+     },
+     "sahne": "alet"
+    },
+    {
+     "etiket": "Yer yok",
+     "kelimeler": [
+      "yok",
+      "dolu",
+      "gitsin"
+     ],
+     "aciklama": "Yer olmadığını söylemek",
+     "sonuc": "Kervan yoluna devam etti.",
+     "etki": {
+      "mutluluk": -5
+     },
+     "sahne": "ayakta"
+    }
+   ],
+   "kosul": {
+    "asama_bolum": [
+     6,
+     999
+    ]
+   }
+  },
+  {
+   "id": "kasaba_buyur",
+   "asama": 4,
+   "baslik": "Surlar",
+   "soru": "Kasaba büyüdükçe dışarıdan bakan göz çoğalıyor. Ne yapalım?",
+   "secenekler": [
+    {
+     "etiket": "Sur ör, şehir ol",
+     "kelimeler": [
+      "sur",
+      "duvar",
+      "sehir",
+      "kale"
+     ],
+     "aciklama": "Etrafa sur örüp şehir olmak",
+     "sonuc": "Surlar yükseldi. Artık bir şehiriz!",
+     "etki": {
+      "tas": -10,
+      "nufus": 10,
+      "mutluluk": 8
+     },
+     "sahne": "calis",
+     "bina": "sur",
+     "asama_atla": true,
+     "olay": "sehir-kapisi"
+    },
+    {
+     "etiket": "Açık kalsın",
+     "kelimeler": [
+      "acik",
+      "kalsin",
+      "ozgur"
+     ],
+     "aciklama": "Kasabayı açık bırakmak",
+     "sonuc": "Kasaba açık ve özgür kaldı.",
+     "etki": {
+      "mutluluk": 3
+     },
+     "sahne": "ayakta"
+    }
+   ],
+   "kosul": {
+    "asama_bolum": [
+     10,
+     999
+    ]
+   }
+  },
+  {
+   "id": "unvan",
+   "asama": 5,
+   "baslik": "Liderin unvanı",
+   "soru": "Şehir halkı {kurucu} için bir unvan istiyor. Ne olsun?",
+   "secenekler": [
+    {
+     "etiket": "Bey",
+     "kelimeler": [
+      "bey"
+     ],
+     "aciklama": "{kurucu} Bey",
+     "sonuc": "Artık herkes ona {kurucu} Bey diyor.",
+     "etki": {
+      "mutluluk": 5
+     },
+     "sahne": "tabela",
+     "ayarla": {
+      "unvan": "Bey"
+     }
+    },
+    {
+     "etiket": "Başkan",
+     "kelimeler": [
+      "baskan"
+     ],
+     "aciklama": "{kurucu} Başkan",
+     "sonuc": "Artık herkes ona Başkan {kurucu} diyor.",
+     "etki": {
+      "mutluluk": 5
+     },
+     "sahne": "tabela",
+     "ayarla": {
+      "unvan": "Başkan"
+     }
+    },
+    {
+     "etiket": "Kral",
+     "kelimeler": [
+      "kral"
+     ],
+     "aciklama": "Kral {kurucu}",
+     "sonuc": "Taç takıldı: Kral {kurucu}!",
+     "etki": {
+      "mutluluk": 5
+     },
+     "sahne": "tabela",
+     "ayarla": {
+      "unvan": "Kral"
+     }
+    },
+    {
+     "etiket": "Unvan istemez",
+     "kelimeler": [
+      "istemez",
+      "sade",
+      "yok"
+     ],
+     "aciklama": "Unvansız, sadece {kurucu}",
+     "sonuc": "{kurucu} unvan istemedi. Halk bunu çok sevdi.",
+     "etki": {
+      "mutluluk": 10
+     },
+     "sahne": "sevincli"
+    }
+   ]
+  },
+  {
+   "id": "vergi",
+   "asama": 5,
+   "baslik": "Hazine",
+   "soru": "Şehrin hazinesi boşalıyor. Ne yapalım?",
+   "secenekler": [
+    {
+     "etiket": "Vergi koy",
+     "kelimeler": [
+      "vergi",
+      "koy",
+      "topla"
+     ],
+     "aciklama": "Herkesten biraz vergi almak",
+     "sonuc": "Hazine doldu ama halk söyleniyor.",
+     "etki": {
+      "yiyecek": 6,
+      "mutluluk": -8
+     },
+     "sahne": "tabela"
+    },
+    {
+     "etiket": "Ticaret yap",
+     "kelimeler": [
+      "ticaret",
+      "kervan",
+      "sat"
+     ],
+     "aciklama": "Uzak şehirlere kervan göndermek",
+     "ihtimal": {
+      "oran": 0.65,
+      "basari": {
+       "etki": {
+        "yiyecek": 8,
+        "tas": 6
+       },
+       "sonuc": "Kervan zenginlikle döndü!"
+      },
+      "basarisiz": {
+       "etki": {
+        "yiyecek": -4
+       },
+       "sonuc": "Kervan çölde kayboldu."
+      }
+     },
+     "sahne": "kiyi"
+    },
+    {
+     "etiket": "Saray masrafını kes",
+     "kelimeler": [
+      "kes",
+      "masraf",
+      "tasarruf"
+     ],
+     "aciklama": "Liderin kendi masrafını kısması",
+     "sonuc": "Lider sade yaşıyor. Halk ona daha çok güveniyor.",
+     "etki": {
+      "mutluluk": 10
+     },
+     "sahne": "ayakta"
+    }
+   ]
+  },
+  {
+   "id": "veba",
+   "asama": 5,
+   "baslik": "Salgın",
+   "soru": "Limandan gelen bir gemiyle salgın başladı. Ne yapmalı?",
+   "secenekler": [
+    {
+     "etiket": "Limanı kapat",
+     "kelimeler": [
+      "liman",
+      "kapat",
+      "karantina"
+     ],
+     "aciklama": "Limanı kapatıp karantina",
+     "sonuc": "Salgın durdu ama ticaret de durdu.",
+     "etki": {
+      "saglik": 10,
+      "yiyecek": -5
+     },
+     "sahne": "saklan"
+    },
+    {
+     "etiket": "Şifahane kur",
+     "kelimeler": [
+      "sifahane",
+      "hastane",
+      "hekim"
+     ],
+     "aciklama": "Hastalar için şifahane kurmak",
+     "sonuc": "Şifahane kuruldu, hekimler gece gündüz çalışıyor.",
+     "etki": {
+      "saglik": 15,
+      "odun": -6,
+      "tas": -4
+     },
+     "sahne": "barinak",
+     "bina": "ev",
+     "gun": 2
+    },
+    {
+     "etiket": "Kimse bilmesin",
+     "kelimeler": [
+      "gizle",
+      "sakla",
+      "bilmesin"
+     ],
+     "aciklama": "Halk panik yapmasın diye gizlemek",
+     "sonuc": "Salgın sessizce yayıldı.",
+     "etki": {
+      "saglik": -25,
+      "nufus": -3
+     },
+     "sahne": "saklan"
+    }
+   ]
+  },
+  {
+   "id": "festival",
+   "asama": 5,
+   "baslik": "Kuruluş yıldönümü",
+   "soru": "Vadinin kuruluş yıldönümü geldi. Nasıl kutlayalım?",
+   "secenekler": [
+    {
+     "etiket": "Büyük şenlik",
+     "kelimeler": [
+      "senlik",
+      "festival",
+      "bayram"
+     ],
+     "aciklama": "Bütün şehirle şenlik",
+     "sonuc": "Fenerler, davullar, sabaha kadar dans.",
+     "etki": {
+      "mutluluk": 18,
+      "yiyecek": -5
+     },
+     "sahne": "sevincli"
+    },
+    {
+     "etiket": "Anıt dik",
+     "kelimeler": [
+      "anit",
+      "heykel",
+      "dik"
+     ],
+     "aciklama": "Kurucunun ilk ateşi için bir anıt",
+     "sonuc": "İlk ateşin yerine bir anıt dikildi.",
+     "etki": {
+      "mutluluk": 10,
+      "tas": -6
+     },
+     "sahne": "tabela",
+     "bina": "bayrak"
+    },
+    {
+     "etiket": "Sade bir anma",
+     "kelimeler": [
+      "anma",
+      "sade",
+      "sessiz"
+     ],
+     "aciklama": "Sessiz bir anma",
+     "sonuc": "Herkes bir dakika ilk günü düşündü.",
+     "etki": {
+      "mutluluk": 6
+     },
+     "sahne": "ates"
+    }
+   ]
+  },
+  {
+   "id": "elci",
+   "asama": 5,
+   "baslik": "Elçi geldi",
+   "soru": "Komşu Demirtepe şehrinden bir elçi geldi. Ne yapalım?",
+   "secenekler": [
+    {
+     "etiket": "Dostluk anlaşması",
+     "kelimeler": [
+      "dost",
+      "anlasma",
+      "baris"
+     ],
+     "aciklama": "Dostluk ve ticaret anlaşması",
+     "sonuc": "İki şehir dost oldu, yollar açıldı.",
+     "etki": {
+      "mutluluk": 8,
+      "yiyecek": 4
+     },
+     "sahne": "el-sallar",
+     "dost": "Demirtepe"
+    },
+    {
+     "etiket": "Haraç iste",
+     "kelimeler": [
+      "harac",
+      "iste",
+      "tehdit"
+     ],
+     "aciklama": "Güç gösterip haraç istemek",
+     "ihtimal": {
+      "oran": 0.4,
+      "basari": {
+       "etki": {
+        "tas": 8,
+        "yiyecek": 6
+       },
+       "sonuc": "Demirtepe korkup haraç verdi."
+      },
+      "basarisiz": {
+       "etki": {
+        "mutluluk": -12,
+        "saglik": -10
+       },
+       "sonuc": "Demirtepe kızdı, sınırda çatışma çıktı."
+      }
+     },
+     "sahne": "tepe"
+    },
+    {
+     "etiket": "Elçiyi bekle",
+     "kelimeler": [
+      "bekle",
+      "dusun",
+      "sonra"
+     ],
+     "aciklama": "Cevabı sonraya bırakmak",
+     "sonuc": "Elçi cevapsız döndü.",
+     "etki": {},
+     "sahne": "ayakta"
+    }
+   ]
+  },
+  {
+   "id": "bayrak",
+   "asama": 5,
+   "baslik": "Bayrak",
+   "soru": "Şehrin bir bayrağı olsun mu? Rengi ne olsun?",
+   "secenekler": [
+    {
+     "etiket": "Kırmızı",
+     "kelimeler": [
+      "kirmizi",
+      "al"
+     ],
+     "aciklama": "Kırmızı bayrak",
+     "sonuc": "Kırmızı bayrak surlarda dalgalanıyor.",
+     "etki": {
+      "mutluluk": 8
+     },
+     "sahne": "tabela",
+     "bina": "bayrak",
+     "ayarla": {
+      "bayrak": "kırmızı"
+     }
+    },
+    {
+     "etiket": "Yeşil",
+     "kelimeler": [
+      "yesil"
+     ],
+     "aciklama": "Yeşil bayrak",
+     "sonuc": "Yeşil bayrak vadinin renginde.",
+     "etki": {
+      "mutluluk": 8
+     },
+     "sahne": "tabela",
+     "bina": "bayrak",
+     "ayarla": {
+      "bayrak": "yeşil"
+     }
+    },
+    {
+     "etiket": "Mavi",
+     "kelimeler": [
+      "mavi"
+     ],
+     "aciklama": "Mavi bayrak",
+     "sonuc": "Mavi bayrak göl gibi parlıyor.",
+     "etki": {
+      "mutluluk": 8
+     },
+     "sahne": "tabela",
+     "bina": "bayrak",
+     "ayarla": {
+      "bayrak": "mavi"
+     }
+    }
+   ]
+  },
+  {
+   "id": "ulke_olma",
+   "asama": 5,
+   "baslik": "Büyük birlik",
+   "soru": "Çevredeki köyler bize katılmak istiyor. Ne yapalım?",
+   "secenekler": [
+    {
+     "etiket": "Ülke kuralım",
+     "kelimeler": [
+      "ulke",
+      "birles",
+      "katil",
+      "devlet"
+     ],
+     "aciklama": "Hepsini birleştirip ülke kurmak",
+     "sonuc": "Köyler birleşti. Artık bir ülkeyiz!",
+     "etki": {
+      "nufus": 30,
+      "mutluluk": 15
+     },
+     "sahne": "sevincli",
+     "asama_atla": true,
+     "olay": "ulke",
+     "bina": "bayrak"
+    },
+    {
+     "etiket": "Sadece dostluk",
+     "kelimeler": [
+      "dostluk",
+      "ayri",
+      "kalsin"
+     ],
+     "aciklama": "Ayrı kalıp dost olmak",
+     "sonuc": "Köyler dost ama ayrı kaldı.",
+     "etki": {
+      "mutluluk": 4
+     },
+     "sahne": "el-sallar"
+    },
+    {
+     "etiket": "Reddet",
+     "kelimeler": [
+      "reddet",
+      "hayir"
+     ],
+     "aciklama": "Birleşmeyi reddetmek",
+     "sonuc": "Köyler kendi yollarına gitti.",
+     "etki": {
+      "mutluluk": -5
+     },
+     "sahne": "ayakta"
+    }
+   ],
+   "kosul": {
+    "asama_bolum": [
+     6,
+     999
+    ]
+   }
+  },
+  {
+   "id": "ulke_olma2",
+   "asama": 5,
+   "baslik": "Taç günü",
+   "soru": "Halk büyük bir tören istiyor: {vadi} ülke olsun mu?",
+   "secenekler": [
+    {
+     "etiket": "Evet, ülke olalım",
+     "kelimeler": [
+      "evet",
+      "ulke",
+      "olsun"
+     ],
+     "aciklama": "Ülke ilan etmek",
+     "sonuc": "Tören yapıldı. {vadi} artık bir ülke!",
+     "etki": {
+      "nufus": 25,
+      "mutluluk": 15
+     },
+     "sahne": "sevincli",
+     "asama_atla": true,
+     "olay": "ulke"
+    },
+    {
+     "etiket": "Daha erken",
+     "kelimeler": [
+      "erken",
+      "bekle",
+      "sonra"
+     ],
+     "aciklama": "Biraz daha beklemek",
+     "sonuc": "Halk biraz hayal kırıklığına uğradı.",
+     "etki": {
+      "mutluluk": -6
+     },
+     "sahne": "ayakta"
+    }
+   ],
+   "kosul": {
+    "asama_bolum": [
+     10,
+     999
+    ]
+   }
+  },
+  {
+   "id": "ulke_adi",
+   "asama": 6,
+   "baslik": "Ülkenin adı",
+   "soru": "Yeni ülkenin adı ne olsun?",
+   "secenekler": [
+    {
+     "etiket": "Yorumistan",
+     "kelimeler": [
+      "yorumistan"
+     ],
+     "aciklama": "Kimse isim yazmazsa zarla seçilen yedek isim.",
+     "sonuc": "Ülkenin adı artık Yorumistan.",
+     "etki": {
+      "mutluluk": 8
+     },
+     "sahne": "tabela",
+     "ayarla": {
+      "krallik": "Yorumistan"
+     }
+    },
+    {
+     "etiket": "Ateşdiyar",
+     "kelimeler": [
+      "atesdiyar"
+     ],
+     "aciklama": "Kimse isim yazmazsa zarla seçilen yedek isim.",
+     "sonuc": "Ülkenin adı artık Ateşdiyar.",
+     "etki": {
+      "mutluluk": 8
+     },
+     "sahne": "tabela",
+     "ayarla": {
+      "krallik": "Ateşdiyar"
+     }
+    },
+    {
+     "etiket": "Yeşilyurt",
+     "kelimeler": [
+      "yesilyurt"
+     ],
+     "aciklama": "Kimse isim yazmazsa zarla seçilen yedek isim.",
+     "sonuc": "Ülkenin adı artık Yeşilyurt.",
+     "etki": {
+      "mutluluk": 8
+     },
+     "sahne": "tabela",
+     "ayarla": {
+      "krallik": "Yeşilyurt"
+     }
+    }
+   ],
+   "tur": "isim",
+   "alan": "krallik",
+   "isim_sonuc": "Ülkenin adı artık {isim}!",
+   "sira": 1
+  },
+  {
+   "id": "sinir_kalesi",
+   "asama": 6,
+   "baslik": "Sınır",
+   "soru": "Kuzeyde Karadağ Krallığı ordusunu topluyor. {krallik} ne yapmalı?",
+   "secenekler": [
+    {
+     "etiket": "Kale yap",
+     "kelimeler": [
+      "kale",
+      "sur",
+      "sinir",
+      "duvar"
+     ],
+     "aciklama": "Sınıra kale yapmak",
+     "sonuc": "Sınır kalesi tamamlandı. Karadağ geri çekildi.",
+     "etki": {
+      "tas": -10,
+      "mutluluk": 6
+     },
+     "sahne": "calis",
+     "bina": "sur"
+    },
+    {
+     "etiket": "Elçi gönder",
+     "kelimeler": [
+      "elci",
+      "baris",
+      "konus"
+     ],
+     "aciklama": "Barış için elçi göndermek",
+     "ihtimal": {
+      "oran": 0.6,
+      "basari": {
+       "etki": {
+        "mutluluk": 10
+       },
+       "sonuc": "Karadağ barışı kabul etti."
+      },
+      "basarisiz": {
+       "etki": {
+        "mutluluk": -10
+       },
+       "sonuc": "Elçi eli boş döndü, gerginlik sürüyor."
+      }
+     },
+     "sahne": "el-sallar"
+    },
+    {
+     "etiket": "Önce saldır",
+     "kelimeler": [
+      "saldir",
+      "savas",
+      "once"
+     ],
+     "aciklama": "Onlar gelmeden saldırmak",
+     "ihtimal": {
+      "oran": 0.4,
+      "basari": {
+       "etki": {
+        "nufus": 10,
+        "yiyecek": 10
+       },
+       "sonuc": "Zafer! Karadağ'ın sınır köyleri artık bizim."
+      },
+      "basarisiz": {
+       "etki": {
+        "nufus": -6,
+        "saglik": -20,
+        "mutluluk": -15
+       },
+       "sonuc": "Yenildik. Çok kayıp verdik."
+      }
+     },
+     "sahne": "firtina"
+    }
+   ]
+  },
+  {
+   "id": "muttefik",
+   "asama": 6,
+   "baslik": "Yardım çağrısı",
+   "soru": "Dost Demirtepe saldırıya uğradı ve yardım istiyor. Ne yapalım?",
+   "secenekler": [
+    {
+     "etiket": "Asker gönder",
+     "kelimeler": [
+      "asker",
+      "yardim",
+      "gonder"
+     ],
+     "aciklama": "Askerle yardıma gitmek",
+     "ihtimal": {
+      "oran": 0.65,
+      "basari": {
+       "etki": {
+        "mutluluk": 12,
+        "tas": 6
+       },
+       "sonuc": "Demirtepe kurtuldu. Sonsuz dostluk!"
+      },
+      "basarisiz": {
+       "etki": {
+        "nufus": -4,
+        "saglik": -10
+       },
+       "sonuc": "Savaş zor geçti, kayıplar var."
+      }
+     },
+     "sahne": "kiyi"
+    },
+    {
+     "etiket": "Erzak gönder",
+     "kelimeler": [
+      "erzak",
+      "yiyecek",
+      "gonder"
+     ],
+     "aciklama": "Asker değil erzak göndermek",
+     "sonuc": "Erzak yetişti, Demirtepe dayandı.",
+     "etki": {
+      "yiyecek": -8,
+      "mutluluk": 6
+     },
+     "sahne": "calis"
+    },
+    {
+     "etiket": "Karışma",
+     "kelimeler": [
+      "karisma",
+      "tarafsiz",
+      "uzak"
+     ],
+     "aciklama": "Tarafsız kalmak",
+     "sonuc": "Demirtepe tek başına savaştı ve bize kırıldı.",
+     "etki": {
+      "mutluluk": -8
+     },
+     "sahne": "ayakta"
+    }
+   ]
+  },
+  {
+   "id": "kitlik",
+   "asama": 6,
+   "baslik": "Kuraklık",
+   "soru": "Bu yıl hiç yağmur yağmadı. Ülke ne yapmalı?",
+   "secenekler": [
+    {
+     "etiket": "Kanal kaz",
+     "kelimeler": [
+      "kanal",
+      "kaz",
+      "sulama",
+      "nehir"
+     ],
+     "aciklama": "Nehirden tarlalara kanal kazmak",
+     "sonuc": "Kanallar ülkeyi kurtardı.",
+     "etki": {
+      "su": 10,
+      "yiyecek": 6,
+      "tas": -6
+     },
+     "sahne": "kuyu",
+     "gun": 3
+    },
+    {
+     "etiket": "Ambarları aç",
+     "kelimeler": [
+      "ambar",
+      "ac",
+      "dagit"
+     ],
+     "aciklama": "Saklanan yiyeceği dağıtmak",
+     "sonuc": "Kimse aç kalmadı.",
+     "etki": {
+      "yiyecek": -8,
+      "mutluluk": 10
+     },
+     "sahne": "calis"
+    },
+    {
+     "etiket": "Komşudan al",
+     "kelimeler": [
+      "komsu",
+      "satin",
+      "ticaret"
+     ],
+     "aciklama": "Komşu ülkeden yiyecek almak",
+     "sonuc": "Demirtepe yiyecek gönderdi.",
+     "etki": {
+      "yiyecek": 6,
+      "tas": -6
+     },
+     "sahne": "el-sallar"
+    }
+   ]
+  },
+  {
+   "id": "kesif_gemisi",
+   "asama": 6,
+   "baslik": "Deniz ötesi",
+   "soru": "Denizcilerin söylediğine göre ufkun ötesinde bilinmeyen topraklar var. Ne yapalım?",
+   "secenekler": [
+    {
+     "etiket": "Gemi gönder",
+     "kelimeler": [
+      "gemi",
+      "kesif",
+      "yelken",
+      "git"
+     ],
+     "aciklama": "Keşif gemisi göndermek",
+     "ihtimal": {
+      "oran": 0.5,
+      "basari": {
+       "etki": {
+        "yiyecek": 10,
+        "tas": 10,
+        "mutluluk": 12
+       },
+       "sonuc": "Gemi yeni bir adayla döndü!"
+      },
+      "basarisiz": {
+       "etki": {
+        "nufus": -2,
+        "mutluluk": -6
+       },
+       "sonuc": "Gemiden haber alınamadı."
+      }
+     },
+     "sahne": "kiyi",
+     "bina": "liman"
+    },
+    {
+     "etiket": "Harita çizdir",
+     "kelimeler": [
+      "harita",
+      "ciz",
+      "bilgin"
+     ],
+     "aciklama": "Önce bilginlere harita çizdirmek",
+     "sonuc": "Ülkenin ilk haritası çizildi.",
+     "etki": {
+      "mutluluk": 6
+     },
+     "sahne": "tabela"
+    },
+    {
+     "etiket": "Gerek yok",
+     "kelimeler": [
+      "gerek",
+      "yok",
+      "kal"
+     ],
+     "aciklama": "Kendi topraklarında kalmak",
+     "sonuc": "Ülke içine döndü.",
+     "etki": {},
+     "sahne": "ayakta"
+    }
+   ]
+  },
+  {
+   "id": "isyan",
+   "asama": 6,
+   "baslik": "Hoşnutsuzluk",
+   "soru": "Uzak bir eyalette halk yönetimden memnun değil. {kurucu} ne yapmalı?",
+   "secenekler": [
+    {
+     "etiket": "Gidip dinle",
+     "kelimeler": [
+      "dinle",
+      "git",
+      "konus"
+     ],
+     "aciklama": "Bizzat gidip halkı dinlemek",
+     "sonuc": "{kurucu} meydanda halkı dinledi. Gerginlik dağıldı.",
+     "etki": {
+      "mutluluk": 12
+     },
+     "sahne": "yuruyor"
+    },
+    {
+     "etiket": "Vergiyi düşür",
+     "kelimeler": [
+      "vergi",
+      "dusur",
+      "indir"
+     ],
+     "aciklama": "O eyaletin vergisini düşürmek",
+     "sonuc": "Eyalet rahatladı ama hazine azaldı.",
+     "etki": {
+      "mutluluk": 8,
+      "yiyecek": -5
+     },
+     "sahne": "tabela"
+    },
+    {
+     "etiket": "Asker gönder",
+     "kelimeler": [
+      "asker",
+      "bastir",
+      "guc"
+     ],
+     "aciklama": "Asker gönderip bastırmak",
+     "sonuc": "Sessizlik geldi ama kırgınlık kaldı.",
+     "etki": {
+      "mutluluk": -15
+     },
+     "sahne": "saklan"
+    }
+   ]
+  },
+  {
+   "id": "buyuk_turnuva",
+   "asama": 6,
+   "baslik": "Büyük turnuva",
+   "soru": "Komşu krallıklar büyük bir turnuva düzenliyor. Ne yapalım?",
+   "secenekler": [
+    {
+     "etiket": "Katılalım",
+     "kelimeler": [
+      "katil",
+      "yaris",
+      "turnuva"
+     ],
+     "aciklama": "Turnuvaya katılmak",
+     "ihtimal": {
+      "oran": 0.5,
+      "basari": {
+       "etki": {
+        "mutluluk": 18
+       },
+       "sonuc": "{krallik} turnuvayı kazandı!"
+      },
+      "basarisiz": {
+       "etki": {
+        "mutluluk": -5
+       },
+       "sonuc": "İkinci olduk. Gelecek yıl!"
+      }
+     },
+     "sahne": "sevincli"
+    },
+    {
+     "etiket": "Biz düzenleyelim",
+     "kelimeler": [
+      "biz",
+      "duzenle",
+      "ev",
+      "sahibi"
+     ],
+     "aciklama": "Turnuvaya ev sahipliği yapmak",
+     "sonuc": "Bütün krallıklar bize geldi.",
+     "etki": {
+      "mutluluk": 12,
+      "yiyecek": -6,
+      "nufus": 5
+     },
+     "sahne": "sevincli"
+    },
+    {
+     "etiket": "Katılmayalım",
+     "kelimeler": [
+      "katilma",
+      "gerek"
+     ],
+     "aciklama": "Katılmamak",
+     "sonuc": "Turnuva bizsiz yapıldı.",
+     "etki": {},
+     "sahne": "ayakta"
+    }
+   ]
+  },
+  {
+   "id": "tac_mirasi",
+   "asama": 6,
+   "baslik": "Gelecek",
+   "soru": "{kurucu} yaşlanıyor. Ülkenin geleceği için ne yapsın?",
+   "secenekler": [
+    {
+     "etiket": "Meclis kursun",
+     "kelimeler": [
+      "meclis",
+      "halk",
+      "oy"
+     ],
+     "aciklama": "Halkın seçtiği bir meclis kurmak",
+     "sonuc": "Meclis kuruldu. Ülke artık halkın.",
+     "etki": {
+      "mutluluk": 15
+     },
+     "sahne": "tabela"
+    },
+    {
+     "etiket": "Çırak yetiştirsin",
+     "kelimeler": [
+      "cirak",
+      "varis",
+      "yetistir"
+     ],
+     "aciklama": "Bir varis yetiştirmek",
+     "sonuc": "Genç bir varis yetişiyor.",
+     "etki": {
+      "mutluluk": 6
+     },
+     "sahne": "ates"
+    },
+    {
+     "etiket": "Daha çok çalışsın",
+     "kelimeler": [
+      "calis",
+      "devam",
+      "durma"
+     ],
+     "aciklama": "Bırakmadan çalışmaya devam etmek",
+     "sonuc": "{kurucu} hâlâ ilk günkü gibi çalışıyor.",
+     "etki": {
+      "saglik": -10,
+      "odun": 6
+     },
+     "sahne": "calis"
+    }
+   ]
+  }
+ ]
 }
