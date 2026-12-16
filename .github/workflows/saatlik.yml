@@ -74,13 +74,23 @@ jobs:
           git commit -qm "Tarih $(date -u +%Y-%m-%dT%H:%MZ)"
           git push -qf "https://x-access-token:${TARIH_TOKEN}@github.com/${{ github.repository_owner }}/yorumistan-tarih.git" main
       - name: Tarih sayfasi (Cloudflare)
-        # CLOUDFLARE_API_TOKEN ve CLOUDFLARE_ACCOUNT_ID eklendiyse sayfayı <proje>.pages.dev adresine yayınlar;
-        # içerik değişmediyse yayınlamaz (ücretsiz planda ayda 500 yayın hakkı var)
+        # CLOUDFLARE_API_TOKEN ve CLOUDFLARE_ACCOUNT_ID eklendiyse sayfayı ayarlar.json > tarih_sayfasi > adres'e yayınlar;
+        # içerik değişmediyse yayınlamaz
         if: always() && env.CLOUDFLARE_API_TOKEN != ''
         continue-on-error: true
         run: |
-          PROJE=$(python -c "import json;print(json.load(open('ayarlar.json')).get('tarih_sayfasi',{}).get('cloudflare_proje','yorumistan'))")
+          eval "$(python - <<'PY'
+          import json
+          t = json.load(open('ayarlar.json')).get('tarih_sayfasi', {})
+          ad = t.get('cloudflare_proje', 'yorumistan')
+          print(f"PROJE='{ad}'; TUR='{t.get('cloudflare_tur', 'worker')}'; ADRES='{t.get('adres') or f'https://{ad}.pages.dev/'}'")
+          PY
+          )"
           YENI=$(python kod/tarih.py site --ozet)
-          ESKI=$(curl -s "https://${PROJE}.pages.dev/" | grep -o 'name="ozet" content="[a-f0-9]*"' | grep -o '[a-f0-9]\{16\}' || true)
+          ESKI=$(curl -s "$ADRES" | grep -o 'name="ozet" content="[a-f0-9]*"' | grep -o '[a-f0-9]\{16\}' || true)
           if [ "$YENI" = "$ESKI" ]; then echo "Tarih sayfası değişmedi, yayın atlandı."; exit 0; fi
-          npx --yes wrangler@3 pages deploy site --project-name="$PROJE" --branch=main --commit-dirty=true
+          if [ "$TUR" = "pages" ]; then
+            npx --yes wrangler@4 pages deploy site --project-name="$PROJE" --branch=main --commit-dirty=true
+          else
+            npx --yes wrangler@4 deploy --assets site --name "$PROJE" --compatibility-date 2026-12-01
+          fi
