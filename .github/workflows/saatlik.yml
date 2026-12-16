@@ -5,7 +5,12 @@ on:
   # cron-job.org durursa geçici olarak alttaki iki satırın başındaki # işaretini kaldır.
   # schedule:
   #   - cron: "7 * * * *"
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      tarih_zorla:
+        description: "Tarih sayfasını değişmemiş olsa da yeniden yayınla"
+        type: boolean
+        default: false
 
 concurrency:
   group: yorumistan
@@ -88,7 +93,7 @@ jobs:
           )"
           YENI=$(python kod/tarih.py site --ozet)
           ESKI=$(curl -s "$ADRES" | grep -o 'name="ozet" content="[a-f0-9]*"' | grep -o '[a-f0-9]\{16\}' || true)
-          if [ "$YENI" = "$ESKI" ]; then echo "Tarih sayfası değişmedi, yayın atlandı."; exit 0; fi
+          if [ "$YENI" = "$ESKI" ] && [ "${{ inputs.tarih_zorla }}" != "true" ]; then echo "Tarih sayfası değişmedi, yayın atlandı."; exit 0; fi
           if [ "$TUR" = "pages" ]; then
             npx --yes wrangler@4 pages deploy site --project-name="$PROJE" --branch=main --commit-dirty=true
           else
