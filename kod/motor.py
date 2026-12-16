@@ -69,6 +69,7 @@ def soru_hazirla(d, soru_id=None):
         "baslik": s["baslik"],
         "soru": metin(s["soru"], d),
         "tur": s.get("tur", "yol"),
+        "isim_kurali": s.get("isim_kurali"),
         "secenekler": [metin(x["etiket"], d) for x in s["secenekler"]],
         "kelimeler": [x.get("kelimeler", []) for x in s["secenekler"]],
         "yollar": [{"etiket": metin(x["etiket"], d), "aciklama": metin(x.get("aciklama", x["etiket"]), d),

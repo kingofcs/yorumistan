@@ -60,17 +60,51 @@ def kelime_yolu(metin, kelimeler):
     return puan.index(en)
 
 
-def isim_temizle(aday):
-    """'kerem' -> 'Kerem'. Uygun değilse None (2-14 harf, en çok iki kelime, küfürsüz)."""
+_LISTE = None
+
+
+def _isim_listesi():
+    """veri/isimler.json: kurucu için izinli isimler ve hiçbir isimde kabul edilmeyen kelimeler."""
+    global _LISTE
+    if _LISTE is None:
+        import json
+        from pathlib import Path
+        p = Path(__file__).resolve().parent.parent / "veri" / "isimler.json"
+        try:
+            v = json.loads(p.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            v = {}
+        _LISTE = ({sade(i) for i in v.get("kurucu_izinli", [])}, {sade(y) for y in v.get("yasak", [])})
+    return _LISTE
+
+
+def isim_bicimi(aday, tek_kelime=False):
+    """Sadece biçim: 'kerem' -> 'Kerem'. 2-14 harf, en çok iki kelime (tek_kelime ise bir), küfürsüz."""
     if not aday:
         return None
     parca = [p for p in re.split(r"\s+", aday.strip().strip(".!?,'\"")) if p]
-    if not 1 <= len(parca) <= 2 or not all(HARF.match(p) for p in parca):
+    if not 1 <= len(parca) <= (1 if tek_kelime else 2) or not all(HARF.match(p) for p in parca):
         return None
     tam = "".join(parca)
     if not 2 <= len(tam) <= 14 or kufurlu(" ".join(parca)) or sade(tam) in YASAK:
         return None
     return " ".join(_buyuk_harfle(p) for p in parca)
+
+
+def isim_temizle(aday, kural=None):
+    """Biçime uyan ve izin verilen isim, yoksa None.
+    kural="kurucu": tek kelime ve veri/isimler.json'daki izinli listede olmalı (trol, ünlü, siyasi isim olmaz).
+    Her durumda 'yasak' listesindeki kelimeler (siyasetçi, ünlü, marka, parti) reddedilir."""
+    bicim = isim_bicimi(aday, tek_kelime=(kural == "kurucu"))
+    if not bicim:
+        return None
+    izinli, yasak = _isim_listesi()
+    kelimeler = [sade(k) for k in bicim.split()]
+    if any(k in yasak for k in kelimeler) or sade("".join(bicim.split())) in yasak:
+        return None
+    if kural == "kurucu" and izinli and kelimeler[0] not in izinli:
+        return None
+    return bicim
 
 
 def _buyuk_harfle(p):
@@ -80,15 +114,21 @@ def _buyuk_harfle(p):
     return bas + kucuk[1:]
 
 
-def kelime_ismi(metin):
-    """Yedek isim çıkarma: dolgu sözler ("bence", "olsun") atılınca tek kelime kalırsa onu isim sayar."""
+def kelime_adayi(metin):
+    """Dolgu sözler ("bence", "olsun") atılınca tek kelime kalırsa onu döndürür (izin kontrolü yok)."""
     if elenir_mi(metin):
         return None
-    m = re.sub(r"(?i)(?<!\w)(bence|adı|adi|olsun|olmalı|olmali|isim|ismi|onun|bunun)(?!\w)", " ", metin)
+    m = re.sub(r"(?i)(?<!\w)(bence|adı|adi|olsun|olmalı|olmali|isim|ismi|onun|bunun|koyalım|koyalim|koy)(?!\w)", " ", metin)
     m = re.sub(r"[^\w\s]", " ", m).split()
     if len(m) != 1 or sade(m[0]) in DOLGU:
         return None
-    return isim_temizle(m[0])
+    return m[0]
+
+
+def kelime_ismi(metin, kural=None):
+    """Yedek isim çıkarma: tek kelime kalırsa ve izinliyse isim sayar."""
+    aday = kelime_adayi(metin)
+    return isim_temizle(aday, kural) if aday else None
 
 
 def say(yorumlar, siniflar, n, hesap_adlari=()):

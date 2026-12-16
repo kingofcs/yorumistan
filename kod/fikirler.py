@@ -104,9 +104,15 @@ def _istem(soru, yorumlar):
 def _yedek(soru, metin):
     """Kelime eşleştirmesiyle sınıflama (yapay zekâ yokken)."""
     if soru.get("tur") == "isim":
-        isim = oy.kelime_ismi(metin)
-        return {"tur": "isim" if isim else ("kufur" if oy.elenir_mi(metin) else "konu_disi"), "isim": isim,
-                "kaynak": "kelime"}
+        aday = oy.kelime_adayi(metin)
+        isim = oy.isim_temizle(aday, soru.get("isim_kurali")) if aday else None
+        if isim:
+            tur = "isim"
+        elif aday and oy.isim_bicimi(aday):
+            tur = "uygunsuz"          # isim gibi ama listede yok / yasaklı
+        else:
+            tur = "kufur" if oy.elenir_mi(metin) else "konu_disi"
+        return {"tur": tur, "isim": isim, "kaynak": "kelime"}
     yol = oy.kelime_yolu(metin, [y["kelimeler"] for y in soru["yollar"]])
     fikir = oy.kucuk(soru["yollar"][yol]["etiket"]) if yol is not None else ""
     return {"tur": "fikir" if yol is not None else ("kufur" if oy.elenir_mi(metin) else "konu_disi"),
@@ -178,7 +184,7 @@ class Siniflayici:
         for k in range(len(yorumlar)):
             s = sonuclar.get(k + 1) or {"tur": "konu_disi"}
             if isim_mi:
-                isim = oy.isim_temizle(s.get("isim")) if s.get("tur") == "isim" else None
+                isim = oy.isim_temizle(s.get("isim"), soru.get("isim_kurali")) if s.get("tur") == "isim" else None
                 cikti.append({"tur": "isim" if isim else (s.get("tur") if s.get("tur") != "isim" else "uygunsuz"),
                               "isim": isim, "kaynak": "yz"})
             else:

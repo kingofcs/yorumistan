@@ -36,6 +36,14 @@ CEVAPLAR_ISIM = [
     "{isim} not edildi. Şu an en çok söylenen isim: {lider}.",
     "Güzel isim: {isim}. Bakalım kaç kişi aynı şeyi diyecek.",
 ]
+CEVAPLAR_ISIM_RED = [
+    "Bu ismi oylamaya alamıyoruz; ünlü, siyasi ve lakap isimler sayılmıyor. Kurucumuza sıradan bir erkek ismi önerir misin?",
+    "Bu isim listede yok. Sıradan bir isim önerir misin? Mesela Kerem, Arda ya da Tolga.",
+]
+CEVAPLAR_ISIM_DISI = [
+    "Teşekkürler! Kurucuya hangi ismi verelim? Yorumuna sadece ismi yaz.",
+    "Kararı sen ver: kurucunun adı ne olsun? Bir isim yaz, sayalım.",
+]
 CEVAPLAR_DISI = [
     "Teşekkürler! Sence {kurucu} şimdi ne yapmalı? Fikrini yaz, sayalım.",
     "Kararı sen ver: {kurucu} ne yapsın, yorumuna yaz.",
@@ -187,6 +195,11 @@ def cevap_metni(a, sinif, sira_no, kurucu):
         return CEVAPLAR_FIKIR[sira_no % len(CEVAPLAR_FIKIR)].format(fikir=fikir, lider=lider(a), sira=sira)
     if tur == "isim" and sinif.get("isim"):
         return CEVAPLAR_ISIM[sira_no % len(CEVAPLAR_ISIM)].format(isim=sinif["isim"], lider=lider(a))
+    isim_sorusu = a["soru"].get("tur") == "isim"
+    if tur == "uygunsuz" and isim_sorusu:
+        return CEVAPLAR_ISIM_RED[sira_no % len(CEVAPLAR_ISIM_RED)]
+    if tur == "konu_disi" and isim_sorusu:
+        return CEVAPLAR_ISIM_DISI[sira_no % len(CEVAPLAR_ISIM_DISI)]
     if tur == "konu_disi":
         return CEVAPLAR_DISI[sira_no % len(CEVAPLAR_DISI)].format(kurucu=kurucu)
     if tur == "imkansiz":

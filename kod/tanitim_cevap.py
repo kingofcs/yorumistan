@@ -52,7 +52,7 @@ def isim_gibi(metin):
         return None
     if any(w.lower() in ISIM_DEGIL for w in k):
         return None
-    return k[0][:1].upper() + k[0][1:].lower()
+    return oy.isim_temizle(oy.kelime_adayi(" ".join(k)) or "", "kurucu")
 
 
 def bolum1_yayinda():
