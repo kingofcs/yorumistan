@@ -1,8 +1,7 @@
 name: Yorumistan tanitim cevaplari
 
 on:
-  schedule:
-    - cron: "37 * * * *"      # her saat 37 geçe (UTC); oyun duraklıyken de çalışır
+  # Artık saatlik iş akışının içinde çalışıyor (GitHub dakikası tasarrufu). Bu dosya sadece elle çalıştırmak için.
   workflow_dispatch: {}
 
 concurrency:

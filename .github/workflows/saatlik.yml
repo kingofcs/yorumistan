@@ -16,7 +16,6 @@ jobs:
   calis:
     runs-on: ubuntu-latest
     timeout-minutes: 40
-    if: vars.YORUMISTAN_DURDUR != '1'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -26,17 +25,32 @@ jobs:
       - name: Araçlar
         run: pip install -r requirements.txt
       - name: Yorumistan
+        if: vars.YORUMISTAN_DURDUR != '1'
         env:
           CANLI: "1"
           ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: python kod/calistir.py
+      - name: Tanitim yorumlarina cevap
+        # tanıtım videosunun yorumları (oyun duraklıyken de); ayarlar.json > tanitim > bitis sonrası kendiliğinden durur
+        if: always() && vars.YORUMISTAN_TANITIM_DURDUR != '1'
+        continue-on-error: true
+        env:
+          CANLI: "1"
+          ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
+        run: python kod/tanitim_cevap.py
       - name: Durumu kaydet
         if: always()
         run: |
           git config user.name "yorumistan-bot"
           git config user.email "yorumistan-bot@users.noreply.github.com"
           git add veri/
-          git diff --cached --quiet || git commit -m "Durum $(date -u +%Y-%m-%dT%H:%MZ)"
-          git push
+          git diff --cached --quiet && exit 0
+          git commit -m "Durum $(date -u +%Y-%m-%dT%H:%MZ)"
+          # bu arada başka bir değişiklik geldiyse önce onu al; durum kaybolmasın
+          for i in 1 2 3; do
+            git pull --rebase -X theirs origin main && git push && exit 0
+            sleep 10
+          done
+          exit 1

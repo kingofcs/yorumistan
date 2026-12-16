@@ -1,7 +1,7 @@
 """Tanıtım videosunun yorumlarına kısa cevap yazar (YouTube ve Instagram).
 
 Oylamaya hiçbir şey saymaz; izleyiciyi Bölüm 1'e yönlendirir. Oyun duraklıyken de çalışır
-(ayrı iş akışı: .github/workflows/tanitim.yml). ayarlar.json > tanitim > bitis tarihinden sonra kendiliğinden durur.
+(saatlik iş akışının bir adımı; elle: .github/workflows/tanitim.yml). ayarlar.json > tanitim > bitis tarihinden sonra kendiliğinden durur.
 """
 import json
 import os
