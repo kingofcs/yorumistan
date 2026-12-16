@@ -44,6 +44,26 @@ def zar(d, etiket):
     return r.random()
 
 
+SESLI = "aeıioöuüAEIOÖUÜİâîû"
+
+
+def ek(ad, tur):
+    """Türkçe ek: ek("Kerem", "de") -> "Kerem'de", ek("Kuzeyyurt", "de") -> "Kuzeyyurt'ta"."""
+    if not ad:
+        return ad
+    son_sesli = next((h for h in reversed(ad.lower()) if h in SESLI.lower()), "e")
+    kalin = son_sesli in "aıouâû"
+    sert = ad[-1].lower() in "fstkçşhp"
+    biter_sesli = ad[-1] in SESLI
+    if tur == "de":
+        return f"{ad}'{'t' if sert else 'd'}{'a' if kalin else 'e'}"
+    if tur == "den":
+        return f"{ad}'{'t' if sert else 'd'}{'a' if kalin else 'e'}n"
+    if tur == "e":
+        return f"{ad}'{'y' if biter_sesli else ''}{'a' if kalin else 'e'}"
+    return ad
+
+
 def metin(sablon, d):
     return (sablon.replace("{kurucu}", d.get("kurucu") or "Kurucu").replace("{vadi}", d.get("vadi") or "vadi")
             .replace("{krallik}", d.get("krallik") or "krallık").replace("{unvan}", d.get("unvan") or "lider"))
@@ -52,14 +72,17 @@ def metin(sablon, d):
 def soru_hazirla(d, soru_id=None):
     """Bir sonraki soruyu seçer: Aşama 1'de sabit sıra, sonra koşulu tutanlar arasından zarla."""
     havuz = sorular()
+    if soru_id is None and d.get("zorunlu_soru") in havuz:
+        soru_id = d.pop("zorunlu_soru")
     if soru_id is None:
         kullanilan = set(d["kullanilan_kartlar"])
-        sirali = sorted([s for s in havuz.values() if s.get("asama") == d["asama"] and "sira" in s
+        havuz_secilir = {k: v for k, v in havuz.items() if not v.get("ozel")}
+        sirali = sorted([s for s in havuz_secilir.values() if s.get("asama") == d["asama"] and "sira" in s
                          and s["id"] not in kullanilan], key=lambda s: s["sira"])
         if sirali:
             soru_id = sirali[0]["id"]
         else:
-            adaylar = [s for s in havuz.values() if s.get("asama", 1) <= d["asama"] and s["id"] not in kullanilan
+            adaylar = [s for s in havuz_secilir.values() if s.get("asama", 1) <= d["asama"] and s["id"] not in kullanilan
                        and (s.get("asama", 1) == d["asama"]
                             or (s.get("tur") != "isim" and not any(x.get("asama_atla") for x in s["secenekler"])))]
             # Önce bu aşamanın soruları, yoksa önceki aşamalardan kalanlar
@@ -69,7 +92,7 @@ def soru_hazirla(d, soru_id=None):
             if not uygun:
                 # Güvenlik ağı: havuz bittiyse oyun durmasın, bu aşamanın en eski sorusu yeniden sorulur
                 # (aşama atlatan soru varsa o tekrar gelir ki oyun bir aşamada takılı kalmasın)
-                eski = [k for k in d["kullanilan_kartlar"] if k in havuz and havuz[k].get("asama") == d["asama"]
+                eski = [k for k in d["kullanilan_kartlar"] if k in havuz_secilir and havuz[k].get("asama") == d["asama"]
                         and havuz[k].get("tur") != "isim"]
                 ileri = [k for k in eski if any(x.get("asama_atla") for x in havuz[k]["secenekler"])]
                 if d["asama"] < 6 and ileri:
@@ -134,12 +157,21 @@ def kazanani_uygula(d, soru_id, kazanan, oy_ozeti, isim=None):
         d["dostlar"].append(sec["dost"])
     gun_artisi = sec.get("gun", 1)
     d["gun"] += gun_artisi
-    # Günlük tüketim: yiyecek ve su biter, sağlık düşer
-    d["yiyecek"] = max(0, d["yiyecek"] - 1) if d["gun"] > 2 else d["yiyecek"]
-    d["su"] = max(0, d["su"] - 1)
+    # Günlük tüketim: yiyecek ve su biter, sağlık düşer. Kurulan yapılar üretir:
+    # kuyu/yağmur kabı su, tarla/ahır/değirmen/pazar/liman yiyecek verir (köy büyüdükçe kendi kendine yeter).
+    binalar = set(d["binalar"])
+    su_uret = bool(binalar & {"kuyu", "yagmur-kabi"}) or d["asama"] >= 3
+    yemek_uret = len(binalar & {"tarla", "ahir", "degirmen", "pazar", "liman", "kurutma"})
+    d["yiyecek"] = max(0, d["yiyecek"] - 1 + min(2, yemek_uret)) if d["gun"] > 2 else d["yiyecek"]
+    d["su"] = max(0, d["su"] - (0 if su_uret or (d["asama"] == 2 and d["gun"] % 2) else 1))
     if d["su"] == 0 or (d["yiyecek"] == 0 and d["gun"] > 3):
-        d["saglik"] = max(0, d["saglik"] - 10)
-        d["mutluluk"] = max(0, d["mutluluk"] - 5)
+        d["saglik"] = max(0, d["saglik"] - (10 if d["asama"] == 1 else 6))
+        d["mutluluk"] = max(0, d["mutluluk"] - (5 if d["asama"] == 1 else 3))
+    elif d["saglik"] < 60:
+        d["saglik"] += 3          # yiyecek ve su varsa yavaş yavaş toparlanır
+    d["ek_olaylar"] = durum_sonuclari(d, s)
+    if s.get("ozel"):             # kriz ya da sürpriz kartı cevaplandı: kriz kapanır
+        d.pop("kriz", None)
     if sec.get("asama_atla") and d["asama"] < 6:
         d["asama"] += 1
         d["asama_basi"] = d["bolum"]
@@ -151,6 +183,99 @@ def kazanani_uygula(d, soru_id, kazanan, oy_ozeti, isim=None):
     })
     return {"sonuc": sonuc, "sahne": sec.get("sahne", "genel"), "olay": sec.get("olay"), "etiket": metin(sec["etiket"], d),
             "zar": zar_sonucu}
+
+
+def durum_sonuclari(d, kart):
+    """Sağlık ve mutluluk çubukları sonuç doğurur. Dönen: videoda ve anlatımda söylenecek kısa cümleler.
+    - Sağlık sıfırlanırsa kurucu yatağa düşer: bir sonraki soru zorunlu olarak 'kriz_hasta' kartıdır.
+    - Mutluluk çok düşerse insanlar göç eder; sıfırlanırsa (köy ve sonrası) 'kriz_huzursuz' kartı gelir.
+    - Mutluluk çok yüksekse (kamp ve sonrası) haberi duyan yeni insanlar gelir."""
+    olan = []
+    kurucu = d.get("kurucu") or "Kurucu"
+    if kart.get("ozel"):          # kriz kartının kendisi yeni bir kriz açmaz
+        return olan
+    if d["saglik"] <= 0 and not d.get("kriz"):
+        d["kriz"] = "hasta"
+        d["zorunlu_soru"] = "kriz_hasta"
+        olan.append(f"Ama {kurucu} ağır hastalandı ve yatağa düştü!")
+        return olan
+    nufus = d.get("nufus", 1)
+    if d["mutluluk"] <= 15 and nufus > 3:
+        giden = max(1, nufus // 8)
+        d["nufus"] = nufus - giden
+        olan.append(f"Mutsuz olan {giden} kişi vadiyi terk etti.")
+        if d["mutluluk"] <= 0 and d["asama"] >= 3 and not d.get("kriz"):
+            d["kriz"] = "huzursuz"
+            d["zorunlu_soru"] = "kriz_huzursuz"
+            olan.append("Halk meydanda toplanıyor, öfkeliler!")
+    elif d["mutluluk"] >= 85 and d["asama"] >= 2 and d.get("bolum", 0) - d.get("son_gelen", -99) >= 5:
+        d["son_gelen"] = d.get("bolum", 0)
+        gelen = 1 + nufus // 10
+        d["nufus"] = nufus + gelen
+        olan.append(f"Mutluluğu duyan {gelen} kişi daha vadiye geldi.")
+    return olan
+
+
+BINA_UNVANI = {"cadir": "bekçisi", "kurutma": "aşçısı", "yagmur-kabi": "su bekçisi", "kuyu": "kuyucusu",
+               "kulube": "marangozu", "tarla": "çiftçisi", "ahir": "çobanı", "degirmen": "değirmencisi",
+               "kopru-ahsap": "köprü ustası", "ev": "ustası", "pazar": "pazar ağası", "demirci": "demircisi",
+               "kopru-tas": "taş ustası", "sur": "sur komutanı", "liman": "liman reisi", "bayrak": "sancaktarı"}
+
+
+def yorumcu_say(d, katilanlar):
+    """katilanlar: {anahtar: görünen ad}. En çok bölümde fikir yazanları tutar (köylü adları için)."""
+    y = d.setdefault("yorumcular", {})
+    for anahtar, ad in katilanlar.items():
+        k = y.setdefault(anahtar, {"ad": ad, "bolum": 0})
+        k["ad"], k["bolum"] = ad, k["bolum"] + 1
+    if len(y) > 400:
+        for anahtar, _ in sorted(y.items(), key=lambda x: x[1]["bolum"])[:len(y) - 400]:
+            y.pop(anahtar)
+
+
+def koylu_unvani(d, bina, en_az_bolum=2):
+    """Yeni bir yapı kurulunca en sadık yorumculardan biri onun ustası olur. Dönen: kısa cümle ya da None."""
+    unvan = BINA_UNVANI.get(bina)
+    if not unvan or d.get("asama", 1) < 2:
+        return None
+    verilen = {k["anahtar"] for k in d.get("koyluler", [])}
+    adaylar = [(a, v) for a, v in d.get("yorumcular", {}).items() if a not in verilen and v["bolum"] >= en_az_bolum]
+    if not adaylar:
+        return None
+    anahtar, v = sorted(adaylar, key=lambda x: (-x[1]["bolum"], x[0]))[0]
+    d.setdefault("koyluler", []).append({"anahtar": anahtar, "ad": v["ad"], "unvan": unvan, "bina": bina,
+                                         "bolum": d.get("bolum", 0)})
+    yer = {1: "Vadinin", 2: "Kampın", 3: "Köyün", 4: "Kasabanın", 5: "Şehrin"}.get(d["asama"], "Ülkenin")
+    return f"{yer} yeni {unvan}: @{v['ad']}!"
+
+
+def surpriz(d, cfg):
+    """Yorumdan bağımsız sürpriz olay (veri/olaylar.json). Zarla, arada bir. Dönen: olay ya da None."""
+    ayar = cfg.get("surpriz", {})
+    if not ayar.get("acik", True) or d.get("kriz") or d.get("zorunlu_soru") or d["bolum"] < ayar.get("ilk_bolum", 4):
+        return None
+    son = d.get("son_surpriz", -99)
+    if d["bolum"] - son < ayar.get("en_az_ara", 3) or zar(d, "surpriz") >= ayar.get("ihtimal", 0.18):
+        return None
+    yol = KOK / "veri" / "olaylar.json"
+    if not yol.exists():
+        return None
+    gorulen = set(d.get("gorulen_surprizler", []))
+    havuz = [o for o in oku(yol)["olaylar"] if o["asama"][0] <= d["asama"] <= o["asama"][1]]
+    taze = [o for o in havuz if o["id"] not in gorulen] or havuz
+    if not taze:
+        return None
+    o = sorted(taze, key=lambda o: o["id"])[int(zar(d, "surpriz_sec") * len(taze))]
+    for alan, deger in o.get("etki", {}).items():
+        d[alan] = d.get(alan, 0) + deger
+        d[alan] = max(SINIRLAR[alan][0], min(SINIRLAR[alan][1], d[alan])) if alan in SINIRLAR else max(0, d[alan])
+    if o.get("dost"):
+        d["dostlar"].append(o["dost"])
+    if o.get("sonraki_soru"):
+        d["zorunlu_soru"] = o["sonraki_soru"]
+    d["son_surpriz"] = d["bolum"]
+    d.setdefault("gorulen_surprizler", []).append(o["id"])
+    return {"id": o["id"], "metin": metin(o["metin"], d), "olay": o.get("olay")}
 
 
 def yeni_esik(d, cfg, kader=False):
@@ -187,7 +312,7 @@ def ozet_satiri(d):
     ad = d.get("kurucu") or "Bir insan"
     yer = d.get("vadi") or "Yorumistan'da"
     if d.get("vadi"):
-        yer = f"{d['vadi']}'de"
+        yer = ek(d["vadi"], "de")
     if d["bolum"] <= 1:
         return "Yorumistan'da ilk sabah."
     return f"Bölüm {d['bolum']} · {ad} {yer} {d['gun'] - 1} gündür {'yalnız' if d['nufus'] == 1 else 'bir arada'}."

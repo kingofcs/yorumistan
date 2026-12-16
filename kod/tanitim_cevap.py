@@ -45,14 +45,10 @@ ISIM_DEGIL = {"harika", "güzel", "guzel", "süper", "super", "mükemmel", "efsa
 
 
 def isim_gibi(metin):
-    """Tek ya da iki kelimelik, harflerden oluşan kısa yorum: isim önerisi sayılır."""
-    k = [w.strip(".,!?\"'") for w in (metin or "").split()]
-    k = [w for w in k if w]
-    if not (1 <= len(k) <= 2 and all(w.isalpha() for w in k)):
+    """Kısa yorumda izinli bir erkek ismi geçiyorsa isim önerisi sayılır ("Kerem Bey olsun", "bence Arda")."""
+    if len((metin or "").split()) > 8:   # uzun yorumlar isim önerisi değil, sohbet
         return None
-    if any(w.lower() in ISIM_DEGIL for w in k):
-        return None
-    return oy.isim_temizle(oy.kelime_adayi(" ".join(k)) or "", "kurucu")
+    return oy.isim_cikar(metin, "kurucu")[0]
 
 
 def bolum1_yayinda():

@@ -290,6 +290,23 @@ def sonraki_bolum(d, cfg, a, kader=False):
     ilk = ilk_uc(a)
     d["bolum"] = a["bolum"]
     sonuc = motor.kazanani_uygula(d, onceki_soru["id"], kazanan, dict(ilk), isim=isim)
+    # Kazanan fikri ilk yazan kişi videoda anılır (kader/zar bölümünde değil)
+    fikir_sahibi = None
+    if not kader and cfg.get("fikir_sahibi", {}).get("acik", True):
+        anahtar = oy.sade(isim) if isim else str(kazanan)
+        fikir_sahibi = (a.get("ilk_yazan") or {}).get(anahtar)
+    # Sadık yorumcular, yeni kurulan yapıların ustası olur
+    motor.yorumcu_say(d, a.get("katilanlar") or {})
+    ekler = list(d.pop("ek_olaylar", []) or [])
+    bina = motor.sorular()[onceki_soru["id"]]["secenekler"][kazanan if isim is None else 0].get("bina")
+    if bina and cfg.get("koylu_adlari", {}).get("acik", True):
+        u = motor.koylu_unvani(d, bina, cfg.get("koylu_adlari", {}).get("en_az_bolum", 2))
+        if u:
+            ekler.append(u)
+    # Arada bir yorumdan bağımsız sürpriz
+    srp = motor.surpriz(d, cfg)
+    if srp:
+        ekler.insert(0, srp["metin"])
     d["esik_gecmisi"].append(a["oy_veren"])
     d["esik"] = motor.yeni_esik(d, cfg, kader=kader)
     bolum = a["bolum"] + 1
@@ -301,8 +318,10 @@ def sonraki_bolum(d, cfg, a, kader=False):
         kanca = "Yeterince fikir gelmedi. Kaderi zar belirledi."
     onceki = {"kanca": kanca, "fikirler": ilk, "toplam": a["oy_veren"], "kazanan_etiket": kazanan_etiket,
               "beraberlik": beraberlik or (kader and a["oy_veren"] == 0),
-              "sonuc": sonuc["sonuc"], "ozet": motor.ozet_satiri(d), "kader": kader,
-              "sahne": sonuc.get("sahne"), "olay": sonuc.get("olay"), "soru_id": onceki_soru["id"]}
+              "sonuc": sonuc["sonuc"], "ozet": " ".join(ekler[:2]) or motor.ozet_satiri(d), "ek": ekler[:2],
+              "kader": kader, "fikir_sahibi": fikir_sahibi,
+              "sahne": sonuc.get("sahne"), "olay": sonuc.get("olay") or (srp or {}).get("olay"),
+              "soru_id": onceki_soru["id"]}
     log(f"Bölüm {a['bolum']} kararı: {kazanan_etiket} ({ilk}) -> Bölüm {bolum} üretiliyor")
     d["bekleyen"] = uret_ve_planla(d, cfg, bolum, onceki, soru, d["esik"])
 
@@ -344,6 +363,8 @@ def calistir():
 
     def sinifla_ve_say(zorla=False):
         sy.siniflandir(a["soru"], yorumlar, a["siniflar"], kayit=a, zorla=zorla, simdi=an)
+        a["ilk_yazan"], a["katilanlar"] = oy.fikir_sahipleri(yorumlar, a["siniflar"], hesap_adlari,
+                                                             isim=a["soru"].get("tur") == "isim")
         if a["soru"].get("tur") == "isim":
             a["isimler"], a["oy_veren"] = oy.say_isim(yorumlar, a["siniflar"], hesap_adlari)
             log(f"Bölüm {a['bolum']}: {a['oy_veren']}/{a['esik']} kişi isim önerdi {a['isimler']}")
@@ -372,6 +393,38 @@ def calistir():
             motor.durum_yaz(d)
     except Exception:  # noqa: BLE001  derleme olmazsa oyun etkilenmesin
         log("haftalık derleme olmadı:\n" + traceback.format_exc())
+    try:
+        import derleme
+        if derleme.ozet_zamani_mi(d, cfg, simdi()):
+            derleme.ozet(d, cfg, simdi(), CANLI, log)
+            motor.durum_yaz(d)
+    except Exception:  # noqa: BLE001  özet olmazsa oyun etkilenmesin
+        log("haftalık özet olmadı:\n" + traceback.format_exc())
+    kredi_kontrol(d, cfg)
+    motor.durum_yaz(d)
+
+
+def kredi_kontrol(d, cfg):
+    """Günde bir kez ElevenLabs kredisine bakar; azaldıysa hatalar.log'a uyarı yazar
+    (günlük sağlık kontrolü bunu görüp haber verir). Kredi biterse videolar altyazıyla çıkmaya devam eder."""
+    bugun = simdi().strftime("%Y-%m-%d")
+    if not CANLI or d.get("kredi_kontrol") == bugun or not cfg.get("seslendirme", {}).get("acik", True):
+        return
+    d["kredi_kontrol"] = bugun
+    paket, kalan = seslendirme.kalan_kredi()
+    if kalan is None:
+        return
+    d["kredi_kalan"] = kalan
+    ayar = cfg.get("seslendirme", {})
+    ayrilan = int(ayar.get("en_az_kalan_kredi", 0))      # bunun altına zaten inilmiyor
+    if kalan < ayrilan + int(ayar.get("uyari_harf", 3000)):
+        bolum = max(0, (kalan - ayrilan) // 400)
+        uyari = (f"--- {datetime.now().isoformat()} UYARI (hata değil)\nElevenLabs kredisi azaldı: {kalan} harf kaldı "
+                 f"(yaklaşık {bolum} bölüm). Kredi bitince bölümler seslendirmesiz, altyazıyla çıkar. "
+                 f"Paketi yükseltmek ya da ayın yenilenmesini beklemek gerekebilir.\n")
+        with open(KOK / "veri" / "hatalar.log", "a", encoding="utf-8") as f:
+            f.write(uyari)
+        log(uyari)
 
 
 def kontrol():

@@ -145,3 +145,64 @@ def haftalik(d, cfg, an, canli, log):
     d.setdefault("derlemeler", []).append(kayit)
     d["derlemeler"] = d["derlemeler"][-30:]
     d["arsiv"] = d.get("arsiv", [])[-80:]
+
+
+
+# ------------------------------------------------------------------ kısa haftalık özet (Shorts/Reels)
+
+def ozet_zamani_mi(d, cfg, an):
+    h = cfg.get("haftalik_ozet") or {}
+    if not h.get("acik") or an.weekday() != h.get("gun", 6) or an.hour < 9:
+        return False
+    if any(o.get("hafta") == _hafta(an) for o in d.get("ozetler", [])):
+        return False
+    return len(_yeni_kararlar(d)) >= h.get("en_az_karar", 3)
+
+
+def _yeni_kararlar(d):
+    son = max([o.get("son_bolum", 0) for o in d.get("ozetler", [])] or [0])
+    return [g for g in d.get("gecmis", []) if g.get("bolum", 0) > son and g.get("sonuc")]
+
+
+def ozet(d, cfg, an, canli, log):
+    """Haftanın kararlarını 20-25 saniyelik dikey videoda özetler; Shorts ve Reels'e koyar.
+    Seriyi yeni bulan izleyici konuyu yakalar ve son bölüme yorum yazmaya gider."""
+    import sehir
+    sehir.araclari_hazirla()
+    h = cfg["haftalik_ozet"]
+    klasor = KOK / "cikti"
+    klasor.mkdir(exist_ok=True)
+    kararlar = _yeni_kararlar(d)[-6:]
+    video = klasor / f"ozet-{_hafta(an)}.mp4"
+    kapak = klasor / f"ozet-{_hafta(an)}-kapak.jpg"
+    sehir.ozet_videosu(d, kararlar, video, kapak=kapak)
+    import kalite
+    sorunlar = kalite.kontrol(video, en_az_sn=10)
+    if sorunlar:
+        raise RuntimeError(f"Haftalık özet kalite kontrolünden geçmedi: {sorunlar}")
+    ilk, son = kararlar[0]["bolum"], kararlar[-1]["bolum"]
+    baslik = f"Yorumistan: şimdiye kadar neler oldu? (Bölüm {ilk}–{son})"
+    metin = "\n".join([f"Yorumistan'da bu hafta: Bölüm {ilk}–{son} arasında verdiğiniz kararlar.",
+                       "Sıradaki kararı sen ver: kanaldaki son bölüme yorumunu yaz!", "",
+                       " ".join(cfg["hashtagler"])])
+    saat, dakika = (int(p) for p in h.get("saat", "13:00").split(":"))
+    yayin = an.replace(hour=saat, minute=dakika, second=0, microsecond=0)
+    if yayin < an + timedelta(minutes=30):
+        yayin = an + timedelta(minutes=30)
+    kayit = {"hafta": _hafta(an), "son_bolum": son, "yayin": yayin.isoformat(), "zernio": None}
+    if not canli:
+        log(f"[deneme] haftalık özet {baslik} -> {yayin:%d.%m %H:%M} planlanırdı. Video: {video}")
+    else:
+        from zernio import Zernio
+        import calistir
+        z = Zernio()
+        hesaplar = calistir.acik_hesaplar(cfg)
+        g = z.planla(metin, z.yukle(video), yayin.astimezone(ZoneInfo("UTC")).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                     hesaplar, anahtar=f"yorumistan-ozet-{_hafta(an)}",
+                     youtube={"baslik": baslik + " #shorts", "kategori": cfg["platformlar"]["youtube"].get("kategori", "20"),
+                              "etiketler": ["yorumistan", "oyun", "şehir kurma", "özet"]},
+                     kapak_url=z.yukle(kapak, "image/jpeg"))
+        kayit["zernio"] = (g.get("post") or g).get("id") or g.get("_id")
+        log(f"haftalık özet planlandı: {baslik} -> {yayin:%d.%m %H:%M}")
+    d.setdefault("ozetler", []).append(kayit)
+    d["ozetler"] = d["ozetler"][-30:]

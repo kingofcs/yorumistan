@@ -125,6 +125,54 @@ def kelime_adayi(metin):
     return m[0]
 
 
+# İsim yorumlarında ismin etrafındaki sözler: "bence adı Kerem Bey olsun 😍" -> Kerem
+ISIM_DOLGU = DOLGU | {"bence", "adi", "adini", "ismi", "ismini", "isim", "isimi", "olsun", "olmali", "olmasi", "olur",
+                      "koyalim", "koyun", "koy", "koyardim", "onun", "bunun", "kurucunun", "kurucu", "kurucuya",
+                      "karakterin", "adamin", "bey", "beyi", "aga", "efendi", "usta", "baba", "dede", "amca", "reis",
+                      "kardes", "ya", "da", "de", "ve", "veya", "cok", "en", "bu", "bir", "kesin", "kesinlikle",
+                      "lutfen", "bizim", "benim", "mi", "mu", "diyorum", "derim", "oy", "oyum", "verelim", "vadinin",
+                      "vadiye", "ulkenin", "ulkeye", "ulke", "adiyla", "ismiyle", "olarak", "cunku", "yakisir",
+                      "ulkesi", "vadisi", "vadi", "kralligi", "krallik", "diyari", "sehri",
+                      # sohbet ve övgü sözleri isim sanılmasın
+                      "video", "videosu", "olmus", "olmuş", "iyi", "muhtesem", "sahane", "tebrikler", "basarilar",
+                      "helal", "takip", "takipteyim", "abone", "oldum", "kanal", "bolum", "fragman", "begendim",
+                      "tesekkurler", "selamlar", "devami", "geldim", "ben", "sen", "ne", "nasil", "neden", "zaman",
+                      "ne", "zaman", "sabirsizlikla", "merak", "ediyorum", "bekliyoruz", "basliyor", "yarin",
+                      "fikir", "guzelmis", "harikasin", "yapmissin", "emek", "emegine", "saglik", "ellerine"}
+
+
+def isim_cikar(metin, kural=None):
+    """Yorumdan isim önerisini bulur. -> (isim | None, tür): tür "isim", "uygunsuz", "kufur" ya da "konu_disi".
+    kural="kurucu": yorumdaki ilk izinli erkek ismi alınır ("Kerem Bey olsun", "bence kerem çok yakışır").
+    Diğer isimlerde (vadi, ülke) dolgu sözler atılınca kalan bir-iki kelime isim sayılır."""
+    if elenir_mi(metin):
+        return None, "kufur"
+    temiz = re.sub(r"['’][A-Za-zÇĞİÖŞÜçğıöşü]*", " ", metin or "")       # Kerem'in -> Kerem
+    sozler = re.findall(r"[A-Za-zÇĞİÖŞÜçğıöşüÂÎÛâîû]+", temiz)
+    izinli, yasak = _isim_listesi()
+    if any(sade(w) in yasak for w in sozler):
+        return None, "uygunsuz"
+    kalan = [w for w in sozler if sade(w) not in ISIM_DOLGU]
+    if kural == "kurucu":
+        for w in sozler:
+            if sade(w) in izinli:
+                return isim_temizle(re.sub(r"(.)\1{2,}", r"\1", w), "kurucu"), "isim"
+        # isim gibi bir öneri ama listede değil (ünlü, siyasi, lakap...): tek kelime ya da
+        # iki kelimenin ikisi de büyük harfle ("Mustafa Kemal"); "harika video" gibi sohbetler sayılmaz
+        if (len(kalan) == 1 or (len(kalan) == 2 and all(w[0].isupper() for w in kalan))) \
+                and isim_bicimi(" ".join(kalan)):
+            return None, "uygunsuz"
+        return None, "konu_disi"
+    tekil = list(dict.fromkeys(kalan))                                       # "Yeşil yeşil" -> "Yeşil"
+    if 1 <= len(tekil) <= 2:
+        isim = isim_temizle(" ".join(tekil), kural)
+        if isim:
+            return isim, "isim"
+        if isim_bicimi(" ".join(tekil)):
+            return None, "uygunsuz"
+    return None, "konu_disi"
+
+
 def kelime_ismi(metin, kural=None):
     """Yedek isim çıkarma: tek kelime kalırsa ve izinliyse isim sayar."""
     aday = kelime_adayi(metin)
@@ -174,6 +222,34 @@ def say_isim(yorumlar, siniflar, hesap_adlari=()):
         en_cok = max(yazim[k].items(), key=lambda x: x[1])[0]
         sayi[en_cok] = sayi.get(en_cok, 0) + 1
     return sayi, len(kisi)
+
+
+def gorunen_ad(yazar):
+    """Videoda yazılacak kullanıcı adı: @ ve boşluk atılır, en çok 22 harf; küfürlü ya da linkli ad gösterilmez."""
+    ad = re.sub(r"\s+", "", (yazar or "").lstrip("@"))[:22]
+    if not ad or elenir_mi(ad) or kufurlu(re.sub(r"[._\d]+", " ", ad)):
+        return None
+    return ad
+
+
+def fikir_sahipleri(yorumlar, siniflar, hesap_adlari=(), isim=False):
+    """-> (ilk yazanlar, katılanlar). ilk yazanlar: {yol numarası ya da sade isim: görünen ad}, her fikri ilk yazan.
+    katılanlar: {platform:yazar: görünen ad}, bu bölümde geçerli fikir ya da isim yazan herkes."""
+    kendi = {h.lower() for h in hesap_adlari}
+    ilk, katilan = {}, {}
+    for y in sorted(yorumlar, key=lambda y: y.get("zaman") or ""):
+        yazar = (y.get("yazar") or "").lower()
+        if not yazar or yazar in kendi:
+            continue
+        sn = siniflar.get(y.get("id")) or {}
+        anahtar = sade(sn["isim"]) if isim and sn.get("isim") else (str(sn["yol"]) if not isim and sn.get("yol") is not None else None)
+        if anahtar is None:
+            continue
+        ad = gorunen_ad(y.get("yazar"))
+        if ad:
+            ilk.setdefault(anahtar, ad)
+            katilan[f"{y['platform']}:{yazar}"] = ad
+    return ilk, katilan
 
 
 def kazanan(oylar, tohum):

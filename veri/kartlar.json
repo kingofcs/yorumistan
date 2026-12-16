@@ -3237,6 +3237,324 @@
      "sahne": "calis"
     }
    ]
+  },
+  {
+   "id": "kriz_hasta",
+   "asama": 0,
+   "baslik": "Kurucu hasta",
+   "soru": "{kurucu} ateşler içinde yatıyor. Onu nasıl kurtaralım?",
+   "secenekler": [
+    {
+     "etiket": "Şifalı ot",
+     "kelimeler": [
+      "ot",
+      "sifa",
+      "bitki",
+      "ilac",
+      "ihlamur"
+     ],
+     "aciklama": "Ormandan şifalı ot bulup kaynatmak",
+     "ihtimal": {
+      "oran": 0.65,
+      "basari": {
+       "etki": {
+        "saglik": 55
+       },
+       "sonuc": "Ot işe yaradı, {kurucu} ayağa kalktı!"
+      },
+      "basarisiz": {
+       "etki": {
+        "saglik": 25
+       },
+       "sonuc": "Ot az geldi ama {kurucu} yine de kurtuldu, çok zayıf."
+      }
+     },
+     "sahne": "orman"
+    },
+    {
+     "etiket": "Dinlensin",
+     "kelimeler": [
+      "dinlen",
+      "uyu",
+      "yat",
+      "bekle"
+     ],
+     "aciklama": "Günlerce yatıp dinlenmesi",
+     "sonuc": "Üç gün uyudu. Yavaş yavaş iyileşti.",
+     "etki": {
+      "saglik": 40,
+      "yiyecek": -2
+     },
+     "sahne": "dinlen",
+     "gun": 3
+    },
+    {
+     "etiket": "Biri baksın",
+     "kelimeler": [
+      "bak",
+      "yardim",
+      "yolcu",
+      "koylu",
+      "hemsire"
+     ],
+     "aciklama": "Yanındakilerin ona bakması",
+     "sonuc": "Gece gündüz başında beklediler. {kurucu} iyileşti.",
+     "etki": {
+      "saglik": 45,
+      "mutluluk": 8
+     },
+     "sahne": "dinlen"
+    }
+   ],
+   "ozel": true
+  },
+  {
+   "id": "kriz_huzursuz",
+   "asama": 0,
+   "baslik": "Öfkeli halk",
+   "soru": "Halk meydanda toplandı, herkes öfkeli. {kurucu} ne yapmalı?",
+   "secenekler": [
+    {
+     "etiket": "Şölen ver",
+     "kelimeler": [
+      "solen",
+      "senlik",
+      "yemek",
+      "dagit"
+     ],
+     "aciklama": "Ambarı açıp herkese şölen vermek",
+     "sonuc": "Karınlar doydu, öfke dindi.",
+     "etki": {
+      "mutluluk": 40,
+      "yiyecek": -6
+     },
+     "sahne": "sevincli"
+    },
+    {
+     "etiket": "Dinle",
+     "kelimeler": [
+      "dinle",
+      "konus",
+      "sor",
+      "meclis"
+     ],
+     "aciklama": "Halkı tek tek dinlemek",
+     "sonuc": "{kurucu} herkesi dinledi. Halk ilk kez duyulduğunu hissetti.",
+     "etki": {
+      "mutluluk": 35
+     },
+     "sahne": "ates"
+    },
+    {
+     "etiket": "Tatil ilan et",
+     "kelimeler": [
+      "tatil",
+      "dinlenme",
+      "izin"
+     ],
+     "aciklama": "Üç gün iş yok, herkes dinlensin",
+     "sonuc": "Üç gün kimse çalışmadı ama herkes güldü.",
+     "etki": {
+      "mutluluk": 30,
+      "odun": -3
+     },
+     "sahne": "dinlen",
+     "gun": 3
+    }
+   ],
+   "ozel": true
+  },
+  {
+   "id": "kayip_cocuk",
+   "asama": 0,
+   "baslik": "Kayıp çocuk",
+   "soru": "Ormanda kaybolmuş bir çocuk bulundu. Ne yapalım?",
+   "secenekler": [
+    {
+     "etiket": "Ailesini ara",
+     "kelimeler": [
+      "aile",
+      "ara",
+      "bul",
+      "gotur"
+     ],
+     "aciklama": "Ailesini bulup götürmek",
+     "sonuc": "Ailesi yan vadideymiş. Sonsuz minnet duydular.",
+     "etki": {
+      "mutluluk": 12,
+      "yiyecek": 3
+     },
+     "sahne": "yuruyor"
+    },
+    {
+     "etiket": "Aramıza alalım",
+     "kelimeler": [
+      "al",
+      "kalsin",
+      "bizim",
+      "evlat"
+     ],
+     "aciklama": "Çocuğu aramıza almak",
+     "sonuc": "Çocuk kaldı, herkesin gözbebeği oldu.",
+     "etki": {
+      "nufus": 1,
+      "mutluluk": 8
+     },
+     "sahne": "sevincli"
+    },
+    {
+     "etiket": "Köpek iz sürsün",
+     "kelimeler": [
+      "kopek",
+      "iz",
+      "sur",
+      "kokla"
+     ],
+     "aciklama": "Köpeğe iz sürdürmek",
+     "sonuc": "Köpek çocuğun izini evine kadar sürdü!",
+     "etki": {
+      "mutluluk": 10
+     },
+     "sahne": "kopek"
+    }
+   ],
+   "ozel": true
+  },
+  {
+   "id": "deprem_sonrasi",
+   "asama": 0,
+   "baslik": "Depremden sonra",
+   "soru": "Deprem yapıları sarstı. Önce ne yapalım?",
+   "secenekler": [
+    {
+     "etiket": "Hemen onaralım",
+     "kelimeler": [
+      "onar",
+      "tamir",
+      "yap"
+     ],
+     "aciklama": "Yıkılanları hemen onarmak",
+     "sonuc": "Herkes çalıştı, yaralar sarıldı.",
+     "etki": {
+      "odun": -6,
+      "tas": -4,
+      "mutluluk": 6
+     },
+     "sahne": "calis",
+     "gun": 2
+    },
+    {
+     "etiket": "Herkes ateş başında",
+     "kelimeler": [
+      "ates",
+      "toplan",
+      "birlikte"
+     ],
+     "aciklama": "Herkes ateş başında toplansın, moral bulsun",
+     "sonuc": "O gece kimse yalnız uyumadı.",
+     "etki": {
+      "mutluluk": 12
+     },
+     "sahne": "ates"
+    },
+    {
+     "etiket": "Sağlam yapı öğren",
+     "kelimeler": [
+      "saglam",
+      "tas",
+      "ogren"
+     ],
+     "aciklama": "Bu sefer taştan sağlam yapmak",
+     "sonuc": "Yeni yapılar taştan, depreme dayanıklı.",
+     "etki": {
+      "tas": -8,
+      "saglik": 6
+     },
+     "sahne": "alet"
+    }
+   ],
+   "ozel": true
+  },
+  {
+   "id": "kusatma",
+   "asama": 0,
+   "baslik": "Kuşatma",
+   "soru": "Yabancı bir ordu surlara dayandı! {kurucu} ne yapmalı?",
+   "secenekler": [
+    {
+     "etiket": "Savun",
+     "kelimeler": [
+      "savun",
+      "dayan",
+      "sur",
+      "koru"
+     ],
+     "aciklama": "Surlarda dayanmak",
+     "ihtimal": {
+      "oran": 0.6,
+      "basari": {
+       "etki": {
+        "mutluluk": 15
+       },
+       "sonuc": "Ordu surları aşamadı ve çekildi!"
+      },
+      "basarisiz": {
+       "etki": {
+        "nufus": -5,
+        "yiyecek": -6,
+        "mutluluk": -10
+       },
+       "sonuc": "Kuşatma uzun sürdü, çok şey kaybettik ama dayandık."
+      }
+     },
+     "sahne": "tepe",
+     "olay": "sehir-kapisi"
+    },
+    {
+     "etiket": "Müttefik çağır",
+     "kelimeler": [
+      "muttefik",
+      "yardim",
+      "dost",
+      "cagir"
+     ],
+     "aciklama": "Dost şehirlerden yardım istemek",
+     "ihtimal": {
+      "oran": 0.55,
+      "basari": {
+       "etki": {
+        "mutluluk": 12
+       },
+       "sonuc": "Dost şehirler geldi, ordu kaçtı!"
+      },
+      "basarisiz": {
+       "etki": {
+        "mutluluk": -8,
+        "yiyecek": -4
+       },
+       "sonuc": "Yardım geç geldi ama ordu yine de çekildi."
+      }
+     },
+     "sahne": "el-sallar"
+    },
+    {
+     "etiket": "Anlaş",
+     "kelimeler": [
+      "anlas",
+      "baris",
+      "haraç",
+      "konus"
+     ],
+     "aciklama": "Elçi gönderip anlaşmak",
+     "sonuc": "Bir miktar erzak verip barış yaptılar.",
+     "etki": {
+      "yiyecek": -8,
+      "mutluluk": -4
+     },
+     "sahne": "tabela"
+    }
+   ],
+   "ozel": true
   }
  ]
 }

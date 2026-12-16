@@ -722,6 +722,11 @@ def fikir_karti(img, fikirler, toplam, kazanan, gor, baslik="Siz bunları dedini
 _OLAY_ONBELLEK = {}
 
 
+def soru_ismi_miydi(onceki):
+    import motor
+    return motor.sorular().get(onceki.get("soru_id"), {}).get("tur") == "isim"
+
+
 def olay_sahnesi(img, ad, t, al):
     """Büyük anlar için hazır olay görseli (gorseller/sahne-<ad>.jpg): sonuç anında yavaş yakınlaşarak gelir."""
     if ad not in _OLAY_ONBELLEK:
@@ -761,6 +766,11 @@ def bolum_karesi(sahne, durum, bolum, onceki, soru, esik, t):
         alt_yazi(img, onceki["kanca"], al, boy=64)
     fikir_karti(img, onceki["fikirler"], onceki["toplam"], onceki["kazanan_etiket"],
                 aralik(t, 2.8, 4.2) * (1 - aralik(t, 7.4, 7.8)))
+    if onceki.get("fikir_sahibi") and 4.6 < t < 7.4:
+        al = aralik(t, 4.6, 5.1) * (1 - aralik(t, 7.0, 7.4))
+        kim = "İsmi ilk öneren" if soru_ismi_miydi(onceki) else "Bu fikri ilk yazan"
+        alt_yazi(img, f"{kim}: @{onceki['fikir_sahibi']}", al,
+                 y=FIKIR_Y + max(1, len(onceki.get("fikirler") or [])) * 120 + 110, boy=46)
     if onceki.get("beraberlik") and 4.4 < t < 7.4:
         golgeli_yazi(d, (W / 2, 1180), "Beraberlik! Zar atıldı.", font(54), (255, 220, 120))
     alt_yazi(img, onceki["sonuc"], aralik(t, 8.0, 8.6) * (1 - aralik(t, 17.4, 17.8)), boy=60)
@@ -817,6 +827,53 @@ def hatirlatma_videosu(durum, bolum, soru, ilk, toplam, esik, cikti, anlatim=Non
         if t > 6:
             golgeli_yazi(d, (W / 2, 1830), f"Bölüm {bolum + 1} için {toplam}/{esik} kişi", font(56), (255, 220, 120))
         proc.stdin.write(img.convert("RGB").tobytes())
+    proc.stdin.close()
+    proc.wait()
+    ses_yolu.unlink(missing_ok=True)
+    if proc.returncode:
+        raise RuntimeError("ffmpeg başarısız")
+    return cikti
+
+
+def ozet_videosu(durum, kararlar, cikti, kapak=None):
+    """Haftalık kısa özet (Shorts/Reels): "Şimdiye kadar" + son kararlar kart kart + çağrı.
+    kararlar: [{"bolum", "etiket", "sonuc"}] (en çok 6). Seslendirme yok, kredi harcamaz."""
+    kararlar = kararlar[-6:]
+    adim = 3.2
+    bas = 3.0
+    son = bas + adim * len(kararlar)
+    sure = son + 4.5
+    sahne = Sahne(durum, plan=[(0, "gun")], sonuc_sahne="sevincli")
+    olaylar = [(0.2, "vuus"), (1.0, "cin")] + [(bas + k * adim, "pop") for k in range(len(kararlar))] + [(son, "fanfar")]
+    olaylar += [(x, "kus") for x in (2.0, 9.0, 16.0)]
+    ses_yolu = Path(cikti).with_suffix(".wav")
+    wav_yaz(ses_yolu, ses_uret(olaylar, sure, tohum=int(durum.get("bolum", 1)) + 500))
+    proc = _ffmpeg(cikti, ses_yolu)
+    kurucu = durum.get("kurucu") or "Kurucu"
+    yer = durum.get("krallik") or durum.get("vadi") or "Yorumistan"
+    for kare in range(int(sure * FPS)):
+        t = kare / FPS
+        img, lux = sahne.arka_plan(0.9, t)
+        img = sahne.nesneler(img, lux, t, {"soru": 0, "poz": "sevincli" if t >= son else "ayakta"})
+        d = ImageDraw.Draw(img)
+        baslik_ust(img, "YORUMİSTAN · Şimdiye kadar", 1.0)
+        if t < bas:
+            alt_yazi(img, f"{kurucu} ve {yer}: bu hafta sizin kararlarınızla neler oldu?",
+                     aralik(t, 0.3, 0.9) * (1 - aralik(t, bas - 0.4, bas)), boy=60)
+        for k, x in enumerate(kararlar):
+            b0 = bas + k * adim
+            if b0 <= t < b0 + adim:
+                al = aralik(t, b0, b0 + 0.4) * (1 - aralik(t, b0 + adim - 0.3, b0 + adim))
+                golgeli_yazi(d, (W / 2, 440), f"Bölüm {x['bolum']}", font(48), (255, 220, 120))
+                alt_yazi(img, f"“{x['etiket']}” dediniz.", al, y=560, boy=56)
+                alt_yazi(img, x["sonuc"], al, y=760, boy=48)
+        if t >= son:
+            al = aralik(t, son, son + 0.5)
+            alt_yazi(img, "Sıradaki kararı sen ver! Son bölüme yorumunu yaz.", al, boy=60)
+        rgb = img.convert("RGB")
+        proc.stdin.write(rgb.tobytes())
+        if kapak and kare == int((bas + 0.8) * FPS):
+            rgb.save(kapak, quality=90)
     proc.stdin.close()
     proc.wait()
     ses_yolu.unlink(missing_ok=True)

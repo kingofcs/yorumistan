@@ -104,14 +104,7 @@ def _istem(soru, yorumlar):
 def _yedek(soru, metin):
     """Kelime eşleştirmesiyle sınıflama (yapay zekâ yokken)."""
     if soru.get("tur") == "isim":
-        aday = oy.kelime_adayi(metin)
-        isim = oy.isim_temizle(aday, soru.get("isim_kurali")) if aday else None
-        if isim:
-            tur = "isim"
-        elif aday and oy.isim_bicimi(aday):
-            tur = "uygunsuz"          # isim gibi ama listede yok / yasaklı
-        else:
-            tur = "kufur" if oy.elenir_mi(metin) else "konu_disi"
+        isim, tur = oy.isim_cikar(metin, soru.get("isim_kurali"))   # uygunsuz: isim gibi ama listede yok / yasaklı
         return {"tur": tur, "isim": isim, "kaynak": "kelime"}
     yol = oy.kelime_yolu(metin, [y["kelimeler"] for y in soru["yollar"]])
     fikir = oy.kucuk(soru["yollar"][yol]["etiket"]) if yol is not None else ""

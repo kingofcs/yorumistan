@@ -174,6 +174,7 @@ def bolum_metni(bolum, onceki, soru):
         (0.3, f"[dramatic] Bölüm {bolum}. {onceki['kanca']}"),
         (3.2, oy),
         (8.2, onceki["sonuc"]),
+    ] + ([(18.5, " ".join(e for e in onceki["ek"] if "@" not in e))] if any("@" not in e for e in onceki.get("ek") or []) else []) + [
         (24.2, f"[curious] {soru['soru']}"),
         (33.2, "[excited] Kararı sen ver, fikrini yorumlara yaz!"),
     ]

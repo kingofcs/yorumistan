@@ -1,0 +1,148 @@
+{
+ "aciklama": "Yorumdan bağımsız sürpriz olaylar. asama: [en az, en çok]. sonraki_soru: bir sonraki bölümün zorunlu sorusu (kartlar.json'da ozel: true). olay: gorseller/sahne-<ad>.jpg",
+ "olaylar": [
+  {
+   "id": "bereketli_yagmur",
+   "asama": [
+    1,
+    6
+   ],
+   "metin": "Sürpriz! Gece bereketli bir yağmur yağdı, kaplar doldu.",
+   "etki": {
+    "su": 6,
+    "mutluluk": 4
+   }
+  },
+  {
+   "id": "gocmen_kuslar",
+   "asama": [
+    1,
+    3
+   ],
+   "metin": "Sürpriz! Göçmen kuşlar vadiye kondu, av bol.",
+   "etki": {
+    "yiyecek": 4
+   }
+  },
+  {
+   "id": "kayip_cocuk",
+   "asama": [
+    2,
+    6
+   ],
+   "metin": "Sürpriz! Ormanda kaybolmuş bir çocuk bulundu.",
+   "etki": {},
+   "sonraki_soru": "kayip_cocuk"
+  },
+  {
+   "id": "firtina_gecesi",
+   "asama": [
+    1,
+    6
+   ],
+   "metin": "Sürpriz! Bir fırtına koptu, odun yığınlarını dağıttı.",
+   "etki": {
+    "odun": -3,
+    "mutluluk": -4
+   },
+   "olay": "firtina"
+  },
+  {
+   "id": "gezgin_ozan",
+   "asama": [
+    3,
+    6
+   ],
+   "metin": "Sürpriz! Gezgin bir ozan geldi, bütün gece şarkı söyledi.",
+   "etki": {
+    "mutluluk": 10
+   }
+  },
+  {
+   "id": "deprem",
+   "asama": [
+    3,
+    6
+   ],
+   "metin": "Sürpriz! Yer sarsıldı, bir deprem oldu!",
+   "etki": {
+    "odun": -4,
+    "tas": -3,
+    "mutluluk": -6
+   },
+   "sonraki_soru": "deprem_sonrasi"
+  },
+  {
+   "id": "yolcu_hediye",
+   "asama": [
+    2,
+    6
+   ],
+   "metin": "Sürpriz! Uzak diyardan bir yolcu hediye bıraktı: bir kese tohum.",
+   "etki": {
+    "yiyecek": 3,
+    "mutluluk": 5
+   }
+  },
+  {
+   "id": "kurt_surusu",
+   "asama": [
+    1,
+    3
+   ],
+   "metin": "Sürpriz! Bir kurt sürüsü ambara dadandı.",
+   "etki": {
+    "yiyecek": -3,
+    "mutluluk": -3
+   }
+  },
+  {
+   "id": "altin_damar",
+   "asama": [
+    4,
+    6
+   ],
+   "metin": "Sürpriz! Taş ocağında parlayan bir damar bulundu!",
+   "etki": {
+    "tas": 8,
+    "mutluluk": 8
+   }
+  },
+  {
+   "id": "yabanci_ordu",
+   "asama": [
+    5,
+    6
+   ],
+   "metin": "Sürpriz! Ufukta yabancı bir ordu belirdi!",
+   "etki": {
+    "mutluluk": -5
+   },
+   "sonraki_soru": "kusatma",
+   "olay": "sehir-kapisi"
+  },
+  {
+   "id": "bayram",
+   "asama": [
+    3,
+    6
+   ],
+   "metin": "Sürpriz! Komşu köyler bayram için hediyeler gönderdi.",
+   "etki": {
+    "yiyecek": 4,
+    "mutluluk": 8
+   }
+  },
+  {
+   "id": "salgin_hafif",
+   "asama": [
+    2,
+    6
+   ],
+   "metin": "Sürpriz! Hafif bir soğuk algınlığı dolaşıyor.",
+   "etki": {
+    "saglik": -12
+   }
+  }
+ ]
+}

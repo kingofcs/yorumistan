@@ -81,7 +81,8 @@
     "acik": true,
     "aylik_harf_siniri": 15000,
     "en_az_kalan_kredi": 5000,
-    "not": "Anlatıcı sesi ElevenLabs'ten. Ayda en çok bu kadar harf harcar; hesapta en_az_kalan_kredi altına inmez (diğer videoların payı). Kapatmak için acik: false."
+    "not": "Anlatıcı sesi ElevenLabs'ten. Ayda en çok bu kadar harf harcar; hesapta en_az_kalan_kredi altına inmez (diğer videoların payı). Kapatmak için acik: false.",
+    "uyari_harf": 3000
   },
   "yapay_zeka": {
     "acik": true,
@@ -115,5 +116,28 @@
       }
     },
     "not": "Tanıtım videosunun yorumlarına cevap yazar, oylamaya saymaz; izleyiciyi Bölüm 1'e yönlendirir. bitis tarihinden sonra durur. Kapatmak için acik: false."
+  },
+  "surpriz": {
+    "acik": true,
+    "ihtimal": 0.18,
+    "ilk_bolum": 4,
+    "en_az_ara": 3,
+    "not": "Yorumdan bağımsız sürpriz olaylar (veri/olaylar.json). ihtimal: her bölümde olma şansı."
+  },
+  "koylu_adlari": {
+    "acik": true,
+    "en_az_bolum": 2,
+    "not": "Yeni yapı kurulunca en çok bölümde fikir yazan yorumcu o yapının ustası olur ve videoda adı geçer."
+  },
+  "fikir_sahibi": {
+    "acik": true,
+    "not": "Kazanan fikri ilk yazan kişinin adı sonuç anında videoda gösterilir."
+  },
+  "haftalik_ozet": {
+    "acik": true,
+    "gun": 6,
+    "saat": "13:00",
+    "en_az_karar": 3,
+    "not": "Pazar günü haftanın kararlarını 20-25 saniyelik kısa videoda özetleyip YouTube Shorts ve Instagram Reels'e koyar. Seslendirme kullanmaz."
   }
 }
