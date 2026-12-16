@@ -37,6 +37,125 @@ def _harita_base64(d):
         return None
 
 
+def _saat(iso):
+    try:
+        z = datetime.fromisoformat(iso).astimezone(ZoneInfo("Europe/Istanbul"))
+    except (TypeError, ValueError):
+        return None
+    gunler = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"]
+    return f"{z:%d.%m} {gunler[z.weekday()]} {z:%H:%M}"
+
+
+def canli_oy(d, cfg, linkler):
+    """Sayfanın tepesi: şu anki sorunun oyları, eşiğe kalan kişi ve son karar saati.
+    Oylar saatlik işte sayıldığı için en fazla bir saat geriden gelir."""
+    dugmeler = "".join(f'<a class="dugme" href="{e(u)}">{e(n)}\'da yorum yaz</a>' for n, u in linkler.items())
+    bekleyen, aktif = d.get("bekleyen") or {}, d.get("aktif") or {}
+    if bekleyen.get("bolum") and not aktif:
+        return (f'<section class="simdi"><h2>Yakında · Bölüm {bekleyen["bolum"]}</h2>'
+                f'<p class="buyuk">Dünya uyanmak üzere.</p><p>Bölüm {bekleyen["bolum"]} '
+                f'{_saat(bekleyen.get("yayin")) or "yakında"} yayında. İlk soruya ilk cevabı sen ver!</p>{dugmeler}</section>')
+    if not aktif.get("soru"):
+        return (f'<section class="simdi"><h2>Yakında</h2><p class="buyuk">Dünya uyanmak üzere.</p>'
+                f'<p>İlk bölüm çok yakında. Kanalları takip et, ilk soruya ilk cevabı sen ver!</p>{dugmeler}</section>')
+    soru = aktif["soru"]
+    if bekleyen.get("bolum"):
+        return (f'<section class="simdi"><h2>Karar verildi</h2><p class="buyuk">{e(soru.get("soru", ""))}</p>'
+                f'<p>Yeterli oy toplandı. Sonuç Bölüm {bekleyen["bolum"]} ile '
+                f'{_saat(bekleyen.get("yayin")) or "yakında"} yayında.</p>{dugmeler}</section>')
+    if soru.get("tur") == "isim":
+        satirlar = sorted((aktif.get("isimler") or {}).items(), key=lambda x: -x[1])[:5]
+    else:
+        satirlar = sorted(zip(soru.get("secenekler", []), aktif.get("oylar") or []), key=lambda x: -x[1])
+    en_cok = max([n for _, n in satirlar] or [0]) or 1
+    oylar = "".join(f'<div class="oy"><div><b>{e(str(ad))}</b><span>{n} oy</span></div>'
+                    f'<div class="cubuk"><i style="width:{int(100 * n / en_cok)}%"></i></div></div>'
+                    for ad, n in satirlar if n or soru.get("tur") != "isim")
+    if not oylar:
+        oylar = '<p>Henüz oy yok. İlk fikri sen yaz!</p>'
+    oy_veren, esik = aktif.get("oy_veren", 0), aktif.get("esik", 0)
+    kalan = max(0, esik - oy_veren)
+    son = None
+    if aktif.get("yayin"):
+        try:
+            from datetime import timedelta
+            son = _saat((datetime.fromisoformat(aktif["yayin"]) + timedelta(hours=cfg.get("kader_saat", 48))).isoformat())
+        except ValueError:
+            son = None
+    durum = (f'<span class="kalan">Yeni bölüm için {kalan} kişi daha lazım.</span>' if kalan
+             else '<span class="kalan">Eşik doldu, yeni bölüm hazırlanıyor!</span>')
+    sure = f' Kimse yazmazsa {son} civarında kararı zar verir.' if son and kalan else ""
+    return (f'<section class="simdi"><h2>Şu anki soru · Bölüm {aktif.get("bolum")}</h2>'
+            f'<p class="buyuk">{e(soru.get("soru", ""))}</p>{oylar}'
+            f'<p>{oy_veren} kişi oy verdi. {durum}{sure}</p>'
+            f'<p style="font-size:14px;color:#8d7a62">Fikrini son bölümün altına yorum olarak yaz; oylar her saat güncellenir.</p>'
+            f'{dugmeler}</section>')
+
+
+def onizleme_meta(d, cfg):
+    """WhatsApp, Instagram, X'te paylaşılınca görünen başlık, açıklama ve resim."""
+    tk = motor.takvim(d)
+    ad = d.get("krallik") or d.get("vadi") or "Yorumistan"
+    adres = (cfg.get("tarih_sayfasi", {}).get("adres") or "").rstrip("/")
+    soru = ((d.get("aktif") or {}).get("soru") or {}).get("soru")
+    baslik = f"{ad} · Yorumistan" if ad != "Yorumistan" else "Yorumistan · Yorumlarla büyüyen dünya"
+    aciklama = "Bu dünyayı yorumlar kuruyor. İlk bölüm çok yakında!" if not d.get("bolum") else (f"Yıl {tk['yil']}, {tk['mevsim']} · Nüfus {d.get('nufus', 1)} · {d.get('bolum', 0)} bölüm. "
+                + (f"Şu anki soru: {soru} " if soru else "") + "Bu dünyayı yorumlar kuruyor.")
+    resim = f'<meta property="og:image" content="{e(adres)}/onizleme.jpg">\n<meta property="og:image:width" content="1200">' \
+            f'<meta property="og:image:height" content="630">' if adres else ""
+    return (f'<meta property="og:type" content="website"><meta property="og:title" content="{e(baslik)}">'
+            f'<meta property="og:description" content="{e(aciklama)}"><meta name="description" content="{e(aciklama)}">'
+            + (f'<meta property="og:url" content="{e(adres)}/">' if adres else "") + resim
+            + '<meta name="twitter:card" content="summary_large_image">')
+
+
+def onizleme_resmi(d, yol):
+    """1200x630 paylaşım resmi: aşamanın geniş arka planı, ad, künye ve şu anki soru."""
+    from PIL import Image, ImageDraw
+    import sehir
+    kok = motor.KOK / "gorseller"
+    asama = d.get("asama", 1)
+    arka = next((kok / f"arka-{a}-genis.jpg" for a in range(asama, 0, -1) if (kok / f"arka-{a}-genis.jpg").exists()), None)
+    W_, H_ = 1200, 630
+    if arka:
+        g = Image.open(arka).convert("RGB")
+        o = max(W_ / g.width, H_ / g.height)
+        g = g.resize((int(g.width * o) + 1, int(g.height * o) + 1), Image.LANCZOS)
+        g = g.crop(((g.width - W_) // 2, (g.height - H_) // 2, (g.width - W_) // 2 + W_, (g.height - H_) // 2 + H_))
+    else:
+        g = Image.new("RGB", (W_, H_), (91, 58, 34))
+    kat = Image.new("RGBA", (W_, H_), (0, 0, 0, 0))
+    kd = ImageDraw.Draw(kat)
+    for y in range(H_):     # alta doğru koyulaşan perde, yazı okunsun
+        kd.line([(0, y), (W_, y)], fill=(30, 18, 10, int(40 + 170 * (y / H_) ** 1.6)))
+    g = Image.alpha_composite(g.convert("RGBA"), kat)
+    dr = ImageDraw.Draw(g)
+    tk = motor.takvim(d)
+    ad = d.get("krallik") or d.get("vadi") or "Yorumistan"
+    sehir.golgeli_yazi(dr, (W_ / 2, 300), ad, sehir.font(84), (255, 240, 220), kenar=6, kenar_renk=(60, 30, 15))
+    kunye = f"Yıl {tk['yil']} · {tk['mevsim']} · Nüfus {d.get('nufus', 1)} · {d.get('bolum', 0)} bölüm"
+    sehir.golgeli_yazi(dr, (W_ / 2, 395), kunye, sehir.font(36, False), (255, 230, 200), kenar=4, kenar_renk=(40, 20, 10))
+    soru = ((d.get("aktif") or {}).get("soru") or {}).get("soru")
+    alt = f"Şu anki soru: {soru}" if soru else "Bu dünyayı yorumlar kuruyor"
+    f = sehir.font(34)
+    satirlar, satir = [], ""
+    for k in alt.split():                       # en çok iki satır
+        if f.getlength(f"{satir} {k}".strip()) > W_ - 140 and satir:
+            satirlar.append(satir)
+            satir = k
+        else:
+            satir = f"{satir} {k}".strip()
+    satirlar.append(satir)
+    if len(satirlar) > 2:
+        satirlar = satirlar[:2]
+        satirlar[1] = satirlar[1].rstrip(" ?.!,") + "…"
+    for i, st in enumerate(satirlar):
+        sehir.golgeli_yazi(dr, (W_ / 2, 500 + i * 48 - (len(satirlar) - 1) * 10), st, f, (255, 215, 140),
+                           kenar=4, kenar_renk=(40, 20, 10))
+    sehir.golgeli_yazi(dr, (W_ / 2, 90), "YORUMİSTAN", sehir.font(40), (255, 255, 255), kenar=4, kenar_renk=(40, 20, 10))
+    g.convert("RGB").save(yol, quality=86)
+
+
 def sayfa(d, cfg):
     tk = motor.takvim(d)
     ad = d.get("krallik") or d.get("vadi") or "Yorumistan"
@@ -71,12 +190,7 @@ def sayfa(d, cfg):
             krallar += f'<li><i style="background:#c46230"></i><b>{e(t["sehir"])}</b> <span>{e(t["kimden"])} krallığından alındı (Bölüm {t["bolum"]})</span></li>'
     harita = _harita_base64(d)
     harita_html = f'<img class="harita" src="data:image/jpeg;base64,{harita}" alt="Dünya haritası">' if harita else ""
-    aktif = d.get("aktif") or {}
-    simdiki = ""
-    if aktif.get("soru"):
-        simdiki = (f'<section class="simdi"><h2>Şu anki soru · Bölüm {aktif.get("bolum")}</h2>'
-                   f'<p class="buyuk">{e(aktif["soru"].get("soru", ""))}</p>'
-                   f'<p>Fikrini son bölümün altına yorum olarak yaz. En çok söylenen fikir olur.</p></section>')
+    simdiki = canli_oy(d, cfg, linkler)
     link_html = " · ".join(f'<a href="{e(u)}">{e(n)}</a>' for n, u in linkler.items())
     guncel = datetime.now(ZoneInfo("Europe/Istanbul")).strftime("%d.%m.%Y %H:%M")
     bolum = lambda baslik, ic: f"<section><h2>{baslik}</h2><ul>{ic}</ul></section>" if ic else ""  # noqa: E731
@@ -84,6 +198,7 @@ def sayfa(d, cfg):
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(ad)} · Yorumistan tarihi</title>
 <meta name="ozet" content="__OZET__">
+{onizleme_meta(d, cfg)}
 <style>
 body{{margin:0;background:#f3ead7;color:#3a2a1c;font:17px/1.5 Georgia,"Times New Roman",serif}}
 header{{background:linear-gradient(#5b3a22,#7a4a2a);color:#fff3dc;padding:34px 20px 26px;text-align:center}}
@@ -98,6 +213,10 @@ li{{padding:9px 0;border-bottom:1px dashed #e4d4b4}} li:last-child{{border:0}} l
 .karar{{font-weight:bold;font-size:18px}} .sahip{{color:#2f6f45;font-size:15px}} .ek{{color:#8a4a22;font-size:15px}}
 .harita{{width:100%;border-radius:14px;margin-bottom:10px}} i{{display:inline-block;width:12px;height:12px;border-radius:6px;margin-right:8px}}
 .simdi{{background:#fff3dc;border-color:#d9a066}} .buyuk{{font-size:21px;font-weight:bold;margin:4px 0}}
+.oy{{margin:9px 0}} .oy div{{display:flex;justify-content:space-between;font-size:16px}}
+.cubuk{{height:12px;background:#ecdcbc;border-radius:6px;overflow:hidden;margin-top:3px}}
+.cubuk i{{display:block;height:100%;width:0;margin:0;border-radius:6px;background:linear-gradient(90deg,#c46230,#e08a45)}}
+.kalan{{font-weight:bold;color:#8a4a22}} .dugme{{display:inline-block;margin:10px 8px 0 0;padding:8px 16px;border-radius:20px;background:#8a4a22;color:#fff;text-decoration:none;font-size:15px}}
 footer{{text-align:center;color:#8d7a62;font-size:14px;padding:0 16px 30px}} a{{color:#8a4a22}}
 </style></head><body>
 <header><h1>{e(ad)}</h1><p>Yorumlarla büyüyen dünyanın tarihi</p>
@@ -122,6 +241,10 @@ def uret(hedef):
     ozet = hashlib.sha256(re.sub(r"Son güncelleme: [^·]*", "", metin).encode()).hexdigest()[:16]
     hedef.mkdir(parents=True, exist_ok=True)
     (hedef / "index.html").write_text(metin.replace("__OZET__", ozet), encoding="utf-8")
+    try:
+        onizleme_resmi(motor.durum_oku(), hedef / "onizleme.jpg")
+    except Exception as hata:  # noqa: BLE001  resim olmasa da sayfa yayınlanır
+        print("önizleme resmi çizilemedi:", hata, file=sys.stderr)
     return ozet
 
 
