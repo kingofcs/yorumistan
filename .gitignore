@@ -2,3 +2,4 @@ cikti/
 __pycache__/
 *.wav
 .env
+site/

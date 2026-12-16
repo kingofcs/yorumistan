@@ -230,6 +230,12 @@ def ek_uygula(d, x):
         else:
             d["nufus"] = max(1, d.get("nufus", 1) - 5)
         harita = True
+    if x.get("yeni_nesil"):           # varis tahta çıkıyor: eski lider tarihe yazılır, yeni lider 20 yaşında
+        d.setdefault("eski_kurucular", []).append({"ad": d.get("kurucu"), "yil": takvim(d)["yil"],
+                                                    "bolum": d.get("bolum", 0)})
+        d["nesil"] = d.get("nesil", 1) + 1
+        d["dogum_yili"] = takvim(d)["yil"] - BASLANGIC_YASI
+        d.pop("varis_soruldu", None)
     if x.get("savas_bitir"):
         d["savas"] = None
         d["son_savas"] = d.get("bolum", 0)
@@ -243,6 +249,13 @@ def kazanani_uygula(d, soru_id, kazanan, oy_ozeti, isim=None):
     İsim sorularında izleyicinin önerdiği isim 'isim' ile gelir; kimse yazmadıysa kazanan yedek seçenektir."""
     s = sorular()[soru_id]
     sec = s["secenekler"][kazanan if isim is None else 0]
+    if isim and s.get("tur") == "isim" and sec.get("yeni_nesil"):
+        # aynı isim seçilirse hanedan sırası: Kerem -> Kerem II -> Kerem III
+        kok = lambda a: (a or "").split(" ")[0]  # noqa: E731
+        ayni = [k["ad"] for k in d.get("eski_kurucular", [])] + [d.get("kurucu")]
+        say = sum(1 for a in ayni if kok(a) == isim)
+        if say:
+            isim = f"{isim} {['', 'II', 'III', 'IV', 'V', 'VI', 'VII'][min(say, 6)]}"
     if isim and s.get("tur") == "isim":
         sec = dict(sec, etiket=isim, ayarla={s["alan"]: isim},
                    sonuc=s.get("isim_sonuc", "Artık adı {isim}.").replace("{isim}", isim))
@@ -278,20 +291,22 @@ def kazanani_uygula(d, soru_id, kazanan, oy_ozeti, isim=None):
     if sec.get("dost"):
         d["dostlar"].append(sec["dost"])
     gun_artisi = sec.get("gun", 1)
+    onceki_takvim = takvim(d)
     d["gun"] += gun_artisi
     # Günlük tüketim: yiyecek ve su biter, sağlık düşer. Kurulan yapılar üretir:
     # kuyu/yağmur kabı su, tarla/ahır/değirmen/pazar/liman yiyecek verir (köy büyüdükçe kendi kendine yeter).
     binalar = set(d["binalar"])
     su_uret = bool(binalar & {"kuyu", "yagmur-kabi"}) or d["asama"] >= 3
     yemek_uret = len(binalar & {"tarla", "ahir", "degirmen", "pazar", "liman", "kurutma"})
-    d["yiyecek"] = max(0, d["yiyecek"] - 1 + min(2, yemek_uret)) if d["gun"] > 2 else d["yiyecek"]
+    kis = takvim(d)["mevsim"] == "Kış" and "kurutma" not in binalar and d["asama"] <= 3
+    d["yiyecek"] = max(0, d["yiyecek"] - 1 - kis + min(2, yemek_uret)) if d["gun"] > 2 else d["yiyecek"]
     d["su"] = max(0, d["su"] - (0 if su_uret or (d["asama"] == 2 and d["gun"] % 2) else 1))
     if d["su"] == 0 or (d["yiyecek"] == 0 and d["gun"] > 3):
         d["saglik"] = max(0, d["saglik"] - (10 if d["asama"] == 1 else 6))
         d["mutluluk"] = max(0, d["mutluluk"] - (5 if d["asama"] == 1 else 3))
     elif d["saglik"] < 60:
         d["saglik"] += 3          # yiyecek ve su varsa yavaş yavaş toparlanır
-    d["ek_olaylar"] = durum_sonuclari(d, s)
+    d["ek_olaylar"] = takvim_olaylari(d, onceki_takvim, s) + durum_sonuclari(d, s)
     if s.get("ozel"):             # kriz ya da sürpriz kartı cevaplandı: kriz kapanır
         d.pop("kriz", None)
     if sec.get("asama_atla") and d["asama"] < 6:
@@ -306,6 +321,44 @@ def kazanani_uygula(d, soru_id, kazanan, oy_ozeti, isim=None):
     return {"sonuc": sonuc, "sahne": dal.get("sahne") or sec.get("sahne", "genel"), "olay": dal.get("olay") or sec.get("olay"),
             "harita": harita, "etiket": metin(sec["etiket"], d),
             "zar": zar_sonucu}
+
+
+# ------------------------------------------------------------------ takvim ve yaş
+
+YIL_GUN = 28                      # bir Yorumistan yılı 28 gün: her mevsim 7 gün (günde bir bölümle ~3-4 hafta)
+MEVSIMLER = ["İlkbahar", "Yaz", "Sonbahar", "Kış"]
+BASLANGIC_YASI = 20
+VARIS_YASI = 36                   # kurucu bu yaşa gelince varis seçilir (yaklaşık 350. bölüm)
+
+
+def takvim(d):
+    g = max(1, d.get("gun", 1)) - 1
+    return {"yil": g // YIL_GUN + 1, "mevsim": MEVSIMLER[(g % YIL_GUN) // (YIL_GUN // 4)]}
+
+
+def kurucu_yasi(d):
+    """Kurucunun yaşı: her Yorumistan yılında bir yaş büyür. Varis gelince yeni liderin yaşı 20'den başlar."""
+    return takvim(d)["yil"] - d.get("dogum_yili", 1 - BASLANGIC_YASI)
+
+
+def takvim_olaylari(d, onceki, kart):
+    """Yeni yıl, yeni mevsim ve yaş: videoda söylenecek kısa cümleler; yıldönümü ve varis soruları."""
+    simdi, olan = takvim(d), []
+    kurucu = d.get("kurucu") or "Kurucu"
+    if simdi["yil"] > onceki["yil"]:
+        olan.append(f"Yorumistan'ın {simdi['yil']}. yılı başladı! {kurucu} artık {kurucu_yasi(d)} yaşında.")
+        if not d.get("zorunlu_soru") and not kart.get("ozel") and d.get("bolum", 0) > 5:
+            d["zorunlu_soru"] = "yildonumu"
+    elif simdi["mevsim"] != onceki["mevsim"]:
+        olan.append({"İlkbahar": "Karlar eridi, ilkbahar geldi.", "Yaz": "Yaz geldi, günler uzadı.",
+                     "Sonbahar": "Yapraklar sarardı, sonbahar geldi.",
+                     "Kış": "Kış geldi! Yiyecekler daha çabuk tükenecek."}[simdi["mevsim"]])
+    if kurucu_yasi(d) >= VARIS_YASI and d.get("asama", 1) >= 3 and not d.get("varis_soruldu") \
+            and not d.get("zorunlu_soru") and not kart.get("ozel"):
+        d["varis_soruldu"] = True
+        d["zorunlu_soru"] = "varis_secimi"
+        olan.append(f"{kurucu} yaşlanıyor. Krallığın geleceğini düşünme vakti.")
+    return olan
 
 
 def durum_sonuclari(d, kart):
@@ -324,7 +377,7 @@ def durum_sonuclari(d, kart):
         return olan
     nufus = d.get("nufus", 1)
     if d["mutluluk"] <= 15 and nufus > 3:
-        giden = max(1, nufus // 8)
+        giden = max(1, min(nufus, 200) // 8)
         d["nufus"] = nufus - giden
         olan.append(f"Mutsuz olan {giden} kişi vadiyi terk etti.")
         if d["mutluluk"] <= 0 and d["asama"] >= 3 and not d.get("kriz") and not d.get("zorunlu_soru"):
@@ -333,7 +386,7 @@ def durum_sonuclari(d, kart):
             olan.append("Halk meydanda toplanıyor, öfkeliler!")
     elif d["mutluluk"] >= 85 and d["asama"] >= 2 and d.get("bolum", 0) - d.get("son_gelen", -99) >= 5:
         d["son_gelen"] = d.get("bolum", 0)
-        gelen = 1 + nufus // 10
+        gelen = 1 + min(nufus, 200) // 10       # büyüme sınırlı: en çok 21 kişi
         d["nufus"] = nufus + gelen
         olan.append(f"Mutluluğu duyan {gelen} kişi daha vadiye geldi.")
     return olan

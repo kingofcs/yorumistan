@@ -483,9 +483,10 @@ def durum_cubugu(img, d_, gor, t):
     panel(img, (40, 60 + kay, W - 40, 250 + kay), 215)
     d = ImageDraw.Draw(img)
     f = font(38)
-    ogeler = [f"Gün {d_['gun']}", f"Nüfus {d_['nufus']}", f"Yiyecek {d_['yiyecek']}", f"Su {d_['su']}", f"Odun {d_['odun']}"]
+    import motor
+    tk = motor.takvim(d_)
+    ogeler = [f"Yıl {tk['yil']} · {tk['mevsim']}", f"Nüfus {d_['nufus']}", f"Yiyecek {d_['yiyecek']}", f"Su {d_['su']}", f"Odun {d_['odun']}"]
     if d_.get("asama", 1) >= 5 and d_.get("dunya"):
-        import motor
         ogeler[-1] = f"Ordu {motor.ordu_gucu(d_)}"
     boy = 38
     while boy > 26 and sum(font(boy).getlength(o) for o in ogeler) + 42 * (len(ogeler) - 1) > W - 160:
@@ -727,6 +728,28 @@ def fikir_karti(img, fikirler, toplam, kazanan, gor, baslik="Siz bunları dedini
             d.rounded_rectangle([102, y - 8, 978, y + 96], 30, outline=(255, 255, 255), width=6)
 
 
+def kis_mi(durum):
+    import motor
+    return motor.takvim(durum)["mevsim"] == "Kış"
+
+
+_KAR = None
+
+
+def kar_yagdir(img, t, yogunluk=1.0):
+    """Kış mevsiminde yavaşça yağan kar taneleri."""
+    global _KAR
+    if _KAR is None:
+        r = np.random.default_rng(11)
+        _KAR = r.random((140, 4))
+    d = ImageDraw.Draw(img)
+    for x0, y0, hiz, boy in _KAR[: int(140 * yogunluk)]:
+        y = (y0 * H + t * (60 + 90 * hiz)) % H
+        x = (x0 * W + 25 * math.sin(t * 0.8 + y0 * 10)) % W
+        r_ = 2 + 4 * boy
+        d.ellipse([x - r_, y - r_, x + r_, y + r_], fill=(255, 255, 255, 200))
+
+
 _OLAY_ONBELLEK = {}
 YEDEK_OLAY = {"savas-ilan": "sehir-kapisi", "zafer": "ulke", "ittifak": "ulke", "kusatma": "sehir-kapisi"}
 
@@ -765,6 +788,8 @@ def bolum_karesi(sahne, durum, bolum, onceki, soru, esik, t):
     img, lux = sahne.arka_plan(p, t)
     img = sahne.nesneler(img, lux, t, {"soru": kolay(aralik(t, 24, 24.6)) if t < 33 else 0,
                                        "poz": "dusunuyor" if t >= 24 else getattr(sahne, "sonuc_pozu", "ayakta")})
+    if kis_mi(durum):
+        kar_yagdir(img, t)
     olay_al = aralik(t, 7.4, 8.0) * (1 - aralik(t, 13.0, 13.8)) if onceki.get("olay") else 0
     if onceki.get("harita") and durum.get("dunya"):
         img = harita_goster(img, durum, aralik(t, 13.2, 13.8) * (1 - aralik(t, 17.3, 17.9)), ("bolum", bolum))
@@ -868,6 +893,8 @@ def ozet_videosu(durum, kararlar, cikti, kapak=None):
         t = kare / FPS
         img, lux = sahne.arka_plan(0.9, t)
         img = sahne.nesneler(img, lux, t, {"soru": 0, "poz": "sevincli" if t >= son else "ayakta"})
+        if kis_mi(durum):
+            kar_yagdir(img, t)
         d = ImageDraw.Draw(img)
         baslik_ust(img, "YORUMİSTAN · Şimdiye kadar", 1.0)
         if t < bas:

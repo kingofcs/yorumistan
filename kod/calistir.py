@@ -37,12 +37,12 @@ CEVAPLAR_ISIM = [
     "Güzel isim: {isim}. Bakalım kaç kişi aynı şeyi diyecek.",
 ]
 CEVAPLAR_ISIM_RED = [
-    "Bu ismi oylamaya alamıyoruz; ünlü, siyasi ve lakap isimler sayılmıyor. Kurucumuza sıradan bir erkek ismi önerir misin?",
+    "Bu ismi oylamaya alamıyoruz; ünlü, siyasi ve lakap isimler sayılmıyor. Başka bir isim önerir misin?",
     "Bu isim listede yok. Sıradan bir isim önerir misin? Mesela Kerem, Arda ya da Tolga.",
 ]
 CEVAPLAR_ISIM_DISI = [
-    "Teşekkürler! Kurucuya hangi ismi verelim? Yorumuna sadece ismi yaz.",
-    "Kararı sen ver: kurucunun adı ne olsun? Bir isim yaz, sayalım.",
+    "Teşekkürler! Hangi ismi verelim? Yorumuna sadece ismi yaz.",
+    "Kararı sen ver: adı ne olsun? Bir isim yaz, sayalım.",
 ]
 CEVAPLAR_DISI = [
     "Teşekkürler! Sence {kurucu} şimdi ne yapmalı? Fikrini yaz, sayalım.",
@@ -316,6 +316,9 @@ def sonraki_bolum(d, cfg, a, kader=False):
     kanca = f"En çok \"{oy.kucuk(kazanan_etiket) if not isim else kazanan_etiket}\" dediniz. Peki ne oldu?"
     if kader:
         kanca = "Yeterince fikir gelmedi. Kaderi zar belirledi."
+    if d.get("gecmis"):           # tarih sayfası için: sorunun metni, fikri ilk yazan ve o bölümün olayları
+        d["gecmis"][-1].update(soru_metni=onceki_soru.get("soru"), fikir_sahibi=fikir_sahibi, ek=ekler[:2],
+                               toplam=a["oy_veren"], yil=motor.takvim(d)["yil"])
     onceki = {"kanca": kanca, "fikirler": ilk, "toplam": a["oy_veren"], "kazanan_etiket": kazanan_etiket,
               "beraberlik": beraberlik or (kader and a["oy_veren"] == 0),
               "sonuc": sonuc["sonuc"], "ozet": " ".join(ekler[:2]) or motor.ozet_satiri(d), "ek": ekler[:2],

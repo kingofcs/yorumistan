@@ -139,5 +139,12 @@
     "saat": "13:00",
     "en_az_karar": 3,
     "not": "Pazar günü haftanın kararlarını 20-25 saniyelik kısa videoda özetleyip YouTube Shorts ve Instagram Reels'e koyar. Seslendirme kullanmaz."
+  },
+  "tarih_sayfasi": {
+    "linkler": {
+      "YouTube": "https://www.youtube.com/@yorumistann",
+      "Instagram": "https://www.instagram.com/yorumistan_/"
+    },
+    "not": "Herkese açık tarih sayfası. TARIH_TOKEN anahtarı eklenince saatlik iş sayfayı yorumistan-tarih deposuna gönderir (GitHub Pages)."
   }
 }

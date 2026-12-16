@@ -4477,6 +4477,178 @@
     }
    ],
    "ozel": true
+  },
+  {
+   "id": "yildonumu",
+   "asama": 0,
+   "baslik": "Yıldönümü",
+   "soru": "Yorumistan bir yaş daha büyüdü! Bu yıldönümünü nasıl kutlayalım?",
+   "secenekler": [
+    {
+     "etiket": "Büyük şölen",
+     "kelimeler": [
+      "solen",
+      "senlik",
+      "ziyafet",
+      "yemek"
+     ],
+     "aciklama": "Herkesin katıldığı büyük bir şölen",
+     "sonuc": "Bütün gece ateşler yandı, şarkılar söylendi.",
+     "etki": {
+      "mutluluk": 15,
+      "yiyecek": -4
+     },
+     "sahne": "sevincli"
+    },
+    {
+     "etiket": "İlk ateşi yak",
+     "kelimeler": [
+      "ilk",
+      "ates",
+      "mesale",
+      "anma"
+     ],
+     "aciklama": "Kurucunun ilk ateşini yaktığı yerde anma",
+     "sonuc": "Herkes ilk ateşin yerinde toplandı; {kurucu} ilk geceyi anlattı.",
+     "etki": {
+      "mutluluk": 10
+     },
+     "sahne": "ates"
+    },
+    {
+     "etiket": "Yarışmalar",
+     "kelimeler": [
+      "yaris",
+      "oyun",
+      "guresh",
+      "turnuva",
+      "yarisma"
+     ],
+     "aciklama": "Koşu ve güç yarışmaları düzenlemek",
+     "sonuc": "Meydanda yarışmalar yapıldı, kazananlar alkışlandı.",
+     "etki": {
+      "mutluluk": 12,
+      "saglik": 3
+     },
+     "sahne": "sevincli"
+    }
+   ],
+   "ozel": true
+  },
+  {
+   "id": "varis_secimi",
+   "asama": 0,
+   "baslik": "Varis",
+   "soru": "{kurucu} yaşlandı ve tacını devretmek istiyor. Yeni lider kim olsun?",
+   "secenekler": [
+    {
+     "etiket": "Kendi oğlu",
+     "kelimeler": [
+      "ogul",
+      "oglu",
+      "evlat",
+      "kendi"
+     ],
+     "aciklama": "Liderin kendi oğlu tahta geçsin",
+     "sonuc": "{kurucu} oğlunu çağırdı. Şimdi yeni liderin adını sen koyacaksın.",
+     "etki": {},
+     "sahne": "ates",
+     "sonraki": "varis_adi"
+    },
+    {
+     "etiket": "Yolcunun oğlu",
+     "kelimeler": [
+      "yolcu",
+      "yolcunun",
+      "dost"
+     ],
+     "aciklama": "İlk günden beri yanında olan Yolcunun oğlu",
+     "sonuc": "Yolcunun oğlu öne çıktı. Şimdi onun adını sen koyacaksın.",
+     "etki": {
+      "mutluluk": 4
+     },
+     "sahne": "el-sallar",
+     "sonraki": "varis_adi"
+    },
+    {
+     "etiket": "Halk seçsin",
+     "kelimeler": [
+      "halk",
+      "secim",
+      "meclis",
+      "oy"
+     ],
+     "aciklama": "Halkın aralarından birini seçmesi",
+     "sonuc": "Meydanda halk toplandı ve genç bir çobanı seçti. Adını sen koyacaksın.",
+     "etki": {
+      "mutluluk": 8
+     },
+     "sahne": "tabela",
+     "sonraki": "varis_adi"
+    }
+   ],
+   "ozel": true
+  },
+  {
+   "id": "varis_adi",
+   "asama": 0,
+   "baslik": "Yeni lider",
+   "soru": "Yeni liderin adı ne olsun?",
+   "secenekler": [
+    {
+     "etiket": "Deniz",
+     "kelimeler": [
+      "deniz"
+     ],
+     "ayarla": {
+      "kurucu": "Deniz"
+     },
+     "yeni_nesil": true,
+     "sonuc": "Deniz tahta çıktı! Yeni bir nesil başlıyor.",
+     "sahne": "tabela",
+     "etki": {
+      "mutluluk": 10
+     },
+     "aciklama": "Kimse isim yazmazsa zarla seçilen yedek isim."
+    },
+    {
+     "etiket": "Ozan",
+     "kelimeler": [
+      "ozan"
+     ],
+     "ayarla": {
+      "kurucu": "Ozan"
+     },
+     "yeni_nesil": true,
+     "sonuc": "Ozan tahta çıktı! Yeni bir nesil başlıyor.",
+     "sahne": "tabela",
+     "etki": {
+      "mutluluk": 10
+     },
+     "aciklama": "Kimse isim yazmazsa zarla seçilen yedek isim."
+    },
+    {
+     "etiket": "Alp",
+     "kelimeler": [
+      "alp"
+     ],
+     "ayarla": {
+      "kurucu": "Alp"
+     },
+     "yeni_nesil": true,
+     "sonuc": "Alp tahta çıktı! Yeni bir nesil başlıyor.",
+     "sahne": "tabela",
+     "etki": {
+      "mutluluk": 10
+     },
+     "aciklama": "Kimse isim yazmazsa zarla seçilen yedek isim."
+    }
+   ],
+   "ozel": true,
+   "tur": "isim",
+   "alan": "kurucu",
+   "isim_kurali": "kurucu",
+   "isim_sonuc": "{isim} tahta çıktı! Yeni bir nesil başlıyor."
   }
  ]
 }

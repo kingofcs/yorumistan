@@ -18,6 +18,8 @@ jobs:
   calis:
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    env:
+      TARIH_TOKEN: ${{ secrets.TARIH_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -56,3 +58,16 @@ jobs:
             sleep 10
           done
           exit 1
+      - name: Tarih sayfasi
+        # TARIH_TOKEN eklendiyse herkese açık tarih sayfasını <kullanıcı>/yorumistan-tarih deposuna gönderir (GitHub Pages)
+        if: always() && env.TARIH_TOKEN != ''
+        continue-on-error: true
+        run: |
+          python kod/tarih.py site
+          cd site
+          git init -q -b main
+          git config user.name "yorumistan-bot"
+          git config user.email "yorumistan-bot@users.noreply.github.com"
+          git add index.html
+          git commit -qm "Tarih $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -qf "https://x-access-token:${TARIH_TOKEN}@github.com/${{ github.repository_owner }}/yorumistan-tarih.git" main
