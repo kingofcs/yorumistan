@@ -46,23 +46,42 @@ def _saat(iso):
     return f"{z:%d.%m} {gunler[z.weekday()]} {z:%H:%M}"
 
 
+def _ne_zaman(iso):
+    """Okuması kolay zaman: "bu akşam 20:30", "yarın akşam 20:30", "Cumartesi 20:30"."""
+    try:
+        z = datetime.fromisoformat(iso).astimezone(ZoneInfo("Europe/Istanbul"))
+    except (TypeError, ValueError):
+        return "yakında"
+    simdi = datetime.now(ZoneInfo("Europe/Istanbul"))
+    fark = (z.date() - simdi.date()).days
+    vakit = "akşam" if z.hour >= 17 else "öğlen" if z.hour >= 11 else "sabah"
+    if fark <= 0:
+        return f"bu {vakit} {z:%H:%M}"
+    if fark == 1:
+        return f"yarın {vakit} {z:%H:%M}"
+    gunler = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"]
+    return f"{gunler[z.weekday()]} {z:%H:%M}"
+
+
 def canli_oy(d, cfg, linkler):
     """Sayfanın tepesi: şu anki sorunun oyları, eşiğe kalan kişi ve son karar saati.
     Oylar saatlik işte sayıldığı için en fazla bir saat geriden gelir."""
     dugmeler = "".join(f'<a class="dugme" href="{e(u)}">{e(n)}\'da yorum yaz</a>' for n, u in linkler.items())
     bekleyen, aktif = d.get("bekleyen") or {}, d.get("aktif") or {}
     if bekleyen.get("bolum") and not aktif:
-        return (f'<section class="simdi"><h2>Yakında · Bölüm {bekleyen["bolum"]}</h2>'
-                f'<p class="buyuk">Dünya uyanmak üzere.</p><p>Bölüm {bekleyen["bolum"]} '
-                f'{_saat(bekleyen.get("yayin")) or "yakında"} yayında. İlk soruya ilk cevabı sen ver!</p>{dugmeler}</section>')
+        soru = (bekleyen.get("soru") or {}).get("soru")
+        return (f'<section class="simdi"><h2>Bölüm {bekleyen["bolum"]} · {_ne_zaman(bekleyen.get("yayin"))}</h2>'
+                f'<p class="buyuk">Dünya uyanmak üzere.</p>'
+                + (f'<p>İlk soru: <b>{e(soru)}</b> Bölüm yayınlanınca cevabını yorumlara yaz, ilk sen ol!</p>' if soru
+                   else '<p>Bölüm yayınlanınca ilk soruya ilk cevabı sen ver!</p>') + f'{dugmeler}</section>')
     if not aktif.get("soru"):
         return (f'<section class="simdi"><h2>Yakında</h2><p class="buyuk">Dünya uyanmak üzere.</p>'
                 f'<p>İlk bölüm çok yakında. Kanalları takip et, ilk soruya ilk cevabı sen ver!</p>{dugmeler}</section>')
     soru = aktif["soru"]
     if bekleyen.get("bolum"):
         return (f'<section class="simdi"><h2>Karar verildi</h2><p class="buyuk">{e(soru.get("soru", ""))}</p>'
-                f'<p>Yeterli oy toplandı. Sonuç Bölüm {bekleyen["bolum"]} ile '
-                f'{_saat(bekleyen.get("yayin")) or "yakında"} yayında.</p>{dugmeler}</section>')
+                f'<p>Yeterli oy toplandı. Ne olduğunu Bölüm {bekleyen["bolum"]} gösterecek: '
+                f'{_ne_zaman(bekleyen.get("yayin"))}.</p>{dugmeler}</section>')
     if soru.get("tur") == "isim":
         satirlar = sorted((aktif.get("isimler") or {}).items(), key=lambda x: -x[1])[:5]
     else:
