@@ -80,7 +80,8 @@
     "isimler": {
       "Ayhan": 1,
       "Adnan": 1,
-      "Süleyman": 1
+      "Arif": 1,
+      "Şehmuz": 1
     },
     "siniflar": {
       "6b2026f8d13dd6170a19500b:17899472646653734:18118160465578436": {
@@ -90,7 +91,7 @@
       },
       "6b2026f8d13dd6170a19500b:17899472646653734:18381659377210488": {
         "tur": "isim",
-        "isim": "Süleyman",
+        "isim": "Arif",
         "kaynak": "kelime"
       },
       "6b2026f8d13dd6170a19500b:17899472646653734:17906616498379084": {
@@ -107,14 +108,26 @@
         "tur": "isim",
         "isim": "Ayhan",
         "kaynak": "kelime"
+      },
+      "6b2026f8d13dd6170a19500b:17899472646653734:18657246307000764": {
+        "tur": "konu_disi",
+        "isim": null,
+        "kaynak": "kelime"
+      },
+      "6b2026f8d13dd6170a19500b:17899472646653734:18121603220274992": {
+        "tur": "isim",
+        "isim": "Şehmuz",
+        "kaynak": "kelime"
       }
     },
-    "oy_veren": 3,
+    "oy_veren": 4,
     "islenen": [
       "6b2026f8d13dd6170a19500b:17899472646653734:17906616498379084",
       "6b2026f8d13dd6170a19500b:17899472646653734:17922668949466896",
       "6b2026f8d13dd6170a19500b:17899472646653734:18118160465578436",
-      "6b2026f8d13dd6170a19500b:17899472646653734:18381659377210488"
+      "6b2026f8d13dd6170a19500b:17899472646653734:18121603220274992",
+      "6b2026f8d13dd6170a19500b:17899472646653734:18381659377210488",
+      "6b2026f8d13dd6170a19500b:17899472646653734:18657246307000764"
     ],
     "sabit_yorum": true,
     "hatirlatma": null,
@@ -122,12 +135,14 @@
       "tony": "mr.terlan21",
       "ayhan": "mr.terlan21",
       "adnan": "adnantoprakgayrimenkul",
-      "suleyman": "suleyman_tatar28"
+      "arif": "suleyman_tatar28",
+      "sehmuz": "hasan_mma0"
     },
     "katilanlar": {
       "instagram:mr.terlan21": "mr.terlan21",
       "instagram:adnantoprakgayrimenkul": "adnantoprakgayrimenkul",
-      "instagram:suleyman_tatar28": "suleyman_tatar28"
+      "instagram:suleyman_tatar28": "suleyman_tatar28",
+      "instagram:hasan_mma0": "hasan_mma0"
     }
   },
   "bekleyen": null,
