@@ -240,7 +240,7 @@ def etkilesim(a, yorumlar, cfg, kurucu, yz_bekle=False):
         islenen.add(y["id"])
         if metin is None:
             continue
-        begen = sinif.get("tur") in ("fikir", "isim")
+        begen = True   # cevap verilen her yorum beğenilir (küfür, reklam ve şaka zaten buraya gelmez)
         try:
             if CANLI:
                 if begen and cfg["platformlar"].get(y["platform"], {}).get("begeni") and not y.get("begenildi"):
