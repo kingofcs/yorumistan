@@ -2,6 +2,7 @@
 Yollar ve alanlar Zernio API v2 tanımından (openapi-v2.yaml) alındı (15 Aralık 2026). İlk canlı denemede
 `python kod/calistir.py --kontrol` bunları okuma işlemleriyle sınar."""
 import os
+import re
 import time
 import uuid
 from pathlib import Path
@@ -160,3 +161,21 @@ def yorum_sadele(ham, platform):
             "sahip": sahip,
             "begenildi": bool(ham.get("liked") or ham.get("likedByMe")),
             "cevaplandi": any(isinstance(c.get("from"), dict) and c["from"].get("isOwner") for c in cevaplar)}
+
+
+def yorum_ve_cevaplari(ham, platform):
+    """Yorumu ve altına başkalarının yazdığı cevapları ayrı yorumlar olarak verir.
+    Bot'un cevabının altına yazılan isim ("@yorumistan_ Ayhan?") da böylece okunur."""
+    ana = yorum_sadele(ham, platform)
+    liste = [ana]
+    on_ek = ana["id"].rsplit(":", 1)[0] + ":" if ana.get("id") and ":" in ana["id"] else ""
+    for c in ham.get("replies") or []:
+        y = yorum_sadele(c, platform)
+        if y["sahip"] or not y.get("id"):
+            continue
+        if on_ek and ":" not in y["id"]:
+            y["id"] = on_ek + y["id"]
+        y["metin"] = re.sub(r"^(@[\w.]+\s*)+", "", y["metin"]).strip()   # "@yorumistan_ Ayhan?" -> "Ayhan?"
+        y["cevaplandi"] = False
+        liste.append(y)
+    return liste

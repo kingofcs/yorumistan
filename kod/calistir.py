@@ -185,16 +185,16 @@ def uret_ve_planla(d, cfg, bolum, onceki, soru, esik):
 def yorumlari_topla(a, cfg):
     if not CANLI:
         return []
-    from zernio import Zernio, yorum_sadele
+    from zernio import Zernio, yorum_ve_cevaplari
     z, hepsi = Zernio(), []
     hesaplar = acik_hesaplar(cfg)
     for kayit in [a] + ([a["hatirlatma"]] if a.get("hatirlatma") else []):
         if kayit.get("zernio"):
             for plat, hid in hesaplar.items():
                 for ham in z.yorumlar(kayit["zernio"], hid):
-                    y = yorum_sadele(ham, plat)
-                    if not y["sahip"]:  # kanalın kendi yazdığı soru ve cevaplar sayılmaz
-                        hepsi.append(y)
+                    for y in yorum_ve_cevaplari(ham, plat):   # yorumun altındaki cevaplar da oy sayılır
+                        if not y["sahip"]:  # kanalın kendi yazdığı soru ve cevaplar sayılmaz
+                            hepsi.append(y)
     return hepsi
 
 

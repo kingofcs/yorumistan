@@ -93,7 +93,7 @@ def isim_bicimi(aday, tek_kelime=False):
 
 def isim_temizle(aday, kural=None):
     """Biçime uyan ve izin verilen isim, yoksa None.
-    kural="kurucu": tek kelime ve veri/isimler.json'daki izinli listede olmalı (trol, ünlü, siyasi isim olmaz).
+    kural="kurucu": tek kelime; yasak olmayan her isim olur (izinli liste öncelikli tanınır, sıradan sözler isim sayılmaz).
     Her durumda 'yasak' listesindeki kelimeler (siyasetçi, ünlü, marka, parti) reddedilir."""
     bicim = isim_bicimi(aday, tek_kelime=(kural == "kurucu"))
     if not bicim:
@@ -102,8 +102,8 @@ def isim_temizle(aday, kural=None):
     kelimeler = [sade(k) for k in bicim.split()]
     if any(k in yasak for k in kelimeler) or sade("".join(bicim.split())) in yasak:
         return None
-    if kural == "kurucu" and izinli and kelimeler[0] not in izinli:
-        return None
+    if kural == "kurucu" and kelimeler[0] not in izinli and (kelimeler[0] in ISIM_DEGIL or len(kelimeler[0]) < 3):
+        return None      # listede olmayan isim de olur; ama "süper", "tamam" gibi sıradan sözler isim değildir
     return bicim
 
 
@@ -141,6 +141,16 @@ ISIM_DOLGU = DOLGU | {"bence", "adi", "adini", "ismi", "ismini", "isim", "isimi"
                       "fikir", "guzelmis", "harikasin", "yapmissin", "emek", "emegine", "saglik", "ellerine"}
 
 
+# Tek başına yazılınca isim sanılabilecek sıradan sözler
+ISIM_DEGIL = {"super", "harika", "mukemmel", "efsane", "guzel", "tesekkur", "tesekkurler", "sagol", "sagolun",
+              "ilk", "evet", "hayir", "olur", "tamam", "bravo", "vay", "lol", "haha", "hahaha", "merhaba", "selam",
+              "naber", "devam", "like", "nice", "good", "wow", "cool", "ok", "okey", "yes", "no", "bence", "kral",
+              "krall", "abi", "kanka", "hocam", "bilmem", "bilmiyorum", "hic", "yok", "var", "bu", "su", "o", "isim",
+              "kurucu", "adam", "kisi", "insan", "kopek", "yolcu", "ates", "kuyu", "test", "deneme", "sen", "ben",
+              "biz", "siz", "onlar", "neden", "nasil", "nerede", "ne", "kim", "hangisi", "baba", "anne", "dede",
+              "keske", "aynen", "kesinlikle", "harikasin", "muthis", "inanilmaz", "sahane", "takip", "takipte"}
+
+
 def isim_cikar(metin, kural=None):
     """Yorumdan isim önerisini bulur. -> (isim | None, tür): tür "isim", "uygunsuz", "kufur" ya da "konu_disi".
     kural="kurucu": yorumdaki ilk izinli erkek ismi alınır ("Kerem Bey olsun", "bence kerem çok yakışır").
@@ -157,8 +167,12 @@ def isim_cikar(metin, kural=None):
         for w in sozler:
             if sade(w) in izinli:
                 return isim_temizle(re.sub(r"(.)\1{2,}", r"\1", w), "kurucu"), "isim"
-        # isim gibi bir öneri ama listede değil (ünlü, siyasi, lakap...): tek kelime ya da
-        # iki kelimenin ikisi de büyük harfle ("Mustafa Kemal"); "harika video" gibi sohbetler sayılmaz
+        # listede olmayan tek kelimelik isim de sayılır ("Tony"); yasak, küfür ve sıradan söz değilse
+        if len(kalan) == 1:
+            isim = isim_temizle(re.sub(r"(.)\1{2,}", r"\1", kalan[0]), "kurucu")
+            if isim:
+                return isim, "isim"
+        # iki kelimenin ikisi de büyük harfle ve yasaklı ("Mustafa Kemal") ya da tek kelime ama olmuyor
         if (len(kalan) == 1 or (len(kalan) == 2 and all(w[0].isupper() for w in kalan))) \
                 and isim_bicimi(" ".join(kalan)):
             return None, "uygunsuz"
