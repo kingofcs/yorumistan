@@ -206,6 +206,24 @@ def lider(a):
     return oy.kucuk(a["soru"]["secenekler"][max(range(len(a["oylar"])), key=lambda i: a["oylar"][i])])
 
 
+def oylama_acik_mi(a, cfg, an):
+    """Eşik dolunca karar hemen verilmez: bölüm zaten bir sonraki yayın saatinde çıkacağı için oylama,
+    o saatten 'oylama_kapanis_dakika' öncesine kadar açık kalır (varsayılan 90 dk; 20:30 için 19:00).
+    Böylece eşikten sonra gelen oylar da sayılır ve eşitlikler azalır."""
+    dakika = int(cfg.get("oylama_kapanis_dakika", 90))
+    if dakika <= 0:
+        return False
+    yayin = motor.sonraki_yayin(cfg, an)
+    kapanis = yayin - timedelta(minutes=dakika)
+    a["oylama_kapanis"] = kapanis.isoformat()
+    if an < kapanis:
+        if not a.get("esik_doldu"):
+            a["esik_doldu"] = an.isoformat()
+        log(f"Eşik doldu; oylama {kapanis:%d.%m %H:%M}'e kadar açık, bölüm {yayin:%d.%m %H:%M}'de çıkacak.")
+        return True
+    return False
+
+
 def cevap_metni(a, sinif, sira_no, kurucu):
     """Yorumun sınıfına göre kısa cevap. Küfür, reklam ve şaka yorumlarına cevap yok (None)."""
     tur = sinif.get("tur")
@@ -403,7 +421,9 @@ def calistir():
         sinifla_ve_say(zorla=True)  # karar vermeden önce bekleyen yorumları da yapay zekâya okut
     etkilesim(a, yorumlar, cfg, d.get("kurucu") or "Kurucu", yz_bekle=sy.acik)
     if not d["bekleyen"]:
-        if a["oy_veren"] >= a["esik"]:
+        if a["oy_veren"] >= a["esik"] and oylama_acik_mi(a, cfg, an):
+            pass   # eşik doldu ama oylama yayın saatinden biraz öncesine kadar açık: geç gelen oylar da sayılsın
+        elif a["oy_veren"] >= a["esik"]:
             sonraki_bolum(d, cfg, a)
         elif yas >= cfg["kader_saat"]:
             sonraki_bolum(d, cfg, a, kader=True)

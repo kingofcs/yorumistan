@@ -143,5 +143,7 @@
     "cloudflare_tur": "worker",
     "adres": "https://yorumistan.harunakyasan.workers.dev/",
     "aciklamada_goster": true
-  }
+  },
+  "oylama_kapanis_dakika": 90,
+  "oylama_kapanis_not": "Eşik dolunca oylama, bölümün çıkacağı yayın saatinden bu kadar dakika öncesine kadar açık kalır (20:30 için 19:00). 0 yapılırsa eşik dolar dolmaz karar verilir."
 }

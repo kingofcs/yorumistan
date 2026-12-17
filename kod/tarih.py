@@ -101,8 +101,13 @@ def canli_oy(d, cfg, linkler):
             son = _saat((datetime.fromisoformat(aktif["yayin"]) + timedelta(hours=cfg.get("kader_saat", 48))).isoformat())
         except ValueError:
             son = None
-    durum = (f'<span class="kalan">Yeni bölüm için {kalan} kişi daha lazım.</span>' if kalan
-             else '<span class="kalan">Eşik doldu, yeni bölüm hazırlanıyor!</span>')
+    if kalan:
+        durum = f'<span class="kalan">Yeni bölüm için {kalan} kişi daha lazım.</span>'
+    elif aktif.get("oylama_kapanis"):
+        durum = (f'<span class="kalan">Eşik doldu! Oylama {_ne_zaman(aktif["oylama_kapanis"])} saatine kadar açık; '
+                 f'sıralamayı değiştirmek için hâlâ yazabilirsin.</span>')
+    else:
+        durum = '<span class="kalan">Eşik doldu, yeni bölüm hazırlanıyor!</span>'
     sure = f' Kimse yazmazsa {son} civarında kararı zar verir.' if son and kalan else ""
     return (f'<section class="simdi"><h2>Şu anki soru · Bölüm {aktif.get("bolum")}</h2>'
             f'<p class="buyuk">{e(soru.get("soru", ""))}</p>{oylar}'
