@@ -83,7 +83,7 @@ def canli_oy(d, cfg, linkler):
                 f'<p>Yeterli oy toplandı. Ne olduğunu Bölüm {bekleyen["bolum"]} gösterecek: '
                 f'{_ne_zaman(bekleyen.get("yayin"))}.</p>{dugmeler}</section>')
     if soru.get("tur") == "isim":
-        satirlar = sorted((aktif.get("isimler") or {}).items(), key=lambda x: -x[1])[:5]
+        satirlar = sorted((aktif.get("isimler") or {}).items(), key=lambda x: -x[1])[:8]
     else:
         satirlar = sorted(zip(soru.get("secenekler", []), aktif.get("oylar") or []), key=lambda x: -x[1])
     en_cok = max([n for _, n in satirlar] or [0]) or 1
@@ -101,7 +101,12 @@ def canli_oy(d, cfg, linkler):
             son = _saat((datetime.fromisoformat(aktif["yayin"]) + timedelta(hours=cfg.get("kader_saat", 48))).isoformat())
         except ValueError:
             son = None
-    if kalan:
+    sayilar = [n for _, n in satirlar]
+    berabere = len(sayilar) > 1 and sayilar.count(max(sayilar)) > 1 and max(sayilar) > 0
+    if not kalan and berabere:
+        durum = (f'<span class="kalan">Eşik doldu ama {sayilar.count(max(sayilar))} seçenek berabere: '
+                 f'tek bir oy kazananı belirler! Oylama {_ne_zaman(aktif.get("oylama_kapanis"))} saatine kadar açık.</span>')
+    elif kalan:
         durum = f'<span class="kalan">Yeni bölüm için {kalan} kişi daha lazım.</span>'
     elif aktif.get("oylama_kapanis"):
         durum = (f'<span class="kalan">Eşik doldu! Oylama {_ne_zaman(aktif["oylama_kapanis"])} saatine kadar açık; '

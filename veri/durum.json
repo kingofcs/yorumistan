@@ -2,13 +2,13 @@
   "surum": 1,
   "zar_tohumu": 20261213,
   "asama": 1,
-  "gun": 2,
-  "bolum": 2,
-  "kurucu": "Şehmuz",
+  "gun": 1,
+  "bolum": 1,
+  "kurucu": null,
   "vadi": null,
   "nufus": 1,
   "yiyecek": 0,
-  "su": 2,
+  "su": 3,
   "odun": 0,
   "tas": 0,
   "saglik": 80,
@@ -17,9 +17,7 @@
   "esyalar": [],
   "dostlar": [],
   "esik": 5,
-  "esik_gecmisi": [
-    6
-  ],
+  "esik_gecmisi": [],
   "siradaki_soru": "uyanis",
   "aktif": {
     "yayin": "2026-12-17T20:30:00+03:00",
@@ -163,140 +161,13 @@
       "instagram:hasan_mma0": "hasan_mma0",
       "instagram:ismail90879": "ismail90879",
       "instagram:oziity": "oziity"
-    }
-  },
-  "bekleyen": {
-    "yayin": "2026-12-18T20:30:00+03:00",
-    "zernio": "6b244b179a2cc6c448c5aab9",
-    "video_url": "https://media.zernio.com/temp/1797540627820_2d734fbf74d6d596_bolum-002.mp4",
-    "ilk_yorum": true,
-    "bolum": 2,
-    "soru": {
-      "id": "ilk_gece",
-      "baslik": "İlk gece",
-      "soru": "Gece yaklaşıyor. Sence Şehmuz şimdi ne yapmalı?",
-      "tur": "yol",
-      "isim_kurali": null,
-      "secenekler": [
-        "Ateş yak",
-        "Barınak yap",
-        "Avlan"
-      ],
-      "kelimeler": [
-        [
-          "ates",
-          "atesi",
-          "atesle",
-          "cakmak",
-          "isin",
-          "isinsin",
-          "kamp",
-          "odun",
-          "yak"
-        ],
-        [
-          "barinak",
-          "cadir",
-          "ev",
-          "kulube",
-          "magara",
-          "siginak",
-          "yuva"
-        ],
-        [
-          "acikti",
-          "av",
-          "avla",
-          "avlan",
-          "balik",
-          "meyve",
-          "tavsan",
-          "yemek",
-          "yiyecek"
-        ]
-      ],
-      "yollar": [
-        {
-          "etiket": "Ateş yak",
-          "aciklama": "Isınmak ya da korunmak için ateş yakmak, odun toplayıp ateş yapmak, çakmaktaşı kullanmak",
-          "kelimeler": [
-            "ates",
-            "atesi",
-            "atesle",
-            "cakmak",
-            "isin",
-            "isinsin",
-            "kamp",
-            "odun",
-            "yak"
-          ]
-        },
-        {
-          "etiket": "Barınak yap",
-          "aciklama": "Sığınak, barınak, kulübe, çadır yapmak; mağara bulmak; uyuyacak korunaklı yer hazırlamak",
-          "kelimeler": [
-            "barinak",
-            "cadir",
-            "ev",
-            "kulube",
-            "magara",
-            "siginak",
-            "yuva"
-          ]
-        },
-        {
-          "etiket": "Avlan",
-          "aciklama": "Yiyecek bulmak: avlanmak, balık tutmak, meyve toplamak, karnını doyurmak",
-          "kelimeler": [
-            "acikti",
-            "av",
-            "avla",
-            "avlan",
-            "balik",
-            "meyve",
-            "tavsan",
-            "yemek",
-            "yiyecek"
-          ]
-        }
-      ]
     },
-    "esik": 5,
-    "oylar": [
-      0,
-      0,
-      0
-    ],
-    "isimler": {},
-    "siniflar": {},
-    "oy_veren": 0,
-    "islenen": [],
-    "sabit_yorum": true,
-    "hatirlatma": null
+    "oylama_kapanis": "2026-12-18T19:00:00+03:00",
+    "esik_doldu": "2026-12-17T23:59:58.572607+03:00"
   },
-  "kullanilan_kartlar": [
-    "uyanis"
-  ],
-  "gecmis": [
-    {
-      "bolum": 1,
-      "soru": "uyanis",
-      "kazanan": "Şehmuz",
-      "etiket": "Şehmuz",
-      "oylar": {
-        "Adnan": 1,
-        "Arif": 1,
-        "Ayhan": 1
-      },
-      "zar": null,
-      "sonuc": "Adı artık Şehmuz. Yorumistan'ın ilk insanı.",
-      "soru_metni": "Kurucunun adı ne olsun?",
-      "fikir_sahibi": "hasan_mma0",
-      "ek": [],
-      "toplam": 6,
-      "yil": 1
-    }
-  ],
+  "bekleyen": null,
+  "kullanilan_kartlar": [],
+  "gecmis": [],
   "derlemeler": [],
   "arsiv": [
     {
@@ -305,13 +176,6 @@
       "yayin": "2026-12-17T20:30:00+03:00",
       "video_url": "https://media.zernio.com/temp/1797483991165_4b22e948db14d97a_bolum-001.mp4",
       "dosya": "cikti/bolum-001.mp4"
-    },
-    {
-      "bolum": 2,
-      "baslik": "İlk gece",
-      "yayin": "2026-12-18T20:30:00+03:00",
-      "video_url": "https://media.zernio.com/temp/1797540627820_2d734fbf74d6d596_bolum-002.mp4",
-      "dosya": "cikti/bolum-002.mp4"
     }
   ],
   "ses_kullanim": {
@@ -319,31 +183,5 @@
     "harf": 515
   },
   "kredi_kontrol": "2026-12-17",
-  "kredi_kalan": 111477,
-  "yorumcular": {
-    "instagram:mr.terlan21": {
-      "ad": "mr.terlan21",
-      "bolum": 1
-    },
-    "instagram:adnantoprakgayrimenkul": {
-      "ad": "adnantoprakgayrimenkul",
-      "bolum": 1
-    },
-    "instagram:suleyman_tatar28": {
-      "ad": "suleyman_tatar28",
-      "bolum": 1
-    },
-    "instagram:hasan_mma0": {
-      "ad": "hasan_mma0",
-      "bolum": 1
-    },
-    "instagram:ismail90879": {
-      "ad": "ismail90879",
-      "bolum": 1
-    },
-    "instagram:oziity": {
-      "ad": "oziity",
-      "bolum": 1
-    }
-  }
+  "kredi_kalan": 111477
 }
