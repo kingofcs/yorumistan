@@ -19,8 +19,7 @@
   "esik": 5,
   "esik_gecmisi": [],
   "siradaki_soru": "uyanis",
-  "aktif": null,
-  "bekleyen": {
+  "aktif": {
     "yayin": "2026-12-17T20:30:00+03:00",
     "zernio": "6b236ddc9403fbd38c46e636",
     "video_url": "https://media.zernio.com/temp/1797483991165_4b22e948db14d97a_bolum-001.mp4",
@@ -79,12 +78,29 @@
       0
     ],
     "isimler": {},
-    "siniflar": {},
+    "siniflar": {
+      "6b2026f8d13dd6170a19500b:17899472646653734:18082086707727440": {
+        "tur": "uygunsuz",
+        "isim": null,
+        "kaynak": "kelime"
+      },
+      "6b2026f8d13dd6170a19500b:17899472646653734:18118160465578436": {
+        "tur": "konu_disi",
+        "isim": null,
+        "kaynak": "kelime"
+      }
+    },
     "oy_veren": 0,
-    "islenen": [],
+    "islenen": [
+      "6b2026f8d13dd6170a19500b:17899472646653734:18082086707727440",
+      "6b2026f8d13dd6170a19500b:17899472646653734:18118160465578436"
+    ],
     "sabit_yorum": true,
-    "hatirlatma": null
+    "hatirlatma": null,
+    "ilk_yazan": {},
+    "katilanlar": {}
   },
+  "bekleyen": null,
   "kullanilan_kartlar": [],
   "gecmis": [],
   "derlemeler": [],
@@ -100,5 +116,7 @@
   "ses_kullanim": {
     "ay": "2026-12",
     "harf": 239
-  }
+  },
+  "kredi_kontrol": "2026-12-17",
+  "kredi_kalan": 111477
 }
