@@ -2,13 +2,13 @@
   "surum": 1,
   "zar_tohumu": 20261213,
   "asama": 1,
-  "gun": 1,
-  "bolum": 1,
-  "kurucu": null,
+  "gun": 2,
+  "bolum": 2,
+  "kurucu": "Şehmuz",
   "vadi": null,
   "nufus": 1,
   "yiyecek": 0,
-  "su": 3,
+  "su": 2,
   "odun": 0,
   "tas": 0,
   "saglik": 80,
@@ -17,7 +17,9 @@
   "esyalar": [],
   "dostlar": [],
   "esik": 5,
-  "esik_gecmisi": [],
+  "esik_gecmisi": [
+    6
+  ],
   "siradaki_soru": "uyanis",
   "aktif": {
     "yayin": "2026-12-17T20:30:00+03:00",
@@ -81,7 +83,9 @@
       "Ayhan": 1,
       "Adnan": 1,
       "Arif": 1,
-      "Şehmuz": 1
+      "Şehmuz": 1,
+      "Mehmet": 1,
+      "Ozity": 1
     },
     "siniflar": {
       "6b2026f8d13dd6170a19500b:17899472646653734:18118160465578436": {
@@ -118,14 +122,26 @@
         "tur": "isim",
         "isim": "Şehmuz",
         "kaynak": "kelime"
+      },
+      "6b2026f8d13dd6170a19500b:17899472646653734:18157272397559514": {
+        "tur": "isim",
+        "isim": "Mehmet",
+        "kaynak": "kelime"
+      },
+      "6b2026f8d13dd6170a19500b:17899472646653734:17962488558296601": {
+        "tur": "isim",
+        "isim": "Ozity",
+        "kaynak": "kelime"
       }
     },
-    "oy_veren": 4,
+    "oy_veren": 6,
     "islenen": [
       "6b2026f8d13dd6170a19500b:17899472646653734:17906616498379084",
       "6b2026f8d13dd6170a19500b:17899472646653734:17922668949466896",
+      "6b2026f8d13dd6170a19500b:17899472646653734:17962488558296601",
       "6b2026f8d13dd6170a19500b:17899472646653734:18118160465578436",
       "6b2026f8d13dd6170a19500b:17899472646653734:18121603220274992",
+      "6b2026f8d13dd6170a19500b:17899472646653734:18157272397559514",
       "6b2026f8d13dd6170a19500b:17899472646653734:18381659377210488",
       "6b2026f8d13dd6170a19500b:17899472646653734:18657246307000764"
     ],
@@ -136,18 +152,151 @@
       "ayhan": "mr.terlan21",
       "adnan": "adnantoprakgayrimenkul",
       "arif": "suleyman_tatar28",
-      "sehmuz": "hasan_mma0"
+      "sehmuz": "hasan_mma0",
+      "mehmet": "ismail90879",
+      "ozity": "oziity"
     },
     "katilanlar": {
       "instagram:mr.terlan21": "mr.terlan21",
       "instagram:adnantoprakgayrimenkul": "adnantoprakgayrimenkul",
       "instagram:suleyman_tatar28": "suleyman_tatar28",
-      "instagram:hasan_mma0": "hasan_mma0"
+      "instagram:hasan_mma0": "hasan_mma0",
+      "instagram:ismail90879": "ismail90879",
+      "instagram:oziity": "oziity"
     }
   },
-  "bekleyen": null,
-  "kullanilan_kartlar": [],
-  "gecmis": [],
+  "bekleyen": {
+    "yayin": "2026-12-18T20:30:00+03:00",
+    "zernio": "6b244b179a2cc6c448c5aab9",
+    "video_url": "https://media.zernio.com/temp/1797540627820_2d734fbf74d6d596_bolum-002.mp4",
+    "ilk_yorum": true,
+    "bolum": 2,
+    "soru": {
+      "id": "ilk_gece",
+      "baslik": "İlk gece",
+      "soru": "Gece yaklaşıyor. Sence Şehmuz şimdi ne yapmalı?",
+      "tur": "yol",
+      "isim_kurali": null,
+      "secenekler": [
+        "Ateş yak",
+        "Barınak yap",
+        "Avlan"
+      ],
+      "kelimeler": [
+        [
+          "ates",
+          "atesi",
+          "atesle",
+          "cakmak",
+          "isin",
+          "isinsin",
+          "kamp",
+          "odun",
+          "yak"
+        ],
+        [
+          "barinak",
+          "cadir",
+          "ev",
+          "kulube",
+          "magara",
+          "siginak",
+          "yuva"
+        ],
+        [
+          "acikti",
+          "av",
+          "avla",
+          "avlan",
+          "balik",
+          "meyve",
+          "tavsan",
+          "yemek",
+          "yiyecek"
+        ]
+      ],
+      "yollar": [
+        {
+          "etiket": "Ateş yak",
+          "aciklama": "Isınmak ya da korunmak için ateş yakmak, odun toplayıp ateş yapmak, çakmaktaşı kullanmak",
+          "kelimeler": [
+            "ates",
+            "atesi",
+            "atesle",
+            "cakmak",
+            "isin",
+            "isinsin",
+            "kamp",
+            "odun",
+            "yak"
+          ]
+        },
+        {
+          "etiket": "Barınak yap",
+          "aciklama": "Sığınak, barınak, kulübe, çadır yapmak; mağara bulmak; uyuyacak korunaklı yer hazırlamak",
+          "kelimeler": [
+            "barinak",
+            "cadir",
+            "ev",
+            "kulube",
+            "magara",
+            "siginak",
+            "yuva"
+          ]
+        },
+        {
+          "etiket": "Avlan",
+          "aciklama": "Yiyecek bulmak: avlanmak, balık tutmak, meyve toplamak, karnını doyurmak",
+          "kelimeler": [
+            "acikti",
+            "av",
+            "avla",
+            "avlan",
+            "balik",
+            "meyve",
+            "tavsan",
+            "yemek",
+            "yiyecek"
+          ]
+        }
+      ]
+    },
+    "esik": 5,
+    "oylar": [
+      0,
+      0,
+      0
+    ],
+    "isimler": {},
+    "siniflar": {},
+    "oy_veren": 0,
+    "islenen": [],
+    "sabit_yorum": true,
+    "hatirlatma": null
+  },
+  "kullanilan_kartlar": [
+    "uyanis"
+  ],
+  "gecmis": [
+    {
+      "bolum": 1,
+      "soru": "uyanis",
+      "kazanan": "Şehmuz",
+      "etiket": "Şehmuz",
+      "oylar": {
+        "Adnan": 1,
+        "Arif": 1,
+        "Ayhan": 1
+      },
+      "zar": null,
+      "sonuc": "Adı artık Şehmuz. Yorumistan'ın ilk insanı.",
+      "soru_metni": "Kurucunun adı ne olsun?",
+      "fikir_sahibi": "hasan_mma0",
+      "ek": [],
+      "toplam": 6,
+      "yil": 1
+    }
+  ],
   "derlemeler": [],
   "arsiv": [
     {
@@ -156,12 +305,45 @@
       "yayin": "2026-12-17T20:30:00+03:00",
       "video_url": "https://media.zernio.com/temp/1797483991165_4b22e948db14d97a_bolum-001.mp4",
       "dosya": "cikti/bolum-001.mp4"
+    },
+    {
+      "bolum": 2,
+      "baslik": "İlk gece",
+      "yayin": "2026-12-18T20:30:00+03:00",
+      "video_url": "https://media.zernio.com/temp/1797540627820_2d734fbf74d6d596_bolum-002.mp4",
+      "dosya": "cikti/bolum-002.mp4"
     }
   ],
   "ses_kullanim": {
     "ay": "2026-12",
-    "harf": 239
+    "harf": 515
   },
   "kredi_kontrol": "2026-12-17",
-  "kredi_kalan": 111477
+  "kredi_kalan": 111477,
+  "yorumcular": {
+    "instagram:mr.terlan21": {
+      "ad": "mr.terlan21",
+      "bolum": 1
+    },
+    "instagram:adnantoprakgayrimenkul": {
+      "ad": "adnantoprakgayrimenkul",
+      "bolum": 1
+    },
+    "instagram:suleyman_tatar28": {
+      "ad": "suleyman_tatar28",
+      "bolum": 1
+    },
+    "instagram:hasan_mma0": {
+      "ad": "hasan_mma0",
+      "bolum": 1
+    },
+    "instagram:ismail90879": {
+      "ad": "ismail90879",
+      "bolum": 1
+    },
+    "instagram:oziity": {
+      "ad": "oziity",
+      "bolum": 1
+    }
+  }
 }
