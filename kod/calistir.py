@@ -36,13 +36,21 @@ CEVAPLAR_ISIM = [
     "{isim} not edildi. Şu an en çok söylenen isim: {lider}.",
     "Güzel isim: {isim}. Bakalım kaç kişi aynı şeyi diyecek.",
 ]
+# İsim önerisi sayılamadığında (ünlü, siyasi, lakap ya da kullanıcı adı): reddetmeden, şakayla oyuna davet
 CEVAPLAR_ISIM_RED = [
-    "Bu ismi oylamaya alamıyoruz; ünlü, siyasi ve lakap isimler sayılmıyor. Başka bir isim önerir misin?",
-    "Bu isim listede yok. Sıradan bir isim önerir misin? Mesela Kerem, Arda ya da Tolga.",
+    "Bu isim kurucumuza biraz fazla iddialı geldi 😄 Daha sade bir isim yazar mısın? Mesela Kerem, Arda ya da Tolga.",
+    "Haha, bu ismi ancak bir kral taşır 😄 Kurucumuz boş bir vadide uyanan sıradan biri; ona hangi sade isim yakışır?",
+    "Güzel deneme 😄 Kurucumuz için gerçek, sade bir isim arıyoruz. Senin favorin hangisi?",
+    "Kurucumuz bu isimle biraz utanabilir 😄 Sade bir isim yazarsan hemen oylamaya sayalım.",
+]
+CEVAPLAR_ISIM_RED_GENEL = [   # vadi, ülke gibi isimlerde
+    "Güzel deneme 😄 Aklına gelen başka bir isim yazarsan hemen oylamaya sayalım.",
+    "Bunu biraz değiştirelim mi? 😄 Başka bir isim yaz, en çok yazılan isim olacak.",
 ]
 CEVAPLAR_ISIM_DISI = [
-    "Teşekkürler! Hangi ismi verelim? Yorumuna sadece ismi yaz.",
-    "Kararı sen ver: adı ne olsun? Bir isim yaz, sayalım.",
+    "Teşekkürler! Peki sence adı ne olsun? Sadece ismi yazman yeterli, hemen sayalım.",
+    "Kararı sen ver: adı ne olsun? Bir isim yaz, oyuna sayalım.",
+    "Hâlâ isimsiz! Aklına gelen ilk ismi yaz, belki seninki kazanır.",
 ]
 CEVAPLAR_DISI = [
     "Teşekkürler! Sence {kurucu} şimdi ne yapmalı? Fikrini yaz, sayalım.",
@@ -209,7 +217,8 @@ def cevap_metni(a, sinif, sira_no, kurucu):
         return CEVAPLAR_ISIM[sira_no % len(CEVAPLAR_ISIM)].format(isim=sinif["isim"], lider=lider(a))
     isim_sorusu = a["soru"].get("tur") == "isim"
     if tur == "uygunsuz" and isim_sorusu:
-        return CEVAPLAR_ISIM_RED[sira_no % len(CEVAPLAR_ISIM_RED)]
+        liste = CEVAPLAR_ISIM_RED if a["soru"].get("isim_kurali") == "kurucu" else CEVAPLAR_ISIM_RED_GENEL
+        return liste[sira_no % len(liste)]
     if tur == "konu_disi" and isim_sorusu:
         return CEVAPLAR_ISIM_DISI[sira_no % len(CEVAPLAR_ISIM_DISI)]
     if tur == "konu_disi":
