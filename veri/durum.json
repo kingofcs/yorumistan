@@ -3,7 +3,7 @@
   "zar_tohumu": 20261213,
   "asama": 1,
   "gun": 1,
-  "bolum": 0,
+  "bolum": 1,
   "kurucu": null,
   "vadi": null,
   "nufus": 1,
@@ -20,9 +20,85 @@
   "esik_gecmisi": [],
   "siradaki_soru": "uyanis",
   "aktif": null,
-  "bekleyen": null,
+  "bekleyen": {
+    "yayin": "2026-12-17T20:30:00+03:00",
+    "zernio": "6b236ddc9403fbd38c46e636",
+    "video_url": "https://media.zernio.com/temp/1797483991165_4b22e948db14d97a_bolum-001.mp4",
+    "ilk_yorum": true,
+    "bolum": 1,
+    "soru": {
+      "id": "uyanis",
+      "baslik": "Uyanış",
+      "soru": "Kurucunun adı ne olsun?",
+      "tur": "isim",
+      "isim_kurali": "kurucu",
+      "secenekler": [
+        "Kerem",
+        "Arda",
+        "Tolga"
+      ],
+      "kelimeler": [
+        [
+          "kerem"
+        ],
+        [
+          "arda"
+        ],
+        [
+          "tolga"
+        ]
+      ],
+      "yollar": [
+        {
+          "etiket": "Kerem",
+          "aciklama": "Kimse isim yazmazsa zarla seçilen yedek isim.",
+          "kelimeler": [
+            "kerem"
+          ]
+        },
+        {
+          "etiket": "Arda",
+          "aciklama": "Kimse isim yazmazsa zarla seçilen yedek isim.",
+          "kelimeler": [
+            "arda"
+          ]
+        },
+        {
+          "etiket": "Tolga",
+          "aciklama": "Kimse isim yazmazsa zarla seçilen yedek isim.",
+          "kelimeler": [
+            "tolga"
+          ]
+        }
+      ]
+    },
+    "esik": 5,
+    "oylar": [
+      0,
+      0,
+      0
+    ],
+    "isimler": {},
+    "siniflar": {},
+    "oy_veren": 0,
+    "islenen": [],
+    "sabit_yorum": true,
+    "hatirlatma": null
+  },
   "kullanilan_kartlar": [],
   "gecmis": [],
   "derlemeler": [],
-  "arsiv": []
+  "arsiv": [
+    {
+      "bolum": 1,
+      "baslik": "Uyanış",
+      "yayin": "2026-12-17T20:30:00+03:00",
+      "video_url": "https://media.zernio.com/temp/1797483991165_4b22e948db14d97a_bolum-001.mp4",
+      "dosya": "cikti/bolum-001.mp4"
+    }
+  ],
+  "ses_kullanim": {
+    "ay": "2026-12",
+    "harf": 239
+  }
 }
