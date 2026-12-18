@@ -1,0 +1,22 @@
+--- 2026-12-18T16:03:11.749231
+Traceback (most recent call last):
+  File "/home/runner/work/yorumistan/yorumistan/kod/calistir.py", line 670, in <module>
+    calistir()
+  File "/home/runner/work/yorumistan/yorumistan/kod/calistir.py", line 579, in calistir
+    sonraki_bolum(d, cfg, a)
+  File "/home/runner/work/yorumistan/yorumistan/kod/calistir.py", line 515, in sonraki_bolum
+    d["bekleyen"] = uret_ve_planla(d, cfg, bolum, onceki, soru, d["esik"])
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/yorumistan/yorumistan/kod/calistir.py", line 175, in uret_ve_planla
+    kayit = yayinla(d, cfg, video, kapak, story, bolum, soru)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/yorumistan/yorumistan/kod/calistir.py", line 133, in yayinla
+    g = z.planla(metin, video_url, zaman_utc, hesaplar, anahtar=f"yorumistan-v2-{tur}-{bolum}", youtube=yt,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/yorumistan/yorumistan/kod/zernio.py", line 99, in planla
+    return self._istek("POST", "/posts", True, json=govde, anahtar=anahtar)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/yorumistan/yorumistan/kod/zernio.py", line 31, in _istek
+    raise RuntimeError(f"Zernio {yontem} {yol} -> {r.status_code}: {r.text[:300]}")
+RuntimeError: Zernio POST /posts -> 422: {"error":{"code":"idempotency_key_reused","type":"invalid_request_error","message":"This Idempotency-Key was already used with a different request. Use a new key for a new request.","param":"Idempotency-Key","issues":[{"path":"Idempotency-Key","code":"idempotency_key_reused","message":"This Idempote
+
