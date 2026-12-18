@@ -130,12 +130,12 @@ def yayinla(d, cfg, video, kapak, story, bolum, soru, tur="bolum"):
     kapak_url = z.yukle(kapak, "image/jpeg") if kapak else None
     ilk_yorum = f"{soru['soru']} {cta(soru)}"
     zaman_utc = an.astimezone(ZoneInfo("UTC")).strftime("%Y-%m-%dT%H:%M:%SZ")
-    g = z.planla(metin, video_url, zaman_utc, hesaplar, anahtar=f"yorumistan-v2-{tur}-{bolum}", youtube=yt,
+    g = z.planla(metin, video_url, zaman_utc, hesaplar, anahtar=f"yorumistan-v2-{tur}-{bolum}-{zaman_utc[:13]}", youtube=yt,
                  ilk_yorum=ilk_yorum, kapak_url=kapak_url)
     kayit["ilk_yorum"] = True
     if story_url:
         try:
-            z.hikaye(story_url, zaman_utc, hesaplar["instagram"], anahtar=f"yorumistan-v2-story-{bolum}")
+            z.hikaye(story_url, zaman_utc, hesaplar["instagram"], anahtar=f"yorumistan-v2-story-{bolum}-{zaman_utc[:13]}")
         except RuntimeError as e:
             log("Instagram story planlanamadı (bölüm yine yayında):", e)
     kayit["zernio"] = (g.get("post") or g).get("id") or g.get("_id")
