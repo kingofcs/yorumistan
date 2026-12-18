@@ -190,5 +190,17 @@
     "harf": 515
   },
   "kredi_kontrol": "2026-12-18",
-  "kredi_kalan": 111355
+  "kredi_kalan": 111355,
+  "destek": {
+    "acik": true,
+    "odul_her": 100,
+    "yorumlar": {
+      "1": 10
+    },
+    "begeni": 9,
+    "paylasim": 7,
+    "takip": 3,
+    "okundu": "2026-12-18T08:27:43.921897+03:00",
+    "puan": 77
+  }
 }
