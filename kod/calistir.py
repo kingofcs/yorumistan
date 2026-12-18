@@ -351,15 +351,72 @@ def niyet_cevabi(a, niyet, sira_no):
         kapanis=kapanis_metni(a), lider=lider_sayili(a), ornek=ornek)
 
 
+# ---- cevaba kısa, hikâyeden bir söz: seçilen fikrin sahnesine göre (sonucu ele vermeden)
+SAHNE_TADI = {
+    "barinak": ["Sağlam bir çatı, uzun bir gecenin en iyi dostudur 🏕️", "Rüzgâr nereden eserse essin, {kurucu} sıcacık uyusun 🛖"],
+    "cadir": ["Sağlam bir çatı, uzun bir gecenin en iyi dostudur 🏕️"],
+    "ates": ["Ateş hem ısıtır hem karanlığı uzak tutar 🔥", "Bu gece vadide bir ışık yanacak gibi 🔥"],
+    "av": ["Karın tokken her şey daha kolay 🍖", "Cesur bir seçim, orman sessiz değil 🏹"],
+    "nehir": ["Su hayattır 💧", "Nehrin sesi bile insana iyi gelir 💧"],
+    "kuyu": ["Kendi suyunu çıkaran köy, kimseye muhtaç olmaz 💧"],
+    "yagmur": ["Gökten gelen her damla değerli 🌧️"],
+    "orman": ["Orman çok şey saklar, bakalım ne çıkacak 🌲"],
+    "tepe": ["Yukarıdan bakınca her şey başka görünür ⛰️"],
+    "kiyi": ["Kıyıda neler olduğunu ben de merak ediyorum 🌊"],
+    "firtina": ["Fırtınaya hazır olmak lazım ⛈️"],
+    "saklan": ["Bazen en akıllıca hamle beklemektir 🤫"],
+    "kopek": ["Sadık dost her şeyi değiştirir 🐕"],
+    "yolcu": ["Yeni yüzler yeni hikâyeler getirir 🧳"],
+    "dinlen": ["Yorgun beden karar veremez, dinlenmek de iştir 😴"],
+    "tabela": ["Bu karar tarihe yazılacak gibi 📜"],
+    "alet": ["İyi bir alet işin yarısıdır 🔨"],
+    "calis": ["Emek olmadan köy kurulmaz 💪"],
+    "sevincli": ["Bunu duyan herkes sevinecek 🎉"],
+    "el-sallar": ["Dostluk her zaman kazandırır 🤝"],
+    "yuruyor": ["Yol uzun ama adım adım 🚶"],
+}
+GENEL_TAT = ["Güzel düşünmüşsün 👌", "Bakalım diğerleri ne diyecek 👀", "Bu fikir öne çıkabilir 💡"]
+ISIM_TADI = ["{isim} kulağa çok yakışıyor 👌", "{isim}, güçlü bir isim 💪", "{isim} diye seslenmek güzel olurdu 🙂"]
+
+
+def fikir_tadi(a, yol, kurucu, sira_no):
+    try:
+        import motor as _m
+        sahne = _m.sorular()[a["soru"]["id"]]["secenekler"][yol].get("sahne", "")
+    except (KeyError, IndexError):
+        sahne = ""
+    liste = SAHNE_TADI.get(sahne) or GENEL_TAT
+    return liste[sira_no % len(liste)].format(kurucu=kurucu)
+
+
+def yorum_kat(temel, metin, tat, sira_no):
+    """Cevabın sonuna yorumun tonuna karşılık ('Allah kerim' -> İnşallah 🙏) ya da hikâyeden kısa bir söz ekler."""
+    ham = metin or ""
+    sade_metin = " " + oy.sade(ham) + " "
+    if any(k in sade_metin for k in (" allah ", " insallah ", " allah kerim", " nasip ", " rabbim ", " maşallah ", " masallah ")):
+        karsilik = "İnşallah 🙏"
+    elif any(k in ham for k in ("😂", "🤣", "😅", "😆")) or any(k in sade_metin for k in (" haha", " hehe", " sjsj", " lol ")):
+        karsilik = "😄"
+    elif any(k in ham for k in ("❤", "😍", "🥰", "💕")):
+        karsilik = "❤️"
+    else:
+        karsilik = ""
+    temel = temel[:1].upper() + temel[1:] if temel and temel[0] != '"' else temel
+    return " ".join(x for x in (temel, tat, karsilik) if x)
+
+
 def cevap_metni(a, sinif, sira_no, kurucu, metin=""):
     """Yorumun sınıfına göre kısa cevap. Küfür, reklam ve şaka yorumlarına cevap yok (None)."""
     tur = sinif.get("tur")
     if tur == "fikir" and sinif.get("yol") is not None:
         sira = sorted(range(len(a["oylar"])), key=lambda i: -a["oylar"][i]).index(sinif["yol"]) + 1
         fikir = oy.kucuk((sinif.get("fikir") or a["soru"]["secenekler"][sinif["yol"]]).strip().strip('"'))
-        return CEVAPLAR_FIKIR[sira_no % len(CEVAPLAR_FIKIR)].format(fikir=fikir, lider=lider(a), sira=sira)
+        temel = CEVAPLAR_FIKIR[sira_no % len(CEVAPLAR_FIKIR)].format(fikir=fikir, lider=lider(a), sira=sira)
+        return yorum_kat(temel, metin, fikir_tadi(a, sinif["yol"], kurucu, sira_no), sira_no)
     if tur == "isim" and sinif.get("isim"):
-        return CEVAPLAR_ISIM[sira_no % len(CEVAPLAR_ISIM)].format(isim=sinif["isim"], lider=lider(a))
+        temel = CEVAPLAR_ISIM[sira_no % len(CEVAPLAR_ISIM)].format(isim=sinif["isim"], lider=lider(a))
+        tat = ISIM_TADI[sira_no % len(ISIM_TADI)].format(isim=sinif["isim"])
+        return yorum_kat(temel, metin, tat, sira_no)
     isim_sorusu = a["soru"].get("tur") == "isim"
     if tur == "uygunsuz" and isim_sorusu:
         liste = CEVAPLAR_ISIM_RED if a["soru"].get("isim_kurali") == "kurucu" else CEVAPLAR_ISIM_RED_GENEL
