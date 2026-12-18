@@ -120,7 +120,7 @@
     "esik": 6,
     "oylar": [
       0,
-      2,
+      3,
       0
     ],
     "isimler": {},
@@ -136,10 +136,17 @@
         "yol": 1,
         "fikir": "barınak yap",
         "kaynak": "kelime"
+      },
+      "6b2026f8d13dd6170a19500b:18145372096653068:17888045058533950": {
+        "tur": "fikir",
+        "yol": 1,
+        "fikir": "barınak yap",
+        "kaynak": "kelime"
       }
     },
-    "oy_veren": 2,
+    "oy_veren": 3,
     "islenen": [
+      "6b2026f8d13dd6170a19500b:18145372096653068:17888045058533950",
       "6b2026f8d13dd6170a19500b:18145372096653068:17922632766496323",
       "6b2026f8d13dd6170a19500b:18145372096653068:18197190025407628"
     ],
@@ -150,7 +157,8 @@
     },
     "katilanlar": {
       "instagram:mr.terlan21": "mr.terlan21",
-      "instagram:burakylmz5858": "burakylmz5858"
+      "instagram:burakylmz5858": "burakylmz5858",
+      "instagram:umut28444": "umut28444"
     }
   },
   "bekleyen": null,
@@ -207,13 +215,13 @@
     "odul_her": 100,
     "yorumlar": {
       "1": 32,
-      "2": 2
+      "2": 3
     },
     "begeni": 19,
     "paylasim": 13,
     "takip": 14,
-    "okundu": "2026-12-18T22:26:07.793250+03:00",
-    "puan": 245,
+    "okundu": "2026-12-19T00:47:20.025279+03:00",
+    "puan": 246,
     "odul_sayisi": 1
   },
   "yorumcular": {
