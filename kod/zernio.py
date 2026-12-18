@@ -106,6 +106,30 @@ class Zernio:
                  "scheduledFor": zaman_iso, "timezone": "Europe/Istanbul"}
         return self._istek("POST", "/posts", True, json=govde, anahtar=anahtar)
 
+    # ---- istatistik (Zernio v1 uçları; v2'de karşılığı yok)
+    def v1(self, yol, **params):
+        taban = TABAN.rsplit("/v2", 1)[0] + "/v1"
+        for deneme in range(4):
+            r = self.s.get(taban + yol, params=params, timeout=60)
+            if r.status_code in (429, 500, 502, 503, 504):
+                time.sleep(2 ** deneme * 3)
+                continue
+            if r.status_code == 202:
+                return {}
+            if r.status_code >= 400:
+                raise RuntimeError(f"Zernio GET /v1{yol} -> {r.status_code}: {r.text[:300]}")
+            return r.json() if r.content else {}
+        raise RuntimeError(f"Zernio /v1{yol} tekrar denemeye rağmen başarısız")
+
+    def gonderi_istatistik(self, gonderi_id):
+        """Platform başına beğeni, yorum, paylaşım, kaydetme, izlenme."""
+        return self.v1("/analytics", postId=gonderi_id)
+
+    def takipciler(self, hesap_idler):
+        """{hesap_id: takipçi sayısı}."""
+        v = self.v1("/accounts/follower-stats", accountIds=",".join(hesap_idler))
+        return {a["_id"]: int(a.get("currentFollowers") or 0) for a in v.get("accounts", [])}
+
     def gonderi(self, gonderi_id):
         return self._istek("GET", f"/posts/{gonderi_id}")
 

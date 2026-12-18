@@ -165,7 +165,7 @@ def uret_ve_planla(d, cfg, bolum, onceki, soru, esik):
         ses = seslendirme.anlatim(seslendirme.bolum1_metni(soru), 36.0, d, cfg, log)
         sehir.bolum1_videosu(d, soru, esik, video, kapak=kapak, anlatim=ses)
     else:
-        ses = seslendirme.anlatim(seslendirme.bolum_metni(bolum, onceki, soru), 38.0, d, cfg, log)
+        ses = seslendirme.anlatim(seslendirme.bolum_metni(bolum, onceki, soru), sehir.BOLUM_SURE, d, cfg, log)
         sehir.bolum_videosu(d, bolum, onceki, soru, esik, video, kapak=kapak, anlatim=ses)
     sehir.story_gorseli(kapak, bolum, story)
     sorunlar = kalite.kontrol(video)
@@ -346,6 +346,12 @@ def sonraki_bolum(d, cfg, a, kader=False):
     srp = motor.surpriz(d, cfg)
     if srp:
         ekler.insert(0, srp["metin"])
+    # Topluluğun destek gücü yeni bir eşiği geçtiyse vadiye yardım gelir
+    try:
+        import destek
+        ekler = destek.odul_ver(d) + ekler
+    except Exception:  # noqa: BLE001  ödül olmazsa bölüm yine çıksın
+        log("destek ödülü verilemedi:\n" + traceback.format_exc())
     d["esik_gecmisi"].append(a["oy_veren"])
     d["esik"] = motor.yeni_esik(d, cfg, kader=kader)
     bolum = a["bolum"] + 1
@@ -415,6 +421,11 @@ def calistir():
             log(f"Bölüm {a['bolum']}: {a['oy_veren']}/{a['esik']} kişi fikir yazdı {a['oylar']}")
 
     sinifla_ve_say()
+    try:
+        import destek
+        destek.guncelle(d, cfg, an, log)
+    except Exception:  # noqa: BLE001  istatistik okunamazsa oyun etkilenmesin
+        log("destek gücü okunamadı:\n" + traceback.format_exc())
     yas = (an - zaman(a["yayin"])).total_seconds() / 3600
     karar_ani = not d["bekleyen"] and (a["oy_veren"] >= a["esik"] or yas >= cfg["kader_saat"])
     if karar_ani and sy.acik and any(s.get("kaynak") == "kelime" for s in a["siniflar"].values()):

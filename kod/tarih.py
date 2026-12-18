@@ -63,6 +63,15 @@ def _ne_zaman(iso):
     return f"{gunler[z.weekday()]} {z:%H:%M}"
 
 
+def destek_kunye(d):
+    ds = d.get("destek") or {}
+    if not ds.get("acik"):
+        return ""
+    her = int(ds.get("odul_her", 100)) or 100
+    puan = int(ds.get("puan", 0))
+    return f'<span>Destek gücü {puan} / {(puan // her + 1) * her}</span>'
+
+
 def canli_oy(d, cfg, linkler):
     """Sayfanın tepesi: şu anki sorunun oyları, eşiğe kalan kişi ve son karar saati.
     Oylar saatlik işte sayıldığı için en fazla bir saat geriden gelir."""
@@ -250,7 +259,7 @@ footer{{text-align:center;color:#8d7a62;font-size:14px;padding:0 16px 30px}} a{{
 </style></head><body>
 <header><h1>{e(ad)}</h1><p>Yorumlarla büyüyen dünyanın tarihi</p>
 <div class="kunye"><span>{e(unvan + kurucu)} · {motor.kurucu_yasi(d)} yaşında</span><span>Yıl {tk["yil"]} · {tk["mevsim"]}</span>
-<span>{ASAMA_ADI.get(d.get("asama", 1), "")}</span><span>Nüfus {d.get("nufus", 1)}</span><span>{d.get("bolum", 0)} bölüm</span></div></header>
+<span>{ASAMA_ADI.get(d.get("asama", 1), "")}</span><span>Nüfus {d.get("nufus", 1)}</span><span>{d.get("bolum", 0)} bölüm</span>{destek_kunye(d)}</div></header>
 <main>{simdiki}
 {f'<section><h2>Dünya</h2>{harita_html}<ul>{krallar}</ul></section>' if (harita_html or krallar) else ""}
 {bolum("Onur listesi: usta olan yorumcular", ustalar)}

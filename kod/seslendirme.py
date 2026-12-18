@@ -162,6 +162,8 @@ def bolum1_metni(soru):
 
 
 def bolum_metni(bolum, onceki, soru):
+    """Zamanlar eski 38 sn akışına göre yazılı; sehir.yeni_zaman ile 27,6 sn videoya taşınır."""
+    import sehir
     ilk = onceki.get("fikirler") or []
     oy = f"{onceki.get('toplam', 0)} kişi fikrini yazdı."
     if ilk:
@@ -170,14 +172,16 @@ def bolum_metni(bolum, onceki, soru):
         oy += " Beraberlik çıktı, zar attık."
     if onceki.get("kader"):
         oy = "Yeterince fikir gelmedi. Zar atıldı."
-    return [
-        (0.3, f"[dramatic] Bölüm {bolum}. {onceki['kanca']}"),
+    parcalar = [
+        (0.15, f"[dramatic] {onceki['kanca']}"),
         (3.2, oy),
         (8.2, onceki["sonuc"]),
     ] + ([(18.5, " ".join(e for e in onceki["ek"] if "@" not in e))] if any("@" not in e for e in onceki.get("ek") or []) else []) + [
         (24.2, f"[curious] {soru['soru']}"),
         (33.2, "[excited] Kararı sen ver, fikrini yorumlara yaz!"),
     ]
+    return [(sehir.yeni_zaman(z), m) for z, m in parcalar]
+
 
 
 def hatirlatma_metni(durum):

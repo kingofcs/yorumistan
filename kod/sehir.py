@@ -801,7 +801,11 @@ def bolum_karesi(sahne, durum, bolum, onceki, soru, esik, t):
     baslik_ust(img, f"YORUMİSTAN · Bölüm {bolum}", 1.0)
     if t < 2.8:
         al = 1 - aralik(t, 2.3, 2.8)
-        alt_yazi(img, onceki["kanca"], al, boy=64)
+        alt_yazi(img, onceki["kanca"], al, boy=70)
+        # ilk saniyelerde bu bölümün sorusu: izleyici sonunda ne olacağını baştan bilsin
+        on = kolay(aralik(t, 0.45, 0.9)) * (1 - aralik(t, 2.4, 2.8))
+        if on > 0:
+            soru_onizleme(img, soru["soru"], on)
     fikir_karti(img, onceki["fikirler"], onceki["toplam"], onceki["kazanan_etiket"],
                 aralik(t, 2.8, 4.2) * (1 - aralik(t, 7.4, 7.8)))
     if onceki.get("fikir_sahibi") and 4.6 < t < 7.4:
@@ -816,27 +820,110 @@ def bolum_karesi(sahne, durum, bolum, onceki, soru, esik, t):
     alt_yazi(img, onceki.get("ozet", ""), aralik(t, 18.4, 19.0) * (1 - aralik(t, 23.4, 23.8)), boy=50)
     acik_soru(img, soru["soru"], t, 24.0, soru.get("tur") == "isim")
     cagri(img, t, 33.0, bolum + 1, esik, soru.get("tur") == "isim")
+    destek_sayaci(img, durum, 1.0 - aralik(t, 17.3, 17.8))   # sonra üstte durum çubuğu var
+    destek_tablosu(img, durum, kolay(aralik(t, 27.0, 27.6)) * (1 - aralik(t, 36.0, 36.4)), t)
     return img
 
 
+def soru_onizleme(img, soru, al):
+    """Açılıştaki küçük önizleme: 'Sonunda karar senin: ...'."""
+    f = font(42)
+    satirlar = satirlara_bol(soru, f, 880)[:2]
+    y0 = 1500
+    panel(img, (70, y0 - 70, W - 70, y0 + len(satirlar) * 56 + 10), int(215 * al), (30, 26, 70))
+    d = ImageDraw.Draw(img)
+    d.text((W / 2, y0 - 34), "SONUNDA KARAR SENİN", font=font(30), fill=(255, 200, 80, int(255 * al)), anchor="mm")
+    for k, st in enumerate(satirlar):
+        d.text((W / 2, y0 + 22 + k * 56), st, font=f, fill=(255, 255, 255, int(255 * al)), anchor="mm")
+
+
+def destek_sayaci(img, durum, al):
+    """Sağ üstte topluluğun destek puanı ve bir sonraki ödüle kalan (ödül sistemi açıksa)."""
+    ds = durum.get("destek") or {}
+    if al <= 0 or not ds.get("acik"):
+        return
+    al = min(1.0, al)
+    puan, her = int(ds.get("puan", 0)), int(ds.get("odul_her", 100)) or 100
+    hedef = (puan // her + 1) * her
+    x1, y1, x2, y2 = W - 390, 176, W - 40, 256
+    panel(img, (x1, y1, x2, y2), int(225 * al), (30, 26, 70), 37)
+    d = ImageDraw.Draw(img)
+    d.text((x1 + 26, (y1 + y2) / 2 - 14), "DESTEK GÜCÜ", font=font(22), fill=(255, 200, 80, int(255 * al)), anchor="lm")
+    d.text((x1 + 26, (y1 + y2) / 2 + 16), f"{puan:,} / {hedef:,}".replace(",", "."),
+           font=font(30), fill=(255, 255, 255, int(255 * al)), anchor="lm")
+    oran = (puan % her) / her
+    d.rounded_rectangle([x2 - 112, y1 + 29, x2 - 22, y1 + 51], 11, fill=(70, 66, 110))
+    d.rounded_rectangle([x2 - 112, y1 + 29, x2 - 112 + max(14, int(90 * oran)), y1 + 51], 11, fill=(255, 200, 80))
+
+
+DESTEK_SATIRLARI = [("BEĞENİ", "+1", (220, 60, 80)), ("YORUM", "+1", (60, 140, 230)),
+                    ("ARKADAŞINA GÖNDER", "+4", (60, 180, 110)), ("TAKİP ET", "+10", (240, 170, 40))]
+
+
+def destek_tablosu(img, durum, al, t):
+    """Sonda: hangi hareket kaç destek puanı ve puan dolunca ne olacağı."""
+    ds = durum.get("destek") or {}
+    if al <= 0 or not ds.get("acik"):
+        return
+    puan, her = int(ds.get("puan", 0)), int(ds.get("odul_her", 100)) or 100
+    hedef = (puan // her + 1) * her
+    x1, x2, y = 90, W - 90, 1060
+    kay = int(lerp(60, 0, al))
+    panel(img, (x1 - 20, y - 90 + kay, x2 + 20, y + 4 * 84 + 30 + kay), int(220 * al), (24, 22, 52), 34)
+    d = ImageDraw.Draw(img)
+    d.text((W / 2, y - 46 + kay), f"DESTEK GÜCÜ {puan:,} / {hedef:,}".replace(",", ".") + "  →  VADİYE YARDIM",
+           font=font(32), fill=(255, 200, 80, int(255 * al)), anchor="mm")
+    for k, (ad, deger, renk) in enumerate(DESTEK_SATIRLARI):
+        yy = y + k * 84 + kay
+        d.rounded_rectangle([x1, yy, x2, yy + 66], 33, fill=(14, 14, 30, int(235 * al)), outline=renk + (int(255 * al),), width=4)
+        d.ellipse([x1 + 12, yy + 9, x1 + 60, yy + 57], fill=renk + (int(255 * al),))
+        d.text((x1 + 84, yy + 33), ad, font=font(36), fill=(255, 255, 255, int(255 * al)), anchor="lm")
+        d.text((x2 - 30, yy + 33), deger, font=font(40), fill=(255, 220, 120, int(255 * al)), anchor="rm")
+
+
+# Bölüm videosu eski 38 sn'lik akışla çizilir ama 27,6 sn'ye sıkıştırılır: kanca ve sorunun önizlemesi
+# ilk 3 saniyede, oy ve sonuç daha hızlı, durum kısa, soru, çağrı ve destek tablosu sonda.
+# (eski_bas, eski_bit, yeni_bas, yeni_bit)
+ZAMAN_PARCALARI = [(0.0, 2.8, 0.0, 3.0), (2.8, 7.4, 3.0, 6.6), (7.4, 17.8, 6.6, 13.6),
+                   (17.8, 24.0, 13.6, 17.6), (24.0, 38.0, 17.6, 27.6)]
+BOLUM_SURE = ZAMAN_PARCALARI[-1][3]
+
+
+def eski_zaman(t):
+    """Yeni videodaki saniye -> eski akıştaki saniye."""
+    for eb, ee, yb, ye in ZAMAN_PARCALARI:
+        if t <= ye:
+            return eb + (t - yb) * (ee - eb) / (ye - yb)
+    return ZAMAN_PARCALARI[-1][1]
+
+
+def yeni_zaman(t_eski):
+    """Eski akıştaki saniye -> yeni videodaki saniye (anlatım ve ses efektleri için)."""
+    for eb, ee, yb, ye in ZAMAN_PARCALARI:
+        if t_eski <= ee:
+            return yb + (max(t_eski, eb) - eb) * (ye - yb) / (ee - eb)
+    return BOLUM_SURE
+
+
 def bolum_videosu(durum, bolum, onceki, soru, esik, cikti, kapak=None, anlatim=None):
-    """Bölüm 2 ve sonrası: kanca, oy sonucu, sonuç, durum, yeni soru, çağrı (38 sn)."""
-    sure = 38.0
+    """Bölüm 2 ve sonrası (27,6 sn): kanca ve soru önizlemesi, oy sonucu, sonuç, kısa durum, yeni soru, çağrı."""
+    sure = BOLUM_SURE
     bas_hava = resimli.SONUC_HAVASI.get(onceki.get("soru_id"), "gun")
     son_hava = resimli.SORU_HAVASI.get(soru.get("id"), "gun")
     plan = [(0, bas_hava)] + ([(8.0, "gun")] if bas_hava != "gun" else []) + ([(22.0, son_hava)] if son_hava != "gun" else [])
     sahne = Sahne(durum, plan=plan, sonuc_sahne=onceki.get("sahne"), sonuc_etiket=onceki.get("kazanan_etiket", ""))
-    olaylar = [(0.2, "vuus"), (2.8, "cin")] + [(3.0 + k * 0.12, "tik") for k in range(10)] + [(4.3, "pop"), (8.0, "fanfar")]
-    olaylar += [(x, "kus") for x in (10.5, 13.0, 20.2, 27.5)] + [(24.0, "cin")]
-    olaylar += [(25.3, "pop")] + [(26.0 + k * 0.35, "tik") for k in range(5)] + [(33.0 + k * 0.5, "tik") for k in range(8)]
+    olaylar = [(0.2, "vuus"), (0.6, "cin"), (2.8, "cin")] + [(3.0 + k * 0.12, "tik") for k in range(10)]
+    olaylar += [(4.3, "pop"), (8.0, "fanfar")] + [(x, "kus") for x in (10.5, 13.0, 20.2, 27.5)] + [(24.0, "cin")]
+    olaylar += [(25.3, "pop")] + [(26.0 + k * 0.35, "tik") for k in range(5)] + [(27.2, "fanfar")]
+    olaylar = [(yeni_zaman(z), ad) for z, ad in olaylar]
     ses_yolu = Path(cikti).with_suffix(".wav")
     wav_yaz(ses_yolu, ses_uret(olaylar, sure, tohum=bolum, anlatim=anlatim))
     proc = _ffmpeg(cikti, ses_yolu)
     for kare in range(int(sure * FPS)):
         t = kare / FPS
-        rgb = bolum_karesi(sahne, durum, bolum, onceki, soru, esik, t).convert("RGB")
+        rgb = bolum_karesi(sahne, durum, bolum, onceki, soru, esik, eski_zaman(t)).convert("RGB")
         proc.stdin.write(rgb.tobytes())
-        if kapak and kare == int(29 * FPS):
+        if kapak and kare == int(yeni_zaman(29) * FPS):
             kapak_yap(rgb, bolum, soru, kapak)
     proc.stdin.close()
     proc.wait()
