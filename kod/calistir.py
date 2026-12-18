@@ -49,7 +49,7 @@ CEVAPLAR_ISIM_RED_GENEL = [   # vadi, ülke gibi isimlerde
     "Bunu biraz değiştirelim mi? 😄 Başka bir isim yaz, en çok yazılan isim olacak.",
 ]
 CEVAPLAR_ISIM_DISI = [
-    "Teşekkürler! Peki sence adı ne olsun? Sadece ismi yazman yeterli, hemen sayalım.",
+    "Teşekkürler! Peki sence adı ne olsun? Önerdiğin ismi yazarsan hemen sayalım.",
     "Kararı sen ver: adı ne olsun? Bir isim yaz, oyuna sayalım.",
     "Hâlâ isimsiz! Aklına gelen ilk ismi yaz, belki seninki kazanır.",
 ]
@@ -267,8 +267,8 @@ NIYET_SOZLERI = {
 }
 
 NIYET_CEVAPLARI = {
-    "oy_bahsi": ["Bu yorumda bir {oneri} göremedik 🙏 {oneri_buyuk} ayrı bir yorum olarak yazarsan hemen sayalım. Şu an önde: {lider}.",
-                 "Oyunu sayabilmemiz için {oneri} tek başına yazılmalı, mesela sadece “{ornek}” 🙂 Şu an önde: {lider}."],
+    "oy_bahsi": ["Bu yorumunda bir {oneri} bulamadık 🙏 Hangi {oneri}i önerdiğini yazarsan hemen sayalım. Şu an önde: {lider}.",
+                 "Senin oyunu henüz göremedik 🙏 Önerini yazman yeterli, mesela “bence {ornek}” 🙂 Şu an önde: {lider}."],
     "yz": ["Çizimler ve seslendirme yapay zekâyla hazırlanıyor; hikâyeyi ise tamamen sizin yorumlarınız yazıyor 🙂 Senin {onerin} ne?",
            "Evet, görseller ve ses yapay zekâdan; ama her kararı yorumlar veriyor. Şimdiki soru: {soru}"],
     "arkadas": ["Arkadaşını çağırman harika 🙌 Birlikte bir {oneri} yazın, en çok yazılan kazanır!",

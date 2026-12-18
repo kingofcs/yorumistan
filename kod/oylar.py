@@ -167,14 +167,42 @@ def isim_cikar(metin, kural=None):
         for w in sozler:
             if sade(w) in izinli:
                 return isim_temizle(re.sub(r"(.)\1{2,}", r"\1", w), "kurucu"), "isim"
+        # cümle içindeki isim: "adı Tony olsun", "bence Şehmuz", "Tony koyalım", "ismi Ayhan"
+        H = "A-Za-zÇĞİÖŞÜçğıöşüÂÎÛâîû"
+        kaliplar = [rf"\b(?:ad[ıi]|ism[ıi]|isim|bence|benim[ck]i|oyum)\s+([{H}]+)",
+                    rf"([{H}]+)\s+(?:olsun|olmal[ıi]|koyal[ıi]m|koyun|diyorum|derim|dedim|yazd[ıi]m|olur)\b"]
+        def fiil_gibi(w, tek=False):
+            """Listede olmayan "sayılmadı", "yazdım", "geliyor" gibi fiiller isim sanılmasın. "-di/-du" ile biten
+            sözler (verdi, Ferdi) yalnızca küçük harfle yazıldıysa fiil sayılır; "Ferdi", "Hamdi" isimdir."""
+            if sade(w) in izinli:
+                return False
+            if re.search(r"(d[iu]m|t[iu]m|d[iu]k|t[iu]k|m[iu]s|yor|yorum|acak|ecek|mal[i]|mad[iu]|med[iu]|s[iu]n|l[iu]m)$",
+                         sade(w)):
+                return True
+            return not tek and w[:1].islower() and re.search(r"(d[iu]|t[iu])$", sade(w)) is not None
+
+        for kalip in kaliplar:
+            for aday in re.findall(kalip, temiz, flags=re.IGNORECASE):
+                if sade(aday) in ISIM_DOLGU or sade(aday) in ISIM_DEGIL or fiil_gibi(aday):
+                    continue
+                isim = isim_temizle(re.sub(r"(.)\1{2,}", r"\1", aday), "kurucu")
+                if isim:
+                    return isim, "isim"
+        # cümlenin ortasında büyük harfle yazılmış tek bir isim ("Bence en güzeli Tony, çok havalı")
+        buyukler = [w for i, w in enumerate(sozler) if i > 0 and w[0].isupper() and not w.isupper()
+                    and sade(w) not in ISIM_DOLGU and sade(w) not in ISIM_DEGIL and not fiil_gibi(w)]
+        if len(buyukler) == 1:
+            isim = isim_temizle(buyukler[0], "kurucu")
+            if isim:
+                return isim, "isim"
         # listede olmayan tek kelimelik isim de sayılır ("Tony"); yasak, küfür ve sıradan söz değilse
-        if len(kalan) == 1:
+        if len(kalan) == 1 and not fiil_gibi(kalan[0], tek=len(sozler) == 1):
             isim = isim_temizle(re.sub(r"(.)\1{2,}", r"\1", kalan[0]), "kurucu")
             if isim:
                 return isim, "isim"
         # iki kelimenin ikisi de büyük harfle ve yasaklı ("Mustafa Kemal") ya da tek kelime ama olmuyor
         if (len(kalan) == 1 or (len(kalan) == 2 and all(w[0].isupper() for w in kalan))) \
-                and isim_bicimi(" ".join(kalan)):
+                and isim_bicimi(" ".join(kalan)) and not any(fiil_gibi(w) for w in kalan):
             return None, "uygunsuz"
         return None, "konu_disi"
     tekil = list(dict.fromkeys(kalan))                                       # "Yeşil yeşil" -> "Yeşil"
