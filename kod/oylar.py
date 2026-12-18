@@ -174,9 +174,10 @@ def isim_cikar(metin, kural=None):
         def fiil_gibi(w, tek=False):
             """Listede olmayan "sayılmadı", "yazdım", "geliyor" gibi fiiller isim sanılmasın. "-di/-du" ile biten
             sözler (verdi, Ferdi) yalnızca küçük harfle yazıldıysa fiil sayılır; "Ferdi", "Hamdi" isimdir."""
-            if sade(w) in izinli:
-                return False
-            if re.search(r"(d[iu]m|t[iu]m|d[iu]k|t[iu]k|m[iu]s|yor|yorum|acak|ecek|mal[i]|mad[iu]|med[iu]|s[iu]n|l[iu]m)$",
+            if sade(w) in izinli or (tek and w[:1].isupper()):
+                return False      # büyük harfle tek başına yazılan söz isimdir ("Halim", "Selim")
+            if re.search(r"(d[iu]m|t[iu]m|d[iu]k|t[iu]k|m[iu]s|yor|yorum|acak|ecek|mal[i]|mad[iu]|med[iu]|s[iu]n|"
+                         r"yal[i]m|yel[i]m|koyal[i]m|diyel[i]m|verel[i]m)$",
                          sade(w)):
                 return True
             return not tek and w[:1].islower() and re.search(r"(d[iu]|t[iu])$", sade(w)) is not None
