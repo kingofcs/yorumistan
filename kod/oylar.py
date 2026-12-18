@@ -160,7 +160,9 @@ def isim_cikar(metin, kural=None):
     temiz = re.sub(r"['’][A-Za-zÇĞİÖŞÜçğıöşü]*", " ", metin or "")       # Kerem'in -> Kerem
     sozler = re.findall(r"[A-Za-zÇĞİÖŞÜçğıöşüÂÎÛâîû]+", temiz)
     izinli, yasak = _isim_listesi()
-    if any(sade(w) in yasak for w in sozler):
+    # Yasaklı söz kısa yorumda (1-2 kelime) doğrudan reddedilir. Uzun cümlede sadece aday isim yasaklıysa
+    # reddedilir; "bence de Ayhan iyi" cümlesindeki "iyi" gibi sıradan sözler yüzünden oy kaybolmasın.
+    if len(sozler) <= 2 and any(sade(w) in yasak for w in sozler):
         return None, "uygunsuz"
     kalan = [w for w in sozler if sade(w) not in ISIM_DOLGU]
     if kural == "kurucu":
