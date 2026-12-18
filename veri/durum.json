@@ -81,12 +81,11 @@
     ],
     "isimler": {
       "Ozity": 1,
-      "Dimi": 1,
+      "Ayhan": 7,
       "Adnan": 2,
       "Arif": 2,
       "Şehmuz": 1,
       "Mehmet": 1,
-      "Ayhan": 6,
       "Mustafa": 1,
       "Selahaddin": 1,
       "Hamza": 7,
@@ -249,8 +248,8 @@
         "kaynak": "kelime"
       },
       "6b2026f8d13dd6170a19500b:17899472646653734:18421942384093242": {
-        "tur": "isim",
-        "isim": "Dimi",
+        "tur": "konu_disi",
+        "isim": null,
         "kaynak": "kelime"
       }
     },
@@ -295,7 +294,6 @@
       "mustafa": "bayramli3181",
       "selahaddin": "yagiz58283",
       "hamza": "hamzaedebali56",
-      "dimi": "mr.terlan21",
       "mirac": "umut28444"
     },
     "katilanlar": {
