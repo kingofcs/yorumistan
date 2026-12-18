@@ -76,6 +76,13 @@ def cevap(metin, sira, yayinda):
 
 
 def calistir():
+    import calistir as _c
+    from datetime import datetime as _dt
+    from zoneinfo import ZoneInfo as _Z
+    if not _c.cevap_saati_mi(json.loads((KOK / "ayarlar.json").read_text(encoding="utf-8")),
+                             _dt.now(_Z("Europe/Istanbul"))):
+        print("Tanıtım: bu saatte cevap yazılmıyor (ayarlar > cevap_saatleri).")
+        return
     cfg = json.loads((KOK / "ayarlar.json").read_text(encoding="utf-8"))
     t = cfg.get("tanitim") or {}
     if not t.get("acik"):

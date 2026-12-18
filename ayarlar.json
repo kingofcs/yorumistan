@@ -152,5 +152,10 @@
     "aralik_saat": 2,
     "takipci_taban": 102,
     "not": "Destek gücü = beğeni x1 + yorum x1 + paylaşım x4 + yeni takipçi x10 (bütün oyun gönderileri). Her odul_her puanda bir sonraki bölümde vadiye yardım gelir. takipci_taban: oyundan önceki toplam takipçi."
-  }
+  },
+  "cevap_saatleri": [
+    12,
+    18
+  ],
+  "cevap_saatleri_not": "Yorumlara (beğeni ve cevap) sadece bu saatlerde yazılır; oylar her saat sayılır. Elle çalıştırırken her zaman cevap için: CEVAP_ZORLA=1. Boş liste: her saat."
 }

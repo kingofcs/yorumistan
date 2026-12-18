@@ -148,7 +148,7 @@ ISIM_DEGIL = {"super", "harika", "mukemmel", "efsane", "guzel", "tesekkur", "tes
               "krall", "abi", "kanka", "hocam", "bilmem", "bilmiyorum", "hic", "yok", "var", "bu", "su", "o", "isim",
               "kurucu", "adam", "kisi", "insan", "kopek", "yolcu", "ates", "kuyu", "test", "deneme", "sen", "ben",
               "biz", "siz", "onlar", "neden", "nasil", "nerede", "ne", "kim", "hangisi", "baba", "anne", "dede",
-              "keske", "aynen", "kesinlikle", "harikasin", "muthis", "inanilmaz", "sahane", "takip", "takipte"}
+              "keske", "aynen", "kesinlikle", "harikasin", "muthis", "inanilmaz", "sahane", "takip", "takipte", "dimi", "degil", "mi", "mu", "aynen", "olmaz", "olabilir", "tabi", "tabii", "yani"}
 
 
 def isim_cikar(metin, kural=None):
@@ -205,7 +205,7 @@ def isim_cikar(metin, kural=None):
                 return isim, "isim"
         # iki kelimenin ikisi de büyük harfle ve yasaklı ("Mustafa Kemal") ya da tek kelime ama olmuyor
         if (len(kalan) == 1 or (len(kalan) == 2 and all(w[0].isupper() for w in kalan))) \
-                and isim_bicimi(" ".join(kalan)) and not any(fiil_gibi(w) for w in kalan):
+                and isim_bicimi(" ".join(kalan)) and not any(fiil_gibi(w) or sade(w) in ISIM_DEGIL for w in kalan):
             return None, "uygunsuz"
         return None, "konu_disi"
     tekil = list(dict.fromkeys(kalan))                                       # "Yeşil yeşil" -> "Yeşil"

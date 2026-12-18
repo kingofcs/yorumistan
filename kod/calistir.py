@@ -375,6 +375,15 @@ def cevap_metni(a, sinif, sira_no, kurucu, metin=""):
     return None
 
 
+def cevap_saati_mi(cfg, an):
+    """Yorumlara sadece belirli saatlerde cevap verilir (ör. 12 ve 18). Oylar yine her saat sayılır.
+    Elle çalıştırmada (CEVAP_ZORLA=1) her zaman cevap verilir."""
+    saatler = cfg.get("cevap_saatleri")
+    if not saatler or os.environ.get("CEVAP_ZORLA") == "1":
+        return True
+    return an.hour in [int(x) for x in saatler]
+
+
 def etkilesim(a, yorumlar, cfg, kurucu, yz_bekle=False):
     """Yeni yorumları beğenir ve kısa bir cevap yazar (saatlik sınırla).
     yz_bekle: yapay zekâ açıkken, henüz yapay zekânın okumadığı yorumlara cevap sonraki saate kalır."""
@@ -571,7 +580,10 @@ def calistir():
     karar_ani = not d["bekleyen"] and (a["oy_veren"] >= a["esik"] or yas >= cfg["kader_saat"])
     if karar_ani and sy.acik and any(s.get("kaynak") == "kelime" for s in a["siniflar"].values()):
         sinifla_ve_say(zorla=True)  # karar vermeden önce bekleyen yorumları da yapay zekâya okut
-    etkilesim(a, yorumlar, cfg, d.get("kurucu") or "Kurucu", yz_bekle=sy.acik)
+    if cevap_saati_mi(cfg, an):
+        etkilesim(a, yorumlar, cfg, d.get("kurucu") or "Kurucu", yz_bekle=sy.acik)
+    else:
+        log("Yorum cevapları bu saatte yazılmıyor (ayarlar > cevap_saatleri); oylar sayıldı.")
     if not d["bekleyen"]:
         if a["oy_veren"] >= a["esik"] and oylama_acik_mi(a, cfg, an):
             pass   # eşik doldu ama oylama yayın saatinden biraz öncesine kadar açık: geç gelen oylar da sayılsın
