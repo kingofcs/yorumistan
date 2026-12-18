@@ -135,7 +135,9 @@ def yayinla(d, cfg, video, kapak, story, bolum, soru, tur="bolum"):
     kayit["ilk_yorum"] = True
     if story_url:
         try:
-            z.hikaye(story_url, zaman_utc, hesaplar["instagram"], anahtar=f"yorumistan-v2-story-{bolum}-{zaman_utc[:13]}")
+            h = z.hikaye(story_url, zaman_utc, hesaplar["instagram"], anahtar=f"yorumistan-v2-story-{bolum}-{zaman_utc[:13]}")
+            # bölüm geri alınırsa story de silinebilsin diye numarası saklanır
+            kayit["story_zernio"] = ((h or {}).get("post") or h or {}).get("id") or (h or {}).get("_id")
         except RuntimeError as e:
             log("Instagram story planlanamadı (bölüm yine yayında):", e)
     kayit["zernio"] = (g.get("post") or g).get("id") or g.get("_id")
