@@ -6,6 +6,7 @@
   python kod/calistir.py --ornek     -> Bölüm 1'i sadece bilgisayarda üretir (ornek/ klasörüne)
 """
 import os
+import re
 import sys
 import traceback
 from datetime import datetime, timedelta
@@ -247,7 +248,89 @@ def lider_sayili(a):
     return f"{oy.kucuk(a['soru']['secenekler'][i])} ({oylar[i]} oy)"
 
 
-def cevap_metni(a, sinif, sira_no, kurucu):
+# ---- oy olmayan yorumlarda niyet: övgü, soru, zaman, gülme, eleştiri, selam, arkadaş etiketi
+NIYET_SOZLERI = {
+    "arkadas": [],   # sadece @etiket
+    "oy_bahsi": ["oy verdim", "oy verdik", "oyumu", "oyum", "ismi verdi", "ismi verdik", "ayni ismi", "ayni isim",
+                 "yazdim", "yazdik", "sayilmadi", "saymadi", "neden sayil", "ben de dedim", "bende dedim"],
+    "yz": ["yapay zeka", "yapay zekayla", "ai ile", "ai mi", "yapay mi", "bot mu", "botmu", "otomatik mi"],
+    "zaman": ["ne zaman", "sonraki bolum", "yeni bolum", "devami", "devam ne zaman", "kacta", "saat kac", "bekliyoruz",
+              "bekliyorum", "sabirsiz", "gelsin artik", "hani"],
+    "nasil": ["nasil", "anlamadim", "ne yapiyoruz", "ne yapcaz", "ne yapacagiz", "kurallar", "nasil oynan",
+              "nasil oy", "ne demek", "olay ne", "mantik"],
+    "elestiri": ["sacma", "kotu", "bos", "sikici", "berbat", "anlamsiz", "begenmedim"],
+    "selam": ["selam", "merhaba", "slm", "mrb", "sa ", "selamun", "hey"],
+    "gulme": ["haha", "hehe", "jsjs", "sjsj", "ksks", "lol", "xd", "😂", "🤣", "😅", "😆"],
+    "ovgu": ["harika", "super", "guzel", "efsane", "muthis", "bayildim", "tebrik", "basarili", "emegine",
+             "eline saglik", "cok iyi", "iyi fikir", "helal", "bravo", "takipte", "takip ettim", "begendim",
+             "❤", "😍", "👏", "🔥", "🙌", "💯", "👍"],
+}
+
+NIYET_CEVAPLARI = {
+    "oy_bahsi": ["Bu yorumda bir {oneri} göremedik 🙏 {oneri_buyuk} ayrı bir yorum olarak yazarsan hemen sayalım. Şu an önde: {lider}.",
+                 "Oyunu sayabilmemiz için {oneri} tek başına yazılmalı, mesela sadece “{ornek}” 🙂 Şu an önde: {lider}."],
+    "yz": ["Çizimler ve seslendirme yapay zekâyla hazırlanıyor; hikâyeyi ise tamamen sizin yorumlarınız yazıyor 🙂 Senin {onerin} ne?",
+           "Evet, görseller ve ses yapay zekâdan; ama her kararı yorumlar veriyor. Şimdiki soru: {soru}"],
+    "arkadas": ["Arkadaşını çağırman harika 🙌 Birlikte bir {oneri} yazın, en çok yazılan kazanır!",
+                "Ne kadar çok kişi, o kadar heyecan 😄 Siz de bir {oneri} yazın, oylamaya sayalım!"],
+    "zaman": ["Oylama {kapanis} kapanıyor, sonuç yeni bölümde 20:30'da! Sen de bir {oneri} yazarsan sayılır.",
+              "Yeni bölüm 20:30'da geliyor. Ondan önce bir {oneri} yazarsan sonucu sen de belirlersin!"],
+    "nasil": ["Çok basit: her bölüm bir soruyla biter, yorumlarda en çok yazılan cevap bir sonraki bölümde gerçek olur. "
+              "Şimdiki soru: {soru}",
+              "Bu dünyayı yorumlar kuruyor: en çok yazılan {oneri} kazanıyor ve yeni bölümde ne olduğunu görüyoruz. "
+              "Şimdiki soru: {soru}"],
+    "elestiri": ["Fikrin için teşekkürler, her yorumu okuyup geliştiriyoruz. Sence ne olsa daha iyi olurdu?",
+                 "Eleştirin önemli, not aldık. Hikâyeyi sen değiştirmek istersen bir {oneri} yaz, sayalım."],
+    "selam": ["Merhaba, hoş geldin! 👋 Şimdiki soru: {soru} Bir {oneri} yazarsan oylamaya sayalım.",
+              "Selam! 👋 Yorumistan'a hoş geldin. Senin {onerin} ne olurdu?"],
+    "gulme": ["😄 Peki senin {onerin} ne olurdu? Yaz, oylamaya sayalım!",
+              "Haha 😄 Hadi bir {oneri} yaz, belki seninki kazanır!"],
+    "ovgu": ["Çok teşekkürler! 🙏 Sen de bir {oneri} yazarsan oylamaya sayalım.",
+             "Sağ ol! 🙌 Bu dünyayı birlikte kuruyoruz; senin {onerin} ne?",
+             "Teşekkürler 🙏 Şimdiki soru: {soru} Senin cevabın ne?"],
+}
+
+
+def yorum_niyeti(metin):
+    """Oy sayılmayan bir yorumun ne demek istediği (kelime kurallarıyla)."""
+    ham = (metin or "").strip()
+    sade_metin = " " + oy.sade(ham) + " "
+    if re.fullmatch(r"(@[\w.]+\s*)+", ham):
+        return "arkadas"
+    for niyet in ("oy_bahsi", "yz", "zaman", "nasil", "elestiri", "selam", "gulme", "ovgu"):
+        for soz in NIYET_SOZLERI[niyet]:
+            if (soz in ham) if not soz.isascii() else (f" {soz}" in sade_metin):
+                return niyet
+    if "?" in ham:
+        return "nasil"
+    if "@" in ham:
+        return "arkadas"
+    return None
+
+
+def kapanis_metni(a):
+    try:
+        z = datetime.fromisoformat(a["oylama_kapanis"]).astimezone(ZoneInfo("Europe/Istanbul"))
+    except (KeyError, TypeError, ValueError):
+        return "bu akşam 19:00'da"
+    gun = "bugün" if z.date() == datetime.now(ZoneInfo("Europe/Istanbul")).date() else "yarın"
+    return f"{gun} {z:%H:%M}'da"
+
+
+def niyet_cevabi(a, niyet, sira_no):
+    isim_mi = a["soru"].get("tur") == "isim"
+    secenekler = NIYET_CEVAPLARI[niyet]
+    if isim_mi:
+        ornek = (max((a.get("isimler") or {"Kerem": 0}).items(), key=lambda x: x[1])[0])
+    else:
+        ornek = oy.kucuk((a["soru"].get("secenekler") or ["ateş yak"])[0])
+    return secenekler[sira_no % len(secenekler)].format(
+        oneri="isim" if isim_mi else "fikir", oneri_buyuk="İsmi" if isim_mi else "Fikrini",
+        onerin="isim önerin" if isim_mi else "fikrin", soru=a["soru"].get("soru", ""),
+        kapanis=kapanis_metni(a), lider=lider_sayili(a), ornek=ornek)
+
+
+def cevap_metni(a, sinif, sira_no, kurucu, metin=""):
     """Yorumun sınıfına göre kısa cevap. Küfür, reklam ve şaka yorumlarına cevap yok (None)."""
     tur = sinif.get("tur")
     if tur == "fikir" and sinif.get("yol") is not None:
@@ -260,6 +343,10 @@ def cevap_metni(a, sinif, sira_no, kurucu):
     if tur == "uygunsuz" and isim_sorusu:
         liste = CEVAPLAR_ISIM_RED if a["soru"].get("isim_kurali") == "kurucu" else CEVAPLAR_ISIM_RED_GENEL
         return liste[sira_no % len(liste)]
+    if tur == "konu_disi":
+        niyet = yorum_niyeti(metin)
+        if niyet:
+            return niyet_cevabi(a, niyet, sira_no)
     if tur == "konu_disi" and isim_sorusu:
         return CEVAPLAR_ISIM_DISI[sira_no % len(CEVAPLAR_ISIM_DISI)]
     if tur == "konu_disi":
@@ -298,7 +385,7 @@ def etkilesim(a, yorumlar, cfg, kurucu, yz_bekle=False):
         if sinif.get("tur") == "konu_disi" and verdigi:
             metin = CEVAPLAR_OY_VAR[len(islenen) % len(CEVAPLAR_OY_VAR)].format(oy=verdigi, lider=lider_sayili(a))
         else:
-            metin = cevap_metni(a, sinif, len(islenen), kurucu)
+            metin = cevap_metni(a, sinif, len(islenen), kurucu, y.get("metin", ""))
         islenen.add(y["id"])
         if metin is None:
             continue
