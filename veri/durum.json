@@ -2,22 +2,24 @@
   "surum": 1,
   "zar_tohumu": 20261213,
   "asama": 1,
-  "gun": 1,
-  "bolum": 1,
-  "kurucu": null,
+  "gun": 2,
+  "bolum": 2,
+  "kurucu": "Hamza",
   "vadi": null,
   "nufus": 1,
-  "yiyecek": 0,
-  "su": 3,
+  "yiyecek": 4,
+  "su": 6,
   "odun": 0,
   "tas": 0,
-  "saglik": 80,
+  "saglik": 95,
   "mutluluk": 50,
   "binalar": [],
   "esyalar": [],
   "dostlar": [],
-  "esik": 5,
-  "esik_gecmisi": [],
+  "esik": 6,
+  "esik_gecmisi": [
+    24
+  ],
   "siradaki_soru": "uyanis",
   "aktif": {
     "yayin": "2026-12-17T20:30:00+03:00",
@@ -79,14 +81,16 @@
     ],
     "isimler": {
       "Ozity": 1,
-      "Ayhan": 4,
+      "Dimi": 1,
       "Adnan": 2,
       "Arif": 2,
       "Şehmuz": 1,
       "Mehmet": 1,
+      "Ayhan": 6,
       "Mustafa": 1,
       "Selahaddin": 1,
-      "Hamza": 6
+      "Hamza": 7,
+      "Miraç": 1
     },
     "siniflar": {
       "6b2026f8d13dd6170a19500b:17899472646653734:18118160465578436": {
@@ -213,9 +217,44 @@
         "tur": "isim",
         "isim": "Hamza",
         "kaynak": "kelime"
+      },
+      "6b2026f8d13dd6170a19500b:17899472646653734:17915268300597577": {
+        "tur": "isim",
+        "isim": "Miraç",
+        "kaynak": "kelime"
+      },
+      "6b2026f8d13dd6170a19500b:17899472646653734:17981539968158430": {
+        "tur": "isim",
+        "isim": "Ayhan",
+        "kaynak": "kelime"
+      },
+      "6b2026f8d13dd6170a19500b:17899472646653734:18219581368363726": {
+        "tur": "isim",
+        "isim": "Ayhan",
+        "kaynak": "kelime"
+      },
+      "6b2026f8d13dd6170a19500b:17899472646653734:18459844738125664": {
+        "tur": "isim",
+        "isim": "Hamza",
+        "kaynak": "kelime"
+      },
+      "6b2026f8d13dd6170a19500b:17899472646653734:17963855247015074": {
+        "tur": "isim",
+        "isim": "Ayhan",
+        "kaynak": "kelime"
+      },
+      "6b2026f8d13dd6170a19500b:17899472646653734:17900226969615912": {
+        "tur": "isim",
+        "isim": "Ayhan",
+        "kaynak": "kelime"
+      },
+      "6b2026f8d13dd6170a19500b:17899472646653734:18421942384093242": {
+        "tur": "isim",
+        "isim": "Dimi",
+        "kaynak": "kelime"
       }
     },
-    "oy_veren": 19,
+    "oy_veren": 24,
     "islenen": [
       "6b2026f8d13dd6170a19500b:17899472646653734:17906616498379084",
       "6b2026f8d13dd6170a19500b:17899472646653734:17922668949466896",
@@ -239,6 +278,7 @@
       "6b2026f8d13dd6170a19500b:17899472646653734:18381659377210488",
       "6b2026f8d13dd6170a19500b:17899472646653734:18405193801167213",
       "6b2026f8d13dd6170a19500b:17899472646653734:18406426165165603",
+      "6b2026f8d13dd6170a19500b:17899472646653734:18421942384093242",
       "6b2026f8d13dd6170a19500b:17899472646653734:18438669835149202",
       "6b2026f8d13dd6170a19500b:17899472646653734:18657246307000764"
     ],
@@ -254,7 +294,9 @@
       "mehmet": "ismail90879",
       "mustafa": "bayramli3181",
       "selahaddin": "yagiz58283",
-      "hamza": "hamzaedebali56"
+      "hamza": "hamzaedebali56",
+      "dimi": "mr.terlan21",
+      "mirac": "umut28444"
     },
     "katilanlar": {
       "instagram:oziity": "oziity",
@@ -266,7 +308,6 @@
       "instagram:m_alisenyuz": "m_alisenyuz",
       "instagram:yykirac": "yykirac",
       "instagram:terlanlii.11": "terlanlii.11",
-      "instagram:gazelle.53279469": "gazelle.53279469",
       "instagram:bayramli3181": "bayramli3181",
       "instagram:yagiz58283": "yagiz58283",
       "instagram:hamzaedebali56": "hamzaedebali56",
@@ -275,14 +316,151 @@
       "instagram:canduman38": "canduman38",
       "instagram:hakannkarakas1": "hakannkarakas1",
       "instagram:semih__keskin": "semih__keskin",
-      "instagram:horse.85816294": "horse.85816294"
+      "instagram:horse.85816294": "horse.85816294",
+      "instagram:unicorn.48451476": "unicorn.48451476",
+      "instagram:sheep.3812128": "sheep.3812128",
+      "instagram:1hsancftc1": "1hsancftc1",
+      "instagram:goose.42156746": "goose.42156746",
+      "instagram:swan.35937598": "swan.35937598",
+      "instagram:umut28444": "umut28444"
     },
     "oylama_kapanis": "2026-12-18T19:00:00+03:00",
     "esik_doldu": "2026-12-17T23:59:58.572607+03:00"
   },
-  "bekleyen": null,
-  "kullanilan_kartlar": [],
-  "gecmis": [],
+  "bekleyen": {
+    "yayin": "2026-12-18T20:30:00+03:00",
+    "zernio": "6b255a235931e7d5fe59e1ad",
+    "video_url": "https://media.zernio.com/temp/1797610014739_92914691b658b3c8_bolum-002.mp4",
+    "ilk_yorum": true,
+    "bolum": 2,
+    "soru": {
+      "id": "ilk_gece",
+      "baslik": "İlk gece",
+      "soru": "Gece yaklaşıyor. Sence Hamza şimdi ne yapmalı?",
+      "tur": "yol",
+      "isim_kurali": null,
+      "secenekler": [
+        "Ateş yak",
+        "Barınak yap",
+        "Avlan"
+      ],
+      "kelimeler": [
+        [
+          "ates",
+          "atesi",
+          "atesle",
+          "cakmak",
+          "isin",
+          "isinsin",
+          "kamp",
+          "odun",
+          "yak"
+        ],
+        [
+          "barinak",
+          "cadir",
+          "ev",
+          "kulube",
+          "magara",
+          "siginak",
+          "yuva"
+        ],
+        [
+          "acikti",
+          "av",
+          "avla",
+          "avlan",
+          "balik",
+          "meyve",
+          "tavsan",
+          "yemek",
+          "yiyecek"
+        ]
+      ],
+      "yollar": [
+        {
+          "etiket": "Ateş yak",
+          "aciklama": "Isınmak ya da korunmak için ateş yakmak, odun toplayıp ateş yapmak, çakmaktaşı kullanmak",
+          "kelimeler": [
+            "ates",
+            "atesi",
+            "atesle",
+            "cakmak",
+            "isin",
+            "isinsin",
+            "kamp",
+            "odun",
+            "yak"
+          ]
+        },
+        {
+          "etiket": "Barınak yap",
+          "aciklama": "Sığınak, barınak, kulübe, çadır yapmak; mağara bulmak; uyuyacak korunaklı yer hazırlamak",
+          "kelimeler": [
+            "barinak",
+            "cadir",
+            "ev",
+            "kulube",
+            "magara",
+            "siginak",
+            "yuva"
+          ]
+        },
+        {
+          "etiket": "Avlan",
+          "aciklama": "Yiyecek bulmak: avlanmak, balık tutmak, meyve toplamak, karnını doyurmak",
+          "kelimeler": [
+            "acikti",
+            "av",
+            "avla",
+            "avlan",
+            "balik",
+            "meyve",
+            "tavsan",
+            "yemek",
+            "yiyecek"
+          ]
+        }
+      ]
+    },
+    "esik": 6,
+    "oylar": [
+      0,
+      0,
+      0
+    ],
+    "isimler": {},
+    "siniflar": {},
+    "oy_veren": 0,
+    "islenen": [],
+    "sabit_yorum": true,
+    "hatirlatma": null
+  },
+  "kullanilan_kartlar": [
+    "uyanis"
+  ],
+  "gecmis": [
+    {
+      "bolum": 1,
+      "soru": "uyanis",
+      "kazanan": "Hamza",
+      "etiket": "Hamza",
+      "oylar": {
+        "Hamza": 7,
+        "Ayhan": 6,
+        "Adnan": 2
+      },
+      "zar": null,
+      "sonuc": "Adı artık Hamza. Yorumistan'ın ilk insanı.",
+      "soru_metni": "Kurucunun adı ne olsun?",
+      "fikir_sahibi": "hamzaedebali56",
+      "ek": [
+        "Destek gücü 100 puanı geçti! Vadiye bereket yağdı: yiyecek ve su arttı, Hamza güç topladı."
+      ],
+      "toplam": 24,
+      "yil": 1
+    }
+  ],
   "derlemeler": [],
   "arsiv": [
     {
@@ -291,11 +469,18 @@
       "yayin": "2026-12-17T20:30:00+03:00",
       "video_url": "https://media.zernio.com/temp/1797483991165_4b22e948db14d97a_bolum-001.mp4",
       "dosya": "cikti/bolum-001.mp4"
+    },
+    {
+      "bolum": 2,
+      "baslik": "İlk gece",
+      "yayin": "2026-12-18T20:30:00+03:00",
+      "video_url": "https://media.zernio.com/temp/1797610014739_92914691b658b3c8_bolum-002.mp4",
+      "dosya": "cikti/bolum-002.mp4"
     }
   ],
   "ses_kullanim": {
     "ay": "2026-12",
-    "harf": 515
+    "harf": 841
   },
   "kredi_kontrol": "2026-12-18",
   "kredi_kalan": 111355,
@@ -303,12 +488,111 @@
     "acik": true,
     "odul_her": 100,
     "yorumlar": {
-      "1": 25
+      "1": 32
     },
     "begeni": 17,
     "paylasim": 7,
     "takip": 3,
     "okundu": "2026-12-18T17:12:38.908435+03:00",
-    "puan": 100
+    "puan": 107,
+    "odul_sayisi": 1
+  },
+  "yorumcular": {
+    "instagram:oziity": {
+      "ad": "oziity",
+      "bolum": 1
+    },
+    "instagram:mr.terlan21": {
+      "ad": "mr.terlan21",
+      "bolum": 1
+    },
+    "instagram:adnantoprakgayrimenkul": {
+      "ad": "adnantoprakgayrimenkul",
+      "bolum": 1
+    },
+    "instagram:suleyman_tatar28": {
+      "ad": "suleyman_tatar28",
+      "bolum": 1
+    },
+    "instagram:hasan_mma0": {
+      "ad": "hasan_mma0",
+      "bolum": 1
+    },
+    "instagram:ismail90879": {
+      "ad": "ismail90879",
+      "bolum": 1
+    },
+    "instagram:m_alisenyuz": {
+      "ad": "m_alisenyuz",
+      "bolum": 1
+    },
+    "instagram:yykirac": {
+      "ad": "yykirac",
+      "bolum": 1
+    },
+    "instagram:terlanlii.11": {
+      "ad": "terlanlii.11",
+      "bolum": 1
+    },
+    "instagram:bayramli3181": {
+      "ad": "bayramli3181",
+      "bolum": 1
+    },
+    "instagram:yagiz58283": {
+      "ad": "yagiz58283",
+      "bolum": 1
+    },
+    "instagram:hamzaedebali56": {
+      "ad": "hamzaedebali56",
+      "bolum": 1
+    },
+    "instagram:hizliyakalaa": {
+      "ad": "hizliyakalaa",
+      "bolum": 1
+    },
+    "instagram:edebaligroup": {
+      "ad": "edebaligroup",
+      "bolum": 1
+    },
+    "instagram:canduman38": {
+      "ad": "canduman38",
+      "bolum": 1
+    },
+    "instagram:hakannkarakas1": {
+      "ad": "hakannkarakas1",
+      "bolum": 1
+    },
+    "instagram:semih__keskin": {
+      "ad": "semih__keskin",
+      "bolum": 1
+    },
+    "instagram:horse.85816294": {
+      "ad": "horse.85816294",
+      "bolum": 1
+    },
+    "instagram:unicorn.48451476": {
+      "ad": "unicorn.48451476",
+      "bolum": 1
+    },
+    "instagram:sheep.3812128": {
+      "ad": "sheep.3812128",
+      "bolum": 1
+    },
+    "instagram:1hsancftc1": {
+      "ad": "1hsancftc1",
+      "bolum": 1
+    },
+    "instagram:goose.42156746": {
+      "ad": "goose.42156746",
+      "bolum": 1
+    },
+    "instagram:swan.35937598": {
+      "ad": "swan.35937598",
+      "bolum": 1
+    },
+    "instagram:umut28444": {
+      "ad": "umut28444",
+      "bolum": 1
+    }
   }
 }
