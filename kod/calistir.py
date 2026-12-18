@@ -224,6 +224,29 @@ def oylama_acik_mi(a, cfg, an):
     return False
 
 
+# Oyunu zaten kullanmış birinin sohbet yorumuna (ör. "benle beraber 3 kişi aynı ismi verdi")
+CEVAPLAR_OY_VAR = [
+    "Teşekkürler! Oyun {oy} olarak sayılı 👍 Şu an önde olan: {lider}.",
+    "Oyunu aldık: {oy} ✅ Şu an önde: {lider}. Arkadaşlarını da çağır, sonucu siz belirleyin!",
+    "Not ettik, oyun {oy} olarak duruyor 👍 Sıralamada şu an {lider} önde.",
+]
+
+
+def lider_sayili(a):
+    """Önde olan seçenek ve oy sayısı: 'Adnan (3 oy)'."""
+    if a["soru"].get("tur") == "isim":
+        sayilar = a.get("isimler") or {}
+        if not sayilar:
+            return "henüz kimse"
+        ad, n = max(sayilar.items(), key=lambda x: x[1])
+        return f"{ad} ({n} oy)"
+    oylar = a.get("oylar") or []
+    if not oylar or not max(oylar):
+        return "henüz kimse"
+    i = max(range(len(oylar)), key=lambda k: oylar[k])
+    return f"{oy.kucuk(a['soru']['secenekler'][i])} ({oylar[i]} oy)"
+
+
 def cevap_metni(a, sinif, sira_no, kurucu):
     """Yorumun sınıfına göre kısa cevap. Küfür, reklam ve şaka yorumlarına cevap yok (None)."""
     tur = sinif.get("tur")
@@ -255,6 +278,14 @@ def etkilesim(a, yorumlar, cfg, kurucu, yz_bekle=False):
     if CANLI:
         from zernio import Zernio
         z = Zernio()
+    # Kim neye oy vermiş: oyunu zaten kullanmış birinin sohbet yorumuna "sadece isim yaz" denmesin
+    oyu = {}
+    for y in sorted(yorumlar, key=lambda y: y.get("zaman") or ""):
+        sn = a["siniflar"].get(y.get("id")) or {}
+        etiket = sn.get("isim") if sn.get("tur") == "isim" else (
+            oy.kucuk(a["soru"]["secenekler"][sn["yol"]]) if sn.get("tur") == "fikir" and sn.get("yol") is not None else None)
+        if etiket:
+            oyu[(y["platform"], (y.get("yazar") or "").lower())] = etiket
     for y in sorted(yorumlar, key=lambda y: y.get("zaman") or ""):
         if not y.get("id") or y["id"] in islenen or y.get("cevaplandi"):
             continue
@@ -263,7 +294,11 @@ def etkilesim(a, yorumlar, cfg, kurucu, yz_bekle=False):
         sinif = a["siniflar"].get(y["id"]) or {}
         if yz_bekle and sinif.get("kaynak") == "kelime":
             continue
-        metin = cevap_metni(a, sinif, len(islenen), kurucu)
+        verdigi = oyu.get((y["platform"], (y.get("yazar") or "").lower()))
+        if sinif.get("tur") == "konu_disi" and verdigi:
+            metin = CEVAPLAR_OY_VAR[len(islenen) % len(CEVAPLAR_OY_VAR)].format(oy=verdigi, lider=lider_sayili(a))
+        else:
+            metin = cevap_metni(a, sinif, len(islenen), kurucu)
         islenen.add(y["id"])
         if metin is None:
             continue
