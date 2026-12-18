@@ -79,14 +79,14 @@
     ],
     "isimler": {
       "Ozity": 1,
-      "Ayhan": 2,
+      "Ayhan": 3,
       "Adnan": 2,
       "Arif": 2,
       "Şehmuz": 1,
       "Mehmet": 1,
       "Mustafa": 1,
       "Selahaddin": 1,
-      "Hamza": 5
+      "Hamza": 6
     },
     "siniflar": {
       "6b2026f8d13dd6170a19500b:17899472646653734:18118160465578436": {
@@ -145,8 +145,8 @@
         "kaynak": "kelime"
       },
       "6b2026f8d13dd6170a19500b:17899472646653734:18008135027796473": {
-        "tur": "uygunsuz",
-        "isim": null,
+        "tur": "isim",
+        "isim": "Ayhan",
         "kaynak": "kelime"
       },
       "6b2026f8d13dd6170a19500b:17899472646653734:18085784708442660": {
@@ -198,9 +198,14 @@
         "tur": "isim",
         "isim": "Hamza",
         "kaynak": "kelime"
+      },
+      "6b2026f8d13dd6170a19500b:17899472646653734:18086259383377617": {
+        "tur": "isim",
+        "isim": "Hamza",
+        "kaynak": "kelime"
       }
     },
-    "oy_veren": 16,
+    "oy_veren": 18,
     "islenen": [
       "6b2026f8d13dd6170a19500b:17899472646653734:17906616498379084",
       "6b2026f8d13dd6170a19500b:17899472646653734:17922668949466896",
@@ -210,6 +215,7 @@
       "6b2026f8d13dd6170a19500b:17899472646653734:18008135027796473",
       "6b2026f8d13dd6170a19500b:17899472646653734:18074977523511624",
       "6b2026f8d13dd6170a19500b:17899472646653734:18085784708442660",
+      "6b2026f8d13dd6170a19500b:17899472646653734:18086259383377617",
       "6b2026f8d13dd6170a19500b:17899472646653734:18093996353280204",
       "6b2026f8d13dd6170a19500b:17899472646653734:18108327071462675",
       "6b2026f8d13dd6170a19500b:17899472646653734:18118037090614079",
@@ -247,6 +253,7 @@
       "instagram:ismail90879": "ismail90879",
       "instagram:m_alisenyuz": "m_alisenyuz",
       "instagram:yykirac": "yykirac",
+      "instagram:terlanlii.11": "terlanlii.11",
       "instagram:gazelle.53279469": "gazelle.53279469",
       "instagram:bayramli3181": "bayramli3181",
       "instagram:yagiz58283": "yagiz58283",
@@ -254,7 +261,8 @@
       "instagram:hizliyakalaa": "hizliyakalaa",
       "instagram:edebaligroup": "edebaligroup",
       "instagram:canduman38": "canduman38",
-      "instagram:hakannkarakas1": "hakannkarakas1"
+      "instagram:hakannkarakas1": "hakannkarakas1",
+      "instagram:semih__keskin": "semih__keskin"
     },
     "oylama_kapanis": "2026-12-18T19:00:00+03:00",
     "esik_doldu": "2026-12-17T23:59:58.572607+03:00"
@@ -282,12 +290,12 @@
     "acik": true,
     "odul_her": 100,
     "yorumlar": {
-      "1": 22
+      "1": 23
     },
     "begeni": 17,
     "paylasim": 7,
     "takip": 3,
     "okundu": "2026-12-18T17:12:38.908435+03:00",
-    "puan": 97
+    "puan": 98
   }
 }
