@@ -83,7 +83,9 @@
       "Adnan": 2,
       "Arif": 2,
       "Şehmuz": 1,
-      "Mehmet": 1
+      "Mehmet": 1,
+      "Mustafa": 1,
+      "Selahaddin": 1
     },
     "siniflar": {
       "6b2026f8d13dd6170a19500b:17899472646653734:18118160465578436": {
@@ -160,9 +162,19 @@
         "tur": "isim",
         "isim": "Ayhan",
         "kaynak": "kelime"
+      },
+      "6b2026f8d13dd6170a19500b:17899472646653734:18118037090614079": {
+        "tur": "isim",
+        "isim": "Selahaddin",
+        "kaynak": "kelime"
+      },
+      "6b2026f8d13dd6170a19500b:17899472646653734:18438669835149202": {
+        "tur": "isim",
+        "isim": "Mustafa",
+        "kaynak": "kelime"
       }
     },
-    "oy_veren": 9,
+    "oy_veren": 11,
     "islenen": [
       "6b2026f8d13dd6170a19500b:17899472646653734:17906616498379084",
       "6b2026f8d13dd6170a19500b:17899472646653734:17922668949466896",
@@ -171,12 +183,14 @@
       "6b2026f8d13dd6170a19500b:17899472646653734:18074977523511624",
       "6b2026f8d13dd6170a19500b:17899472646653734:18085784708442660",
       "6b2026f8d13dd6170a19500b:17899472646653734:18108327071462675",
+      "6b2026f8d13dd6170a19500b:17899472646653734:18118037090614079",
       "6b2026f8d13dd6170a19500b:17899472646653734:18118160465578436",
       "6b2026f8d13dd6170a19500b:17899472646653734:18121603220274992",
       "6b2026f8d13dd6170a19500b:17899472646653734:18141681106642651",
       "6b2026f8d13dd6170a19500b:17899472646653734:18157272397559514",
       "6b2026f8d13dd6170a19500b:17899472646653734:18381659377210488",
       "6b2026f8d13dd6170a19500b:17899472646653734:18406426165165603",
+      "6b2026f8d13dd6170a19500b:17899472646653734:18438669835149202",
       "6b2026f8d13dd6170a19500b:17899472646653734:18657246307000764"
     ],
     "sabit_yorum": true,
@@ -188,7 +202,9 @@
       "adnan": "adnantoprakgayrimenkul",
       "arif": "suleyman_tatar28",
       "sehmuz": "hasan_mma0",
-      "mehmet": "ismail90879"
+      "mehmet": "ismail90879",
+      "mustafa": "bayramli3181",
+      "selahaddin": "yagiz58283"
     },
     "katilanlar": {
       "instagram:oziity": "oziity",
@@ -199,7 +215,9 @@
       "instagram:ismail90879": "ismail90879",
       "instagram:m_alisenyuz": "m_alisenyuz",
       "instagram:yykirac": "yykirac",
-      "instagram:gazelle.53279469": "gazelle.53279469"
+      "instagram:gazelle.53279469": "gazelle.53279469",
+      "instagram:bayramli3181": "bayramli3181",
+      "instagram:yagiz58283": "yagiz58283"
     },
     "oylama_kapanis": "2026-12-18T19:00:00+03:00",
     "esik_doldu": "2026-12-17T23:59:58.572607+03:00"
@@ -227,12 +245,12 @@
     "acik": true,
     "odul_her": 100,
     "yorumlar": {
-      "1": 15
+      "1": 17
     },
-    "begeni": 14,
+    "begeni": 17,
     "paylasim": 7,
     "takip": 3,
-    "okundu": "2026-12-18T14:12:43.569326+03:00",
-    "puan": 87
+    "okundu": "2026-12-18T17:12:38.908435+03:00",
+    "puan": 92
   }
 }
