@@ -11,6 +11,10 @@ on:
         description: "Tarih sayfasını değişmemiş olsa da yeniden yayınla"
         type: boolean
         default: false
+      cevap_zorla:
+        description: "Cevap saati olmasa da yorumlara şimdi cevap ver"
+        type: boolean
+        default: false
 
 concurrency:
   group: yorumistan
@@ -27,6 +31,7 @@ jobs:
       TARIH_TOKEN: ${{ secrets.TARIH_TOKEN }}
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CEVAP_ZORLA: ${{ inputs.cevap_zorla && '1' || '0' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
