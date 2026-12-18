@@ -227,10 +227,29 @@ def oylama_acik_mi(a, cfg, an):
 
 # Oyunu zaten kullanmış birinin sohbet yorumuna (ör. "benle beraber 3 kişi aynı ismi verdi")
 CEVAPLAR_OY_VAR = [
-    "Teşekkürler! Oyun {oy} olarak sayılı 👍 Şu an önde olan: {lider}.",
-    "Oyunu aldık: {oy} ✅ Şu an önde: {lider}. Arkadaşlarını da çağır, sonucu siz belirleyin!",
-    "Not ettik, oyun {oy} olarak duruyor 👍 Sıralamada şu an {lider} önde.",
+    "Teşekkürler! Oyun {oy} olarak sayılı 👍 {durum}",
+    "Oyunu aldık: {oy} ✅ {durum} Arkadaşlarını da çağır, sonucu siz belirleyin!",
+    "Not ettik, oyun {oy} olarak duruyor 👍 {durum}",
 ]
+
+
+def oy_durumu(a, secim):
+    """Kişinin oy verdiği seçeneğin yeri: 'Adnan şu an 3 oyla önde!' / '... 2 oyla, öndeki Ayhan 3 oyda.'"""
+    if a["soru"].get("tur") == "isim":
+        sayilar = dict(a.get("isimler") or {})
+    else:
+        sayilar = {oy.kucuk(e): n for e, n in zip(a["soru"].get("secenekler", []), a.get("oylar") or [])}
+    n = sayilar.get(secim, 0)
+    if not sayilar or not n:
+        return f"Şu an önde: {lider_sayili(a)}."
+    en_cok = max(sayilar.values())
+    onde = [k for k, v in sayilar.items() if v == en_cok]
+    if n == en_cok and len(onde) == 1:
+        return f"{secim} şu an {n} oyla önde!"
+    if n == en_cok:
+        digerleri = ", ".join(k for k in onde if k != secim)
+        return f"{secim} şu an {n} oyla {digerleri} ile berabere önde; tek bir oy sonucu değiştirir!"
+    return f"{secim} şu an {n} oyda, öndeki {onde[0]} {en_cok} oyda. Arkadaşlarını çağır, fark kapanabilir!"
 
 
 def lider_sayili(a):
@@ -383,7 +402,7 @@ def etkilesim(a, yorumlar, cfg, kurucu, yz_bekle=False):
             continue
         verdigi = oyu.get((y["platform"], (y.get("yazar") or "").lower()))
         if sinif.get("tur") == "konu_disi" and verdigi:
-            metin = CEVAPLAR_OY_VAR[len(islenen) % len(CEVAPLAR_OY_VAR)].format(oy=verdigi, lider=lider_sayili(a))
+            metin = CEVAPLAR_OY_VAR[len(islenen) % len(CEVAPLAR_OY_VAR)].format(oy=verdigi, durum=oy_durumu(a, verdigi))
         else:
             metin = cevap_metni(a, sinif, len(islenen), kurucu, y.get("metin", ""))
         islenen.add(y["id"])
