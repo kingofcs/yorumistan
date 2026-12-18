@@ -78,17 +78,17 @@
       0
     ],
     "isimler": {
+      "Ozity": 1,
       "Ayhan": 2,
       "Adnan": 2,
       "Arif": 2,
       "Şehmuz": 1,
-      "Mehmet": 1,
-      "Ozity": 1
+      "Mehmet": 1
     },
     "siniflar": {
       "6b2026f8d13dd6170a19500b:17899472646653734:18118160465578436": {
-        "tur": "konu_disi",
-        "isim": null,
+        "tur": "isim",
+        "isim": "Ozity",
         "kaynak": "kelime"
       },
       "6b2026f8d13dd6170a19500b:17899472646653734:18381659377210488": {
@@ -155,6 +155,11 @@
         "tur": "konu_disi",
         "isim": null,
         "kaynak": "kelime"
+      },
+      "6b2026f8d13dd6170a19500b:17899472646653734:18406426165165603": {
+        "tur": "isim",
+        "isim": "Ayhan",
+        "kaynak": "kelime"
       }
     },
     "oy_veren": 9,
@@ -171,26 +176,27 @@
       "6b2026f8d13dd6170a19500b:17899472646653734:18141681106642651",
       "6b2026f8d13dd6170a19500b:17899472646653734:18157272397559514",
       "6b2026f8d13dd6170a19500b:17899472646653734:18381659377210488",
+      "6b2026f8d13dd6170a19500b:17899472646653734:18406426165165603",
       "6b2026f8d13dd6170a19500b:17899472646653734:18657246307000764"
     ],
     "sabit_yorum": true,
     "hatirlatma": null,
     "ilk_yazan": {
+      "ozity": "oziity",
       "tony": "mr.terlan21",
       "ayhan": "mr.terlan21",
       "adnan": "adnantoprakgayrimenkul",
       "arif": "suleyman_tatar28",
       "sehmuz": "hasan_mma0",
-      "mehmet": "ismail90879",
-      "ozity": "oziity"
+      "mehmet": "ismail90879"
     },
     "katilanlar": {
+      "instagram:oziity": "oziity",
       "instagram:mr.terlan21": "mr.terlan21",
       "instagram:adnantoprakgayrimenkul": "adnantoprakgayrimenkul",
       "instagram:suleyman_tatar28": "suleyman_tatar28",
       "instagram:hasan_mma0": "hasan_mma0",
       "instagram:ismail90879": "ismail90879",
-      "instagram:oziity": "oziity",
       "instagram:m_alisenyuz": "m_alisenyuz",
       "instagram:yykirac": "yykirac",
       "instagram:gazelle.53279469": "gazelle.53279469"
@@ -221,12 +227,12 @@
     "acik": true,
     "odul_her": 100,
     "yorumlar": {
-      "1": 14
+      "1": 15
     },
     "begeni": 14,
     "paylasim": 7,
     "takip": 3,
     "okundu": "2026-12-18T11:12:54.091823+03:00",
-    "puan": 86
+    "puan": 87
   }
 }
