@@ -80,7 +80,7 @@
     "isimler": {
       "Ayhan": 1,
       "Adnan": 2,
-      "Arif": 1,
+      "Arif": 2,
       "Şehmuz": 1,
       "Mehmet": 1,
       "Ozity": 1
@@ -135,13 +135,19 @@
         "tur": "isim",
         "isim": "Adnan",
         "kaynak": "kelime"
+      },
+      "6b2026f8d13dd6170a19500b:17899472646653734:18074977523511624": {
+        "tur": "isim",
+        "isim": "Arif",
+        "kaynak": "kelime"
       }
     },
-    "oy_veren": 7,
+    "oy_veren": 8,
     "islenen": [
       "6b2026f8d13dd6170a19500b:17899472646653734:17906616498379084",
       "6b2026f8d13dd6170a19500b:17899472646653734:17922668949466896",
       "6b2026f8d13dd6170a19500b:17899472646653734:17962488558296601",
+      "6b2026f8d13dd6170a19500b:17899472646653734:18074977523511624",
       "6b2026f8d13dd6170a19500b:17899472646653734:18118160465578436",
       "6b2026f8d13dd6170a19500b:17899472646653734:18121603220274992",
       "6b2026f8d13dd6170a19500b:17899472646653734:18141681106642651",
@@ -167,7 +173,8 @@
       "instagram:hasan_mma0": "hasan_mma0",
       "instagram:ismail90879": "ismail90879",
       "instagram:oziity": "oziity",
-      "instagram:m_alisenyuz": "m_alisenyuz"
+      "instagram:m_alisenyuz": "m_alisenyuz",
+      "instagram:yykirac": "yykirac"
     },
     "oylama_kapanis": "2026-12-18T19:00:00+03:00",
     "esik_doldu": "2026-12-17T23:59:58.572607+03:00"
@@ -195,12 +202,12 @@
     "acik": true,
     "odul_her": 100,
     "yorumlar": {
-      "1": 10
+      "1": 11
     },
     "begeni": 9,
     "paylasim": 7,
     "takip": 3,
     "okundu": "2026-12-18T08:27:43.921897+03:00",
-    "puan": 77
+    "puan": 78
   }
 }
