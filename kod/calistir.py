@@ -191,13 +191,25 @@ def yorumlari_topla(a, cfg):
     from zernio import Zernio, yorum_ve_cevaplari
     z, hepsi = Zernio(), []
     hesaplar = acik_hesaplar(cfg)
+    denenen, hatalar = 0, []
     for kayit in [a] + ([a["hatirlatma"]] if a.get("hatirlatma") else []):
         if kayit.get("zernio"):
             for plat, hid in hesaplar.items():
-                for ham in z.yorumlar(kayit["zernio"], hid):
+                denenen += 1
+                try:
+                    hamlar = z.yorumlar(kayit["zernio"], hid)
+                except RuntimeError as e:
+                    # Tek bir platformun hatası (ör. YouTube 403) bütün oyunu durdurmasın:
+                    # o platform bu saat atlanır, diğerlerinin oyları sayılmaya devam eder.
+                    log(f"UYARI: {plat} yorumları okunamadı, bu saat atlandı: {str(e)[:200]}")
+                    hatalar.append(e)
+                    continue
+                for ham in hamlar:
                     for y in yorum_ve_cevaplari(ham, plat):   # yorumun altındaki cevaplar da oy sayılır
                         if not y["sahip"]:  # kanalın kendi yazdığı soru ve cevaplar sayılmaz
                             hepsi.append(y)
+    if denenen and len(hatalar) == denenen:
+        raise hatalar[0]  # hiçbir platform okunamadıysa eskisi gibi hata ver
     return hepsi
 
 
