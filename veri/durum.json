@@ -151,7 +151,12 @@
       "6b2026f8d13dd6170a19500b:18145372096653068:18197190025407628"
     ],
     "sabit_yorum": true,
-    "hatirlatma": null,
+    "hatirlatma": {
+      "yayin": "2026-12-20T20:30:00+03:00",
+      "zernio": "6b26c946d22ba2fb798743a2",
+      "video_url": "https://media.zernio.com/temp/1797704005281_6c3a651fa90b8cce_hatirlatma-002.mp4",
+      "ilk_yorum": true
+    },
     "ilk_yazan": {
       "1": "mr.terlan21"
     },
@@ -206,7 +211,7 @@
   ],
   "ses_kullanim": {
     "ay": "2026-12",
-    "harf": 841
+    "harf": 899
   },
   "kredi_kontrol": "2026-12-19",
   "kredi_kalan": 110871,
