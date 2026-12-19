@@ -15,3 +15,20 @@ Traceback (most recent call last):
     raise RuntimeError(f"Zernio {yontem} {yol} -> {r.status_code}: {r.text[:300]}")
 RuntimeError: Zernio GET /comments -> 403: {"error":{"code":"platform_api_error","type":"platform_error","message":"Failed to fetch comments","param":null,"issues":[],"requestId":"f25ac24b-569c-4034-b07b-2e2fc217c86f","retryable":false,"docUrl":"https://docs.zernio.com/errors/platform_api_error"}}
 
+--- 2026-12-19T07:12:44.992639
+Traceback (most recent call last):
+  File "/home/runner/work/yorumistan/yorumistan/kod/calistir.py", line 741, in <module>
+    calistir()
+  File "/home/runner/work/yorumistan/yorumistan/kod/calistir.py", line 617, in calistir
+    yorumlar = yorumlari_topla(a, cfg)
+               ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/yorumistan/yorumistan/kod/calistir.py", line 197, in yorumlari_topla
+    for ham in z.yorumlar(kayit["zernio"], hid):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/yorumistan/yorumistan/kod/zernio.py", line 145, in yorumlar
+    v = self._istek("GET", "/comments", params=params)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/yorumistan/yorumistan/kod/zernio.py", line 31, in _istek
+    raise RuntimeError(f"Zernio {yontem} {yol} -> {r.status_code}: {r.text[:300]}")
+RuntimeError: Zernio GET /comments -> 403: {"error":{"code":"platform_api_error","type":"platform_error","message":"Failed to fetch comments","param":null,"issues":[],"requestId":"d67c5f38-5557-4a47-b3eb-aa3f9d014e28","retryable":false,"docUrl":"https://docs.zernio.com/errors/platform_api_error"}}
+
