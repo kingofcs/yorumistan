@@ -123,7 +123,7 @@
     "esik": 6,
     "oylar": [
       0,
-      4,
+      10,
       0
     ],
     "isimler": {},
@@ -151,9 +151,51 @@
         "yol": 1,
         "fikir": "barınak yap",
         "kaynak": "kelime"
+      },
+      "6b2026f8d13dd6170a19500b:18091621952535740:18120950150016435": {
+        "tur": "fikir",
+        "yol": 1,
+        "fikir": "barınak yap",
+        "kaynak": "kelime"
+      },
+      "6b2026f8d13dd6170a19500b:18091621952535740:18141809365637584": {
+        "tur": "fikir",
+        "yol": 1,
+        "fikir": "barınak yap",
+        "kaynak": "kelime"
+      },
+      "6b2026f8d13dd6170a19500b:18091621952535740:17964755565270386": {
+        "tur": "fikir",
+        "yol": 1,
+        "fikir": "barınak yap",
+        "kaynak": "kelime"
+      },
+      "6b2026f8d13dd6170a19500b:18091621952535740:18089797295569882": {
+        "tur": "fikir",
+        "yol": 1,
+        "fikir": "barınak yap",
+        "kaynak": "kelime"
+      },
+      "6b2026f8d13dd6170a19500b:18091621952535740:18357339844255660": {
+        "tur": "fikir",
+        "yol": 1,
+        "fikir": "barınak yap",
+        "kaynak": "kelime"
+      },
+      "6b2026f8d13dd6170a19500b:18091621952535740:18080931116782871": {
+        "tur": "fikir",
+        "yol": 1,
+        "fikir": "barınak yap",
+        "kaynak": "kelime"
+      },
+      "6b2026f8d13dd6170a19500b:18091621952535740:17954191680365189": {
+        "tur": "fikir",
+        "yol": 1,
+        "fikir": "barınak yap",
+        "kaynak": "kelime"
       }
     },
-    "oy_veren": 4,
+    "oy_veren": 10,
     "islenen": [
       "6b2026f8d13dd6170a19500b:18145372096653068:17888045058533950",
       "6b2026f8d13dd6170a19500b:18145372096653068:17922632766496323",
@@ -174,7 +216,13 @@
       "instagram:mr.terlan21": "mr.terlan21",
       "instagram:burakylmz5858": "burakylmz5858",
       "instagram:umut28444": "umut28444",
-      "instagram:beyoglulubey": "beyoglulubey"
+      "instagram:beyoglulubey": "beyoglulubey",
+      "instagram:terlanlii.11": "terlanlii.11",
+      "instagram:unicorn.48451476": "unicorn.48451476",
+      "instagram:sheep.3812128": "sheep.3812128",
+      "instagram:horse.85816294": "horse.85816294",
+      "instagram:goose.42156746": "goose.42156746",
+      "instagram:swan.35937598": "swan.35937598"
     }
   },
   "bekleyen": {
@@ -350,13 +398,13 @@
     "odul_her": 100,
     "yorumlar": {
       "1": 32,
-      "2": 4
+      "2": 11
     },
     "begeni": 19,
     "paylasim": 13,
     "takip": 16,
     "okundu": "2026-12-20T20:12:48.836373+03:00",
-    "puan": 267,
+    "puan": 274,
     "odul_sayisi": 2
   },
   "yorumcular": {
