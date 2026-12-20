@@ -524,6 +524,14 @@ def ilk_uc(a):
     return [(e, n) for e, n in liste if n > 0][:3]
 
 
+def hatirlatma_suresi_doldu(a, cfg, an):
+    """Hatırlatma videosu yayınlandıysa izleyiciye en az 'hatirlatma_sonrasi_saat' (24) süre tanınır; sonra karar."""
+    h = a.get("hatirlatma")
+    if not h:
+        return True
+    return an >= zaman(h["yayin"]) + timedelta(hours=cfg.get("hatirlatma_sonrasi_saat", 24))
+
+
 def sonraki_bolum(d, cfg, a, kader=False):
     onceki_soru = a["soru"]
     tohum = f"{d['zar_tohumu']}:{a['bolum']}:kazanan"
@@ -535,12 +543,14 @@ def sonraki_bolum(d, cfg, a, kader=False):
             kazanan, beraberlik = oy.kazanan([0] * len(onceki_soru["secenekler"]), tohum)
     else:
         kazanan, beraberlik = oy.kazanan(a["oylar"], tohum)
+    # Süre dolunca karar verilse de az sayıda net oy varsa "zar atıldı" denmez: zar sadece hiç oy yoksa ya da beraberlikte
+    zar = kader and (a.get("oy_veren", 0) == 0 or beraberlik)
     ilk = ilk_uc(a)
     d["bolum"] = a["bolum"]
     sonuc = motor.kazanani_uygula(d, onceki_soru["id"], kazanan, dict(ilk), isim=isim)
     # Kazanan fikri ilk yazan kişi videoda anılır (kader/zar bölümünde değil)
     fikir_sahibi = None
-    if not kader and cfg.get("fikir_sahibi", {}).get("acik", True):
+    if not zar and cfg.get("fikir_sahibi", {}).get("acik", True):
         anahtar = oy.sade(isim) if isim else str(kazanan)
         fikir_sahibi = (a.get("ilk_yazan") or {}).get(anahtar)
     # Sadık yorumcular, yeni kurulan yapıların ustası olur
@@ -568,15 +578,15 @@ def sonraki_bolum(d, cfg, a, kader=False):
     soru = motor.soru_hazirla(d)
     kazanan_etiket = sonuc["etiket"]
     kanca = f"En çok \"{oy.kucuk(kazanan_etiket) if not isim else kazanan_etiket}\" dediniz. Peki ne oldu?"
-    if kader:
+    if zar:
         kanca = "Yeterince fikir gelmedi. Kaderi zar belirledi."
     if d.get("gecmis"):           # tarih sayfası için: sorunun metni, fikri ilk yazan ve o bölümün olayları
         d["gecmis"][-1].update(soru_metni=onceki_soru.get("soru"), fikir_sahibi=fikir_sahibi, ek=ekler[:2],
                                toplam=a["oy_veren"], yil=motor.takvim(d)["yil"])
     onceki = {"kanca": kanca, "fikirler": ilk, "toplam": a["oy_veren"], "kazanan_etiket": kazanan_etiket,
-              "beraberlik": beraberlik or (kader and a["oy_veren"] == 0),
+              "beraberlik": beraberlik or (zar and a["oy_veren"] == 0),
               "sonuc": sonuc["sonuc"], "ozet": " ".join(ekler[:2]) or motor.ozet_satiri(d), "ek": ekler[:2],
-              "kader": kader, "fikir_sahibi": fikir_sahibi,
+              "kader": zar, "fikir_sahibi": fikir_sahibi,
               "sahne": sonuc.get("sahne"), "olay": sonuc.get("olay") or (srp or {}).get("olay"), "harita": sonuc.get("harita"),
               "soru_id": onceki_soru["id"]}
     log(f"Bölüm {a['bolum']} kararı: {kazanan_etiket} ({ilk}) -> Bölüm {bolum} üretiliyor")
@@ -648,7 +658,7 @@ def calistir():
             pass   # eşik doldu ama oylama yayın saatinden biraz öncesine kadar açık: geç gelen oylar da sayılsın
         elif a["oy_veren"] >= a["esik"]:
             sonraki_bolum(d, cfg, a)
-        elif yas >= cfg["kader_saat"]:
+        elif yas >= cfg["kader_saat"] and hatirlatma_suresi_doldu(a, cfg, an):
             sonraki_bolum(d, cfg, a, kader=True)
         elif yas >= cfg["hatirlatma_saat"] and not a.get("hatirlatma"):
             hatirlatma(d, cfg, a)

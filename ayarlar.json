@@ -37,6 +37,7 @@
   "esik_ortalama_payi": 0.8,
   "hatirlatma_saat": 24,
   "kader_saat": 48,
+  "hatirlatma_sonrasi_saat": 24,
   "kader_esik_indirimi": 0.3,
   "saatlik_en_fazla_cevap": 25,
   "platformlar": {
