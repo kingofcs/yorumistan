@@ -191,13 +191,25 @@ def yorumlari_topla(a, cfg):
     from zernio import Zernio, yorum_ve_cevaplari
     z, hepsi = Zernio(), []
     hesaplar = acik_hesaplar(cfg)
+    denenen, hatalar = 0, []
     for kayit in [a] + ([a["hatirlatma"]] if a.get("hatirlatma") else []):
         if kayit.get("zernio"):
             for plat, hid in hesaplar.items():
-                for ham in z.yorumlar(kayit["zernio"], hid):
+                denenen += 1
+                try:
+                    hamlar = z.yorumlar(kayit["zernio"], hid)
+                except RuntimeError as e:
+                    # Tek bir platformun hatası (ör. YouTube 403) bütün oyunu durdurmasın:
+                    # o platform bu saat atlanır, diğerlerinin oyları sayılmaya devam eder.
+                    log(f"UYARI: {plat} yorumları okunamadı, bu saat atlandı: {str(e)[:200]}")
+                    hatalar.append(e)
+                    continue
+                for ham in hamlar:
                     for y in yorum_ve_cevaplari(ham, plat):   # yorumun altındaki cevaplar da oy sayılır
                         if not y["sahip"]:  # kanalın kendi yazdığı soru ve cevaplar sayılmaz
                             hepsi.append(y)
+    if denenen and len(hatalar) == denenen:
+        raise hatalar[0]  # hiçbir platform okunamadıysa eskisi gibi hata ver
     return hepsi
 
 
@@ -222,7 +234,7 @@ def oylama_acik_mi(a, cfg, an):
     if an < kapanis:
         if not a.get("esik_doldu"):
             a["esik_doldu"] = an.isoformat()
-        log(f"Eşik doldu; oylama {kapanis:%d.%m %H:%M}'e kadar açık, bölüm {yayin:%d.%m %H:%M}'de çıkacak.")
+        log(f"Eşik doldu; oylama {kapanis:%d.%m} {kapanis:%H:%M} kapanıyor, bölüm {yayin:%d.%m} {saat_ekli(f'{yayin:%H:%M}')} çıkacak.")
         return True
     return False
 
@@ -294,8 +306,8 @@ NIYET_CEVAPLARI = {
            "Evet, görseller ve ses yapay zekâdan; ama her kararı yorumlar veriyor. Şimdiki soru: {soru}"],
     "arkadas": ["Arkadaşını çağırman harika 🙌 Birlikte bir {oneri} yazın, en çok yazılan kazanır!",
                 "Ne kadar çok kişi, o kadar heyecan 😄 Siz de bir {oneri} yazın, oylamaya sayalım!"],
-    "zaman": ["Oylama {kapanis} kapanıyor, sonuç yeni bölümde 20:00'de! Sen de bir {oneri} yazarsan sayılır.",
-              "Yeni bölüm 20:00'de geliyor. Ondan önce bir {oneri} yazarsan sonucu sen de belirlersin!"],
+    "zaman": ["Oylama {kapanis} kapanıyor, sonuç yeni bölümde {yayin}! Sen de bir {oneri} yazarsan sayılır.",
+              "Yeni bölüm {yayin} geliyor. Ondan önce bir {oneri} yazarsan sonucu sen de belirlersin!"],
     "nasil": ["Çok basit: her bölüm bir soruyla biter, yorumlarda en çok yazılan cevap bir sonraki bölümde gerçek olur. "
               "Şimdiki soru: {soru}",
               "Bu dünyayı yorumlar kuruyor: en çok yazılan {oneri} kazanıyor ve yeni bölümde ne olduğunu görüyoruz. "
@@ -329,13 +341,31 @@ def yorum_niyeti(metin):
     return None
 
 
+def saat_ekli(hhmm):
+    """'20:00' -> "20:00'de", '20:30' -> "20:30'da" (söylenen son sayıya göre bulunma eki)."""
+    sa, dk = map(int, hhmm.split(":"))
+    n = dk or sa
+    birler = {0: "da", 1: "de", 2: "de", 3: "te", 4: "te", 5: "te", 6: "da", 7: "de", 8: "de", 9: "da"}
+    onlar = {1: "da", 2: "de", 3: "da", 4: "ta", 5: "de"}
+    ek = birler[n % 10] if n % 10 or n == 0 else onlar[n // 10]
+    return f"{hhmm}'{ek}"
+
+
+def yayin_saati_metni(a):
+    try:
+        import motor as _m
+        return saat_ekli(_m.sonraki_yayin(_m.ayarlar()).strftime("%H:%M"))
+    except Exception:  # noqa: BLE001
+        return "akşam"
+
+
 def kapanis_metni(a):
     try:
         z = datetime.fromisoformat(a["oylama_kapanis"]).astimezone(ZoneInfo("Europe/Istanbul"))
     except (KeyError, TypeError, ValueError):
         return "bu akşam 19:00'da"
     gun = "bugün" if z.date() == datetime.now(ZoneInfo("Europe/Istanbul")).date() else "yarın"
-    return f"{gun} {z:%H:%M}'da"
+    return f"{gun} {saat_ekli(f'{z:%H:%M}')}"
 
 
 def niyet_cevabi(a, niyet, sira_no):
@@ -348,7 +378,7 @@ def niyet_cevabi(a, niyet, sira_no):
     return secenekler[sira_no % len(secenekler)].format(
         oneri="isim" if isim_mi else "fikir", oneri_buyuk="İsmi" if isim_mi else "Fikrini",
         onerin="isim önerin" if isim_mi else "fikrin", soru=a["soru"].get("soru", ""),
-        kapanis=kapanis_metni(a), lider=lider_sayili(a), ornek=ornek)
+        kapanis=kapanis_metni(a), lider=lider_sayili(a), ornek=ornek, yayin=yayin_saati_metni(a))
 
 
 # ---- cevaba kısa, hikâyeden bir söz: seçilen fikrin sahnesine göre (sonucu ele vermeden)
