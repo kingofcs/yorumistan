@@ -227,7 +227,9 @@
       "instagram:horse.85816294": "horse.85816294",
       "instagram:goose.42156746": "goose.42156746",
       "instagram:swan.35937598": "swan.35937598"
-    }
+    },
+    "oylama_kapanis": "2026-12-21T19:00:00+03:00",
+    "esik_doldu": "2026-12-21T16:33:15.290426+03:00"
   },
   "bekleyen": null,
   "kullanilan_kartlar": [
@@ -287,9 +289,9 @@
     },
     "begeni": 19,
     "paylasim": 13,
-    "takip": 16,
-    "okundu": "2026-12-21T14:12:42.728573+03:00",
-    "puan": 274,
+    "takip": 17,
+    "okundu": "2026-12-21T16:33:15.290426+03:00",
+    "puan": 284,
     "odul_sayisi": 1
   },
   "yorumcular": {
