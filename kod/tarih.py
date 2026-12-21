@@ -47,7 +47,7 @@ def _saat(iso):
 
 
 def _ne_zaman(iso):
-    """Okuması kolay zaman: "bu akşam 20:30", "yarın akşam 20:30", "Cumartesi 20:30"."""
+    """Okuması kolay zaman: "bu akşam 20:00", "yarın akşam 20:00", "Cumartesi 20:00"."""
     try:
         z = datetime.fromisoformat(iso).astimezone(ZoneInfo("Europe/Istanbul"))
     except (TypeError, ValueError):
