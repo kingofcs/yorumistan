@@ -4649,6 +4649,667 @@
    "alan": "kurucu",
    "isim_kurali": "kurucu",
    "isim_sonuc": "{isim} tahta çıktı! Yeni bir nesil başlıyor."
+  },
+  {
+   "id": "ayak_izleri",
+   "asama": 1,
+   "baslik": "Ayak izleri",
+   "soru": "Çamurda tanımadığı ayak izleri var. Sence {kurucu} ne yapmalı?",
+   "secenekler": [
+    {
+     "etiket": "İzleri takip et",
+     "kelimeler": [
+      "iz",
+      "izle",
+      "takip",
+      "pesinden",
+      "git"
+     ],
+     "aciklama": "İzlerin peşine düşmek, nereye gittiğini görmek",
+     "ihtimal": {
+      "oran": 0.6,
+      "basari": {
+       "etki": {
+        "mutluluk": 8
+       },
+       "sonuc": "İzler bir tilki yuvasına çıktı. Yavrular güneşte oynuyordu."
+      },
+      "basarisiz": {
+       "etki": {
+        "saglik": -8
+       },
+       "sonuc": "Ormanda yolunu kaybetti, ancak akşam döndü."
+      }
+     },
+     "sahne": "orman"
+    },
+    {
+     "etiket": "Tepeden gözle",
+     "kelimeler": [
+      "tepe",
+      "gozle",
+      "bak",
+      "yuksek",
+      "uzaktan"
+     ],
+     "aciklama": "Yüksek bir yere çıkıp uzaktan bakmak",
+     "sonuc": "Tepeden baktı. Uzakta, ağaçların arasında bir kıpırtı gördü.",
+     "etki": {
+      "mutluluk": 4,
+      "tas": 1
+     },
+     "sahne": "tepe"
+    },
+    {
+     "etiket": "Barınakta bekle",
+     "kelimeler": [
+      "bekle",
+      "barinak",
+      "saklan",
+      "kal",
+      "dikkat"
+     ],
+     "aciklama": "Barınağa dönüp beklemek, dikkatli olmak",
+     "sonuc": "Gece boyu kulağı dışarıdaydı. Kimse gelmedi.",
+     "etki": {
+      "saglik": -3,
+      "yiyecek": -1
+     },
+     "sahne": "saklan"
+    }
+   ]
+  },
+  {
+   "id": "soguk_ruzgar",
+   "asama": 1,
+   "baslik": "Soğuk rüzgâr",
+   "soru": "Kuzeyden buz gibi bir rüzgâr esiyor. Sence {kurucu} ne yapmalı?",
+   "secenekler": [
+    {
+     "etiket": "Barınağı güçlendir",
+     "kelimeler": [
+      "barinak",
+      "guclendir",
+      "sagla",
+      "dal",
+      "ort",
+      "duvar"
+     ],
+     "aciklama": "Barınağa dal, yaprak, çamur ekleyip rüzgârı kesmek",
+     "sonuc": "Barınağa kalın dallar ekledi. Rüzgâr artık içeri girmiyor.",
+     "etki": {
+      "odun": -2,
+      "saglik": 6
+     },
+     "sahne": "barinak"
+    },
+    {
+     "etiket": "Ateşi büyüt",
+     "kelimeler": [
+      "ates",
+      "buyut",
+      "yak",
+      "isin"
+     ],
+     "aciklama": "Büyük bir ateş yakıp ısınmak",
+     "sonuc": "Ateşin başında sabahladı. Sıcacıktı.",
+     "etki": {
+      "odun": -2,
+      "mutluluk": 6
+     },
+     "sahne": "ates"
+    },
+    {
+     "etiket": "Odun topla",
+     "kelimeler": [
+      "odun",
+      "topla",
+      "orman",
+      "kucak"
+     ],
+     "aciklama": "Rüzgâra rağmen ormana gidip odun toplamak",
+     "sonuc": "Üşüdü ama kucak dolusu odunla döndü.",
+     "etki": {
+      "odun": 5,
+      "saglik": -6
+     },
+     "sahne": "orman"
+    }
+   ]
+  },
+  {
+   "id": "kus_yuvasi",
+   "asama": 1,
+   "baslik": "Kuş yuvası",
+   "soru": "Alçak bir dalda yumurtalı bir kuş yuvası var. Sence {kurucu} ne yapmalı?",
+   "secenekler": [
+    {
+     "etiket": "Yuvayı koru",
+     "kelimeler": [
+      "koru",
+      "dal",
+      "ort",
+      "yuva",
+      "sakla"
+     ],
+     "aciklama": "Yuvanın üstüne dal koyup korumak",
+     "sonuc": "Yuvanın üstüne küçük bir çatı yaptı. Anne kuş geri döndü.",
+     "etki": {
+      "mutluluk": 10,
+      "odun": -1
+     },
+     "sahne": "calis"
+    },
+    {
+     "etiket": "Dokunma",
+     "kelimeler": [
+      "dokunma",
+      "birak",
+      "uzak",
+      "dur"
+     ],
+     "aciklama": "Yuvaya hiç dokunmamak, uzaktan bakmak",
+     "sonuc": "Uzaktan izledi. Sabah kuş sesleriyle uyandı.",
+     "etki": {
+      "mutluluk": 5
+     },
+     "sahne": "orman"
+    },
+    {
+     "etiket": "Yumurta al",
+     "kelimeler": [
+      "yumurta",
+      "al",
+      "ye",
+      "yemek"
+     ],
+     "aciklama": "Yiyecek için bir yumurta almak",
+     "ihtimal": {
+      "oran": 0.55,
+      "basari": {
+       "etki": {
+        "yiyecek": 2
+       },
+       "sonuc": "Bir yumurta aldı, karnı biraz doydu."
+      },
+      "basarisiz": {
+       "etki": {
+        "saglik": -5,
+        "mutluluk": -3
+       },
+       "sonuc": "Anne kuş çıkageldi, {kurucu} kaçarken dala çarptı."
+      }
+     },
+     "sahne": "ayakta"
+    }
+   ]
+  },
+  {
+   "id": "duz_taslar",
+   "asama": 1,
+   "baslik": "Düz taşlar",
+   "soru": "Nehir kenarında yassı, düzgün taşlar buldu. Sence {kurucu} onlarla ne yapmalı?",
+   "secenekler": [
+    {
+     "etiket": "Taş biriktir",
+     "kelimeler": [
+      "tas",
+      "biriktir",
+      "topla",
+      "yigin"
+     ],
+     "aciklama": "Taşları toplayıp ileride kullanmak için biriktirmek",
+     "sonuc": "Barınağın yanına küçük bir taş yığını yaptı.",
+     "etki": {
+      "tas": 5,
+      "saglik": -2
+     },
+     "sahne": "kiyi"
+    },
+    {
+     "etiket": "Ocak ör",
+     "kelimeler": [
+      "ocak",
+      "or",
+      "ates",
+      "pisir",
+      "yemek"
+     ],
+     "aciklama": "Taşlardan ateş için ocak yapmak, yemek pişirmek",
+     "sonuc": "Taşlardan bir ocak ördü. Yemekler artık daha lezzetli.",
+     "etki": {
+      "tas": 2,
+      "yiyecek": 2,
+      "mutluluk": 4
+     },
+     "sahne": "ates"
+    },
+    {
+     "etiket": "Taş sektir",
+     "kelimeler": [
+      "sektir",
+      "oyna",
+      "eglen",
+      "at"
+     ],
+     "aciklama": "Taşları suda sektirip eğlenmek, dinlenmek",
+     "sonuc": "Bir taş tam yedi kez sekti! {kurucu} ilk kez kahkaha attı.",
+     "etki": {
+      "mutluluk": 10
+     },
+     "sahne": "sevincli"
+    }
+   ]
+  },
+  {
+   "id": "yildizli_gece",
+   "asama": 1,
+   "baslik": "Yıldızlı gece",
+   "soru": "Gökyüzü yıldız dolu, gece çok sessiz. Sence {kurucu} bu gece ne yapmalı?",
+   "secenekler": [
+    {
+     "etiket": "Yıldızları izle",
+     "kelimeler": [
+      "yildiz",
+      "izle",
+      "gokyuzu",
+      "bak",
+      "say"
+     ],
+     "aciklama": "Gökyüzüne bakıp yıldızları izlemek, saymak",
+     "sonuc": "Yıldızlardan bir yön buldu: kuzey artık belli.",
+     "etki": {
+      "mutluluk": 8
+     },
+     "sahne": "ates"
+    },
+    {
+     "etiket": "Erken uyu",
+     "kelimeler": [
+      "uyu",
+      "dinlen",
+      "yat",
+      "erken"
+     ],
+     "aciklama": "Erkenden yatıp dinlenmek",
+     "sonuc": "Deliksiz bir uyku çekti.",
+     "etki": {
+      "saglik": 8,
+      "yiyecek": -1
+     },
+     "sahne": "dinlen"
+    },
+    {
+     "etiket": "Ağaca işaret kazı",
+     "kelimeler": [
+      "isaret",
+      "kazi",
+      "yaz",
+      "agac",
+      "ciz"
+     ],
+     "aciklama": "Bir ağaca ilk işareti, ilk günlüğü kazımak",
+     "sonuc": "Ağaca bir çizgi kazıdı. Vadinin ilk takvimi.",
+     "etki": {
+      "mutluluk": 5,
+      "odun": -1
+     },
+     "sahne": "calis"
+    }
+   ]
+  },
+  {
+   "id": "yolcunun_sarkisi",
+   "asama": 2,
+   "baslik": "Yolcunun şarkısı",
+   "soru": "Yolcu ateş başında memleketinden bir şarkı mırıldanıyor. Sence {kurucu} ne yapmalı?",
+   "secenekler": [
+    {
+     "etiket": "Birlikte söyle",
+     "kelimeler": [
+      "birlikte",
+      "soyle",
+      "sarki",
+      "eslik"
+     ],
+     "aciklama": "Şarkıya katılıp birlikte söylemek",
+     "sonuc": "Vadi ilk kez bir şarkıyla yankılandı.",
+     "etki": {
+      "mutluluk": 10
+     },
+     "sahne": "ates"
+    },
+    {
+     "etiket": "Şarkıyı öğren",
+     "kelimeler": [
+      "ogren",
+      "sor",
+      "anlat",
+      "dinle"
+     ],
+     "aciklama": "Şarkının hikâyesini sorup öğrenmek",
+     "sonuc": "Şarkı uzak bir göl kıyısındaki köyü anlatıyormuş.",
+     "etki": {
+      "mutluluk": 6
+     },
+     "sahne": "el-sallar"
+    },
+    {
+     "etiket": "Herkes uyusun",
+     "kelimeler": [
+      "uyu",
+      "dinlen",
+      "yat",
+      "sus"
+     ],
+     "aciklama": "Geç oldu, uyumak",
+     "sonuc": "Erken yattılar. Sabah dinç uyandılar.",
+     "etki": {
+      "saglik": 6
+     },
+     "sahne": "dinlen"
+    }
+   ]
+  },
+  {
+   "id": "is_bolumu",
+   "asama": 2,
+   "baslik": "İş bölümü",
+   "soru": "Kamp kalabalıklaşıyor. Sence işleri nasıl paylaşsınlar?",
+   "secenekler": [
+    {
+     "etiket": "Herkes bir işe",
+     "kelimeler": [
+      "bol",
+      "paylas",
+      "herkes",
+      "ayri"
+     ],
+     "aciklama": "Biri yiyecek, diğeri odun işine baksın",
+     "sonuc": "Biri avda, biri ormanda. Akşam iki kat iş bitmişti.",
+     "etki": {
+      "yiyecek": 3,
+      "odun": 3
+     },
+     "sahne": "calis"
+    },
+    {
+     "etiket": "Hep birlikte",
+     "kelimeler": [
+      "birlikte",
+      "beraber",
+      "ortak",
+      "yardim"
+     ],
+     "aciklama": "Her işi birlikte yapmak",
+     "sonuc": "Birlikte çalıştılar, gülüşerek. İş yavaş ama keyifli.",
+     "etki": {
+      "odun": 2,
+      "mutluluk": 8
+     },
+     "sahne": "el-sallar"
+    },
+    {
+     "etiket": "Sırayla dinlensin",
+     "kelimeler": [
+      "sira",
+      "sirayla",
+      "dinlen",
+      "nobet"
+     ],
+     "aciklama": "Biri çalışırken diğeri dinlensin",
+     "sonuc": "Sırayla dinlendiler. Kimse yorgun düşmedi.",
+     "etki": {
+      "saglik": 6,
+      "yiyecek": 1
+     },
+     "sahne": "dinlen"
+    }
+   ]
+  },
+  {
+   "id": "sonen_ates",
+   "asama": 2,
+   "baslik": "Sönen ateş",
+   "soru": "Sabah kamp ateşi sönmüş, tek kıvılcım yok. Sence ne yapsınlar?",
+   "secenekler": [
+    {
+     "etiket": "Çakmaktaşı ara",
+     "kelimeler": [
+      "cakmak",
+      "cakmaktasi",
+      "tas",
+      "ara",
+      "kiyi"
+     ],
+     "aciklama": "Kıyıda çakmaktaşı aramak",
+     "sonuc": "Kıyıda iki çakmaktaşı buldular. Ateş yeniden yandı.",
+     "etki": {
+      "tas": 2,
+      "mutluluk": 4
+     },
+     "sahne": "kiyi"
+    },
+    {
+     "etiket": "Çubukla sürt",
+     "kelimeler": [
+      "surt",
+      "cubuk",
+      "dal",
+      "cevir"
+     ],
+     "aciklama": "İki çubuğu sürtüp ateş çıkarmak",
+     "ihtimal": {
+      "oran": 0.5,
+      "basari": {
+       "etki": {
+        "mutluluk": 8
+       },
+       "sonuc": "Uzun uğraştan sonra bir duman, sonra alev!"
+      },
+      "basarisiz": {
+       "etki": {
+        "saglik": -5,
+        "odun": -1
+       },
+       "sonuc": "Elleri su topladı, ateş yine yanmadı."
+      }
+     },
+     "sahne": "ates"
+    },
+    {
+     "etiket": "Yolcuya sor",
+     "kelimeler": [
+      "yolcu",
+      "sor",
+      "kor",
+      "yardim"
+     ],
+     "aciklama": "Yolcunun bir bildiği var mı diye sormak",
+     "sonuc": "Yolcu küçük bir kapta köz saklıyormuş!",
+     "etki": {
+      "mutluluk": 6,
+      "odun": -1
+     },
+     "sahne": "el-sallar"
+    }
+   ]
+  },
+  {
+   "id": "gol_haberi",
+   "asama": 2,
+   "baslik": "Göl haberi",
+   "soru": "Yolcu, nehrin yukarısında büyük bir göl gördüğünü söylüyor. Ne yapsınlar?",
+   "secenekler": [
+    {
+     "etiket": "Göle git",
+     "kelimeler": [
+      "gol",
+      "git",
+      "gidelim",
+      "yukari",
+      "nehir"
+     ],
+     "aciklama": "Göle kadar yürüyüp görmek",
+     "ihtimal": {
+      "oran": 0.65,
+      "basari": {
+       "etki": {
+        "yiyecek": 5,
+        "mutluluk": 5
+       },
+       "sonuc": "Göl balık doluymuş! Dönüşte sepetler doluydu."
+      },
+      "basarisiz": {
+       "etki": {
+        "saglik": -8
+       },
+       "sonuc": "Yol çok uzundu, ayakları su topladı."
+      }
+     },
+     "sahne": "yuruyor"
+    },
+    {
+     "etiket": "Önce harita çiz",
+     "kelimeler": [
+      "harita",
+      "ciz",
+      "plan",
+      "tepe"
+     ],
+     "aciklama": "Tepeye çıkıp yolu çizmek",
+     "sonuc": "Tepeden yolu çizdiler. Göl artık haritada.",
+     "etki": {
+      "mutluluk": 4
+     },
+     "sahne": "tepe"
+    },
+    {
+     "etiket": "Kampta kal",
+     "kelimeler": [
+      "kal",
+      "kamp",
+      "gerek",
+      "yok",
+      "dinlen"
+     ],
+     "aciklama": "Kampı bırakmamak",
+     "sonuc": "Kampta kaldılar, eksikleri tamamladılar.",
+     "etki": {
+      "odun": 2,
+      "saglik": 3
+     },
+     "sahne": "dinlen"
+    }
+   ]
+  },
+  {
+   "id": "kuyruklu_yildiz",
+   "asama": 2,
+   "baslik": "Kuyruklu yıldız",
+   "soru": "Gece gökte parlak bir kuyruklu yıldız belirdi. Sence kamp ne yapmalı?",
+   "secenekler": [
+    {
+     "etiket": "Dilek tut",
+     "kelimeler": [
+      "dilek",
+      "tut",
+      "dile"
+     ],
+     "aciklama": "Kuyruklu yıldıza dilek tutmak",
+     "sonuc": "Herkes bir dilek tuttu. Kimse kimseye söylemedi.",
+     "etki": {
+      "mutluluk": 10
+     },
+     "sahne": "sevincli"
+    },
+    {
+     "etiket": "Yönünü izle",
+     "kelimeler": [
+      "yon",
+      "izle",
+      "takip",
+      "tepe"
+     ],
+     "aciklama": "Tepeye çıkıp yıldızın gittiği yönü izlemek",
+     "sonuc": "Yıldız batıya kaydı. Yolcu, 'orada başka insanlar var' dedi.",
+     "etki": {
+      "mutluluk": 5
+     },
+     "sahne": "tepe"
+    },
+    {
+     "etiket": "Hikâyesini anlat",
+     "kelimeler": [
+      "hikaye",
+      "anlat",
+      "masal",
+      "yolcu"
+     ],
+     "aciklama": "Yolcunun kuyruklu yıldız masalını dinlemek",
+     "sonuc": "Yolcu bir masal anlattı: yıldız, yeni bir köyün habercisiymiş.",
+     "etki": {
+      "mutluluk": 7
+     },
+     "sahne": "ates"
+    }
+   ]
+  },
+  {
+   "id": "ilk_ekmek",
+   "asama": 2,
+   "baslik": "Yabani buğday",
+   "soru": "Yolcu, çayırda yabani buğday buldu. Sence onunla ne yapsınlar?",
+   "secenekler": [
+    {
+     "etiket": "Ekmek pişir",
+     "kelimeler": [
+      "ekmek",
+      "pisir",
+      "un",
+      "ates"
+     ],
+     "aciklama": "Taneleri ezip ateşte ekmek pişirmek",
+     "sonuc": "Vadinin ilk ekmeği! Biraz yanık ama çok lezzetli.",
+     "etki": {
+      "yiyecek": 4,
+      "odun": -2,
+      "mutluluk": 5
+     },
+     "sahne": "ates"
+    },
+    {
+     "etiket": "Tohum sakla",
+     "kelimeler": [
+      "tohum",
+      "sakla",
+      "ek",
+      "biriktir"
+     ],
+     "aciklama": "Taneleri gelecek için saklamak",
+     "sonuc": "Tanelerin yarısını sakladılar. Bir gün tarla olacak.",
+     "etki": {
+      "yiyecek": 1,
+      "mutluluk": 3
+     },
+     "sahne": "calis"
+    },
+    {
+     "etiket": "Kaynatıp ye",
+     "kelimeler": [
+      "kaynat",
+      "corba",
+      "ye",
+      "yemek"
+     ],
+     "aciklama": "Taneleri kaynatıp çorba yapmak",
+     "sonuc": "Sıcak bir buğday çorbası. Karınlar doydu.",
+     "etki": {
+      "yiyecek": 3
+     },
+     "sahne": "sevincli"
+    }
+   ]
   }
  ]
 }
