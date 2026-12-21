@@ -2,26 +2,23 @@
   "surum": 1,
   "zar_tohumu": 20261213,
   "asama": 1,
-  "gun": 3,
-  "bolum": 3,
+  "gun": 2,
+  "bolum": 2,
   "kurucu": "Hamza",
   "vadi": null,
   "nufus": 1,
-  "yiyecek": 8,
-  "su": 9,
+  "yiyecek": 4,
+  "su": 6,
   "odun": 0,
   "tas": 0,
-  "saglik": 100,
-  "mutluluk": 66,
-  "binalar": [
-    "barinak"
-  ],
+  "saglik": 95,
+  "mutluluk": 50,
+  "binalar": [],
   "esyalar": [],
   "dostlar": [],
   "esik": 6,
   "esik_gecmisi": [
-    24,
-    4
+    24
   ],
   "siradaki_soru": "uyanis",
   "aktif": {
@@ -232,103 +229,9 @@
       "instagram:swan.35937598": "swan.35937598"
     }
   },
-  "bekleyen": {
-    "yayin": "2026-12-21T20:30:00+03:00",
-    "zernio": "6b281b29c6010571a9378471",
-    "video_url": "https://media.zernio.com/temp/1797790500662_c4411b2bae4b29da_bolum-003.mp4",
-    "ilk_yorum": true,
-    "story_zernio": "6b281b2d668236997fa69a78",
-    "bolum": 3,
-    "soru": {
-      "id": "su",
-      "baslik": "Su",
-      "soru": "Su bitmek üzere. Sence Hamza suyu nereden bulmalı?",
-      "tur": "yol",
-      "isim_kurali": null,
-      "secenekler": [
-        "Nehirden iç",
-        "Yağmur suyu topla",
-        "Kuyu kaz"
-      ],
-      "kelimeler": [
-        [
-          "akarsu",
-          "dere",
-          "gol",
-          "irmak",
-          "nehir",
-          "nehirden",
-          "pinar"
-        ],
-        [
-          "biriktir",
-          "cig",
-          "kova",
-          "topla",
-          "yagmur"
-        ],
-        [
-          "kaz",
-          "kazi",
-          "kazsin",
-          "kuyu",
-          "yeralti"
-        ]
-      ],
-      "yollar": [
-        {
-          "etiket": "Nehirden iç",
-          "aciklama": "Nehirden, dereden, gölden ya da pınardan doğrudan su içmek",
-          "kelimeler": [
-            "akarsu",
-            "dere",
-            "gol",
-            "irmak",
-            "nehir",
-            "nehirden",
-            "pinar"
-          ]
-        },
-        {
-          "etiket": "Yağmur suyu topla",
-          "aciklama": "Yağmur suyunu ya da çiyi bir kapta biriktirmek",
-          "kelimeler": [
-            "biriktir",
-            "cig",
-            "kova",
-            "topla",
-            "yagmur"
-          ]
-        },
-        {
-          "etiket": "Kuyu kaz",
-          "aciklama": "Toprağı kazarak kuyu açmak, yeraltı suyu aramak",
-          "kelimeler": [
-            "kaz",
-            "kazi",
-            "kazsin",
-            "kuyu",
-            "yeralti"
-          ]
-        }
-      ]
-    },
-    "esik": 6,
-    "oylar": [
-      0,
-      0,
-      0
-    ],
-    "isimler": {},
-    "siniflar": {},
-    "oy_veren": 0,
-    "islenen": [],
-    "sabit_yorum": true,
-    "hatirlatma": null
-  },
+  "bekleyen": null,
   "kullanilan_kartlar": [
-    "uyanis",
-    "ilk_gece"
+    "uyanis"
   ],
   "gecmis": [
     {
@@ -350,24 +253,6 @@
       ],
       "toplam": 24,
       "yil": 1
-    },
-    {
-      "bolum": 2,
-      "soru": "ilk_gece",
-      "kazanan": 1,
-      "etiket": "Barınak yap",
-      "oylar": {
-        "Barınak yap": 4
-      },
-      "zar": null,
-      "sonuc": "Dallardan bir barınak çıktı. Soğuktu ama kuru kaldı.",
-      "soru_metni": "Gece yaklaşıyor. Sence Hamza şimdi ne yapmalı?",
-      "fikir_sahibi": null,
-      "ek": [
-        "Destek gücü 200 puanı geçti! Haber yayıldı, yolcular erzak bıraktı: yiyecek, su ve şifa geldi."
-      ],
-      "toplam": 4,
-      "yil": 1
     }
   ],
   "derlemeler": [],
@@ -385,13 +270,6 @@
       "yayin": "2026-12-18T20:30:00+03:00",
       "video_url": "https://media.zernio.com/temp/1797610014739_92914691b658b3c8_bolum-002.mp4",
       "dosya": "cikti/bolum-002.mp4"
-    },
-    {
-      "bolum": 3,
-      "baslik": "Su",
-      "yayin": "2026-12-21T20:30:00+03:00",
-      "video_url": "https://media.zernio.com/temp/1797790500662_c4411b2bae4b29da_bolum-003.mp4",
-      "dosya": "cikti/bolum-003.mp4"
     }
   ],
   "ses_kullanim": {
@@ -412,7 +290,7 @@
     "takip": 16,
     "okundu": "2026-12-21T14:12:42.728573+03:00",
     "puan": 274,
-    "odul_sayisi": 2
+    "odul_sayisi": 1
   },
   "yorumcular": {
     "instagram:oziity": {
@@ -421,7 +299,7 @@
     },
     "instagram:mr.terlan21": {
       "ad": "mr.terlan21",
-      "bolum": 2
+      "bolum": 1
     },
     "instagram:adnantoprakgayrimenkul": {
       "ad": "adnantoprakgayrimenkul",
@@ -509,14 +387,6 @@
     },
     "instagram:umut28444": {
       "ad": "umut28444",
-      "bolum": 2
-    },
-    "instagram:burakylmz5858": {
-      "ad": "burakylmz5858",
-      "bolum": 1
-    },
-    "instagram:beyoglulubey": {
-      "ad": "beyoglulubey",
       "bolum": 1
     }
   }
