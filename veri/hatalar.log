@@ -66,3 +66,25 @@ Traceback (most recent call last):
     raise RuntimeError(f"Zernio {yontem} {yol} -> {r.status_code}: {r.text[:300]}")
 RuntimeError: Zernio GET /comments -> 403: {"error":{"code":"platform_api_error","type":"platform_error","message":"Failed to fetch comments","param":null,"issues":[],"requestId":"47f000de-aa55-4523-8a21-a6b3802f9574","retryable":false,"docUrl":"https://docs.zernio.com/errors/platform_api_error"}}
 
+--- 2026-12-21T16:15:25.711370
+Traceback (most recent call last):
+  File "/home/runner/work/yorumistan/yorumistan/kod/calistir.py", line 781, in <module>
+    calistir()
+  File "/home/runner/work/yorumistan/yorumistan/kod/calistir.py", line 690, in calistir
+    sonraki_bolum(d, cfg, a)
+  File "/home/runner/work/yorumistan/yorumistan/kod/calistir.py", line 623, in sonraki_bolum
+    d["bekleyen"] = uret_ve_planla(d, cfg, bolum, onceki, soru, d["esik"])
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/yorumistan/yorumistan/kod/calistir.py", line 177, in uret_ve_planla
+    kayit = yayinla(d, cfg, video, kapak, story, bolum, soru)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/yorumistan/yorumistan/kod/calistir.py", line 133, in yayinla
+    g = z.planla(metin, video_url, zaman_utc, hesaplar, anahtar=f"yorumistan-v2-{tur}-{bolum}-{zaman_utc[:13]}", youtube=yt,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/yorumistan/yorumistan/kod/zernio.py", line 99, in planla
+    return self._istek("POST", "/posts", True, json=govde, anahtar=anahtar)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/yorumistan/yorumistan/kod/zernio.py", line 31, in _istek
+    raise RuntimeError(f"Zernio {yontem} {yol} -> {r.status_code}: {r.text[:300]}")
+RuntimeError: Zernio POST /posts -> 422: {"error":{"code":"idempotency_key_reused","type":"invalid_request_error","message":"This Idempotency-Key was already used with a different request. Use a new key for a new request.","param":"Idempotency-Key","issues":[{"path":"Idempotency-Key","code":"idempotency_key_reused","message":"This Idempote
+
