@@ -2,23 +2,26 @@
   "surum": 1,
   "zar_tohumu": 20261213,
   "asama": 1,
-  "gun": 2,
-  "bolum": 2,
+  "gun": 3,
+  "bolum": 3,
   "kurucu": "Hamza",
   "vadi": null,
   "nufus": 1,
-  "yiyecek": 4,
-  "su": 6,
+  "yiyecek": 8,
+  "su": 9,
   "odun": 0,
   "tas": 0,
-  "saglik": 95,
-  "mutluluk": 50,
-  "binalar": [],
+  "saglik": 100,
+  "mutluluk": 66,
+  "binalar": [
+    "barinak"
+  ],
   "esyalar": [],
   "dostlar": [],
-  "esik": 6,
+  "esik": 4,
   "esik_gecmisi": [
-    24
+    24,
+    10
   ],
   "siradaki_soru": "uyanis",
   "aktif": {
@@ -228,12 +231,82 @@
       "instagram:goose.42156746": "goose.42156746",
       "instagram:swan.35937598": "swan.35937598"
     },
-    "oylama_kapanis": "2026-12-21T19:00:00+03:00",
+    "oylama_kapanis": "2026-12-21T19:30:00+03:00",
     "esik_doldu": "2026-12-21T16:33:15.290426+03:00"
   },
-  "bekleyen": null,
+  "bekleyen": {
+    "yayin": "2026-12-21T20:30:00+03:00",
+    "zernio": "6b29577e79486ef3fea0a60d",
+    "video_url": "https://media.zernio.com/temp/1797871482310_29a627616a41711b_bolum-003.mp4",
+    "ilk_yorum": true,
+    "story_zernio": "6b29578035ebc3b40907f5c4",
+    "bolum": 3,
+    "soru": {
+      "id": "vadi_adi",
+      "baslik": "Vadinin adı",
+      "soru": "Bu vadinin adı ne olsun?",
+      "tur": "isim",
+      "isim_kurali": null,
+      "secenekler": [
+        "Yeşilvadi",
+        "Sessizdere",
+        "Yorumköy"
+      ],
+      "kelimeler": [
+        [
+          "yesil"
+        ],
+        [
+          "sessiz",
+          "dere"
+        ],
+        [
+          "yorumkoy",
+          "koy"
+        ]
+      ],
+      "yollar": [
+        {
+          "etiket": "Yeşilvadi",
+          "aciklama": "Kimse isim yazmazsa zarla seçilen yedek isim.",
+          "kelimeler": [
+            "yesil"
+          ]
+        },
+        {
+          "etiket": "Sessizdere",
+          "aciklama": "Kimse isim yazmazsa zarla seçilen yedek isim.",
+          "kelimeler": [
+            "sessiz",
+            "dere"
+          ]
+        },
+        {
+          "etiket": "Yorumköy",
+          "aciklama": "Kimse isim yazmazsa zarla seçilen yedek isim.",
+          "kelimeler": [
+            "yorumkoy",
+            "koy"
+          ]
+        }
+      ]
+    },
+    "esik": 4,
+    "oylar": [
+      0,
+      0,
+      0
+    ],
+    "isimler": {},
+    "siniflar": {},
+    "oy_veren": 0,
+    "islenen": [],
+    "sabit_yorum": true,
+    "hatirlatma": null
+  },
   "kullanilan_kartlar": [
-    "uyanis"
+    "uyanis",
+    "ilk_gece"
   ],
   "gecmis": [
     {
@@ -255,6 +328,24 @@
       ],
       "toplam": 24,
       "yil": 1
+    },
+    {
+      "bolum": 2,
+      "soru": "ilk_gece",
+      "kazanan": 1,
+      "etiket": "Barınak yap",
+      "oylar": {
+        "Barınak yap": 10
+      },
+      "zar": null,
+      "sonuc": "Dallardan bir barınak çıktı. Soğuktu ama kuru kaldı.",
+      "soru_metni": "Gece yaklaşıyor. Sence Hamza şimdi ne yapmalı?",
+      "fikir_sahibi": "mr.terlan21",
+      "ek": [
+        "Destek gücü 200 puanı geçti! Haber yayıldı, yolcular erzak bıraktı: yiyecek, su ve şifa geldi."
+      ],
+      "toplam": 10,
+      "yil": 1
     }
   ],
   "derlemeler": [],
@@ -272,11 +363,18 @@
       "yayin": "2026-12-18T20:30:00+03:00",
       "video_url": "https://media.zernio.com/temp/1797610014739_92914691b658b3c8_bolum-002.mp4",
       "dosya": "cikti/bolum-002.mp4"
+    },
+    {
+      "bolum": 3,
+      "baslik": "Vadinin adı",
+      "yayin": "2026-12-21T20:30:00+03:00",
+      "video_url": "https://media.zernio.com/temp/1797871482310_29a627616a41711b_bolum-003.mp4",
+      "dosya": "cikti/bolum-003.mp4"
     }
   ],
   "ses_kullanim": {
     "ay": "2026-12",
-    "harf": 1246
+    "harf": 1576
   },
   "kredi_kontrol": "2026-12-21",
   "kredi_kalan": 110331,
@@ -290,9 +388,9 @@
     "begeni": 19,
     "paylasim": 13,
     "takip": 17,
-    "okundu": "2026-12-21T16:33:15.290426+03:00",
+    "okundu": "2026-12-21T19:42:29.764117+03:00",
     "puan": 284,
-    "odul_sayisi": 1
+    "odul_sayisi": 2
   },
   "yorumcular": {
     "instagram:oziity": {
@@ -301,7 +399,7 @@
     },
     "instagram:mr.terlan21": {
       "ad": "mr.terlan21",
-      "bolum": 1
+      "bolum": 2
     },
     "instagram:adnantoprakgayrimenkul": {
       "ad": "adnantoprakgayrimenkul",
@@ -329,7 +427,7 @@
     },
     "instagram:terlanlii.11": {
       "ad": "terlanlii.11",
-      "bolum": 1
+      "bolum": 2
     },
     "instagram:bayramli3181": {
       "ad": "bayramli3181",
@@ -365,15 +463,15 @@
     },
     "instagram:horse.85816294": {
       "ad": "horse.85816294",
-      "bolum": 1
+      "bolum": 2
     },
     "instagram:unicorn.48451476": {
       "ad": "unicorn.48451476",
-      "bolum": 1
+      "bolum": 2
     },
     "instagram:sheep.3812128": {
       "ad": "sheep.3812128",
-      "bolum": 1
+      "bolum": 2
     },
     "instagram:1hsancftc1": {
       "ad": "1hsancftc1",
@@ -381,14 +479,22 @@
     },
     "instagram:goose.42156746": {
       "ad": "goose.42156746",
-      "bolum": 1
+      "bolum": 2
     },
     "instagram:swan.35937598": {
       "ad": "swan.35937598",
-      "bolum": 1
+      "bolum": 2
     },
     "instagram:umut28444": {
       "ad": "umut28444",
+      "bolum": 2
+    },
+    "instagram:burakylmz5858": {
+      "ad": "burakylmz5858",
+      "bolum": 1
+    },
+    "instagram:beyoglulubey": {
+      "ad": "beyoglulubey",
       "bolum": 1
     }
   }
