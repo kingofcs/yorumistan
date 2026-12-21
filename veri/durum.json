@@ -25,216 +25,6 @@
   ],
   "siradaki_soru": "uyanis",
   "aktif": {
-    "yayin": "2026-12-18T20:30:00+03:00",
-    "zernio": "6b255a235931e7d5fe59e1ad",
-    "video_url": "https://media.zernio.com/temp/1797610014739_92914691b658b3c8_bolum-002.mp4",
-    "ilk_yorum": true,
-    "bolum": 2,
-    "soru": {
-      "id": "ilk_gece",
-      "baslik": "İlk gece",
-      "soru": "Gece yaklaşıyor. Sence Hamza şimdi ne yapmalı?",
-      "tur": "yol",
-      "isim_kurali": null,
-      "secenekler": [
-        "Ateş yak",
-        "Barınak yap",
-        "Avlan"
-      ],
-      "kelimeler": [
-        [
-          "ates",
-          "atesi",
-          "atesle",
-          "cakmak",
-          "isin",
-          "isinsin",
-          "kamp",
-          "odun",
-          "yak"
-        ],
-        [
-          "barinak",
-          "cadir",
-          "ev",
-          "kulube",
-          "magara",
-          "siginak",
-          "yuva"
-        ],
-        [
-          "acikti",
-          "av",
-          "avla",
-          "avlan",
-          "balik",
-          "meyve",
-          "tavsan",
-          "yemek",
-          "yiyecek"
-        ]
-      ],
-      "yollar": [
-        {
-          "etiket": "Ateş yak",
-          "aciklama": "Isınmak ya da korunmak için ateş yakmak, odun toplayıp ateş yapmak, çakmaktaşı kullanmak",
-          "kelimeler": [
-            "ates",
-            "atesi",
-            "atesle",
-            "cakmak",
-            "isin",
-            "isinsin",
-            "kamp",
-            "odun",
-            "yak"
-          ]
-        },
-        {
-          "etiket": "Barınak yap",
-          "aciklama": "Sığınak, barınak, kulübe, çadır yapmak; mağara bulmak; uyuyacak korunaklı yer hazırlamak",
-          "kelimeler": [
-            "barinak",
-            "cadir",
-            "ev",
-            "kulube",
-            "magara",
-            "siginak",
-            "yuva"
-          ]
-        },
-        {
-          "etiket": "Avlan",
-          "aciklama": "Yiyecek bulmak: avlanmak, balık tutmak, meyve toplamak, karnını doyurmak",
-          "kelimeler": [
-            "acikti",
-            "av",
-            "avla",
-            "avlan",
-            "balik",
-            "meyve",
-            "tavsan",
-            "yemek",
-            "yiyecek"
-          ]
-        }
-      ]
-    },
-    "esik": 6,
-    "oylar": [
-      0,
-      10,
-      0
-    ],
-    "isimler": {},
-    "siniflar": {
-      "6b2026f8d13dd6170a19500b:18145372096653068:18197190025407628": {
-        "tur": "fikir",
-        "yol": 1,
-        "fikir": "barınak yap",
-        "kaynak": "kelime"
-      },
-      "6b2026f8d13dd6170a19500b:18145372096653068:17922632766496323": {
-        "tur": "fikir",
-        "yol": 1,
-        "fikir": "barınak yap",
-        "kaynak": "kelime"
-      },
-      "6b2026f8d13dd6170a19500b:18145372096653068:17888045058533950": {
-        "tur": "fikir",
-        "yol": 1,
-        "fikir": "barınak yap",
-        "kaynak": "kelime"
-      },
-      "6b2026f8d13dd6170a19500b:18145372096653068:18124255667152263": {
-        "tur": "fikir",
-        "yol": 1,
-        "fikir": "barınak yap",
-        "kaynak": "kelime"
-      },
-      "6b2026f8d13dd6170a19500b:18091621952535740:18120950150016435": {
-        "tur": "fikir",
-        "yol": 1,
-        "fikir": "barınak yap",
-        "kaynak": "kelime"
-      },
-      "6b2026f8d13dd6170a19500b:18091621952535740:18141809365637584": {
-        "tur": "fikir",
-        "yol": 1,
-        "fikir": "barınak yap",
-        "kaynak": "kelime"
-      },
-      "6b2026f8d13dd6170a19500b:18091621952535740:17964755565270386": {
-        "tur": "fikir",
-        "yol": 1,
-        "fikir": "barınak yap",
-        "kaynak": "kelime"
-      },
-      "6b2026f8d13dd6170a19500b:18091621952535740:18089797295569882": {
-        "tur": "fikir",
-        "yol": 1,
-        "fikir": "barınak yap",
-        "kaynak": "kelime"
-      },
-      "6b2026f8d13dd6170a19500b:18091621952535740:18357339844255660": {
-        "tur": "fikir",
-        "yol": 1,
-        "fikir": "barınak yap",
-        "kaynak": "kelime"
-      },
-      "6b2026f8d13dd6170a19500b:18091621952535740:18080931116782871": {
-        "tur": "fikir",
-        "yol": 1,
-        "fikir": "barınak yap",
-        "kaynak": "kelime"
-      },
-      "6b2026f8d13dd6170a19500b:18091621952535740:17954191680365189": {
-        "tur": "fikir",
-        "yol": 1,
-        "fikir": "barınak yap",
-        "kaynak": "kelime"
-      }
-    },
-    "oy_veren": 10,
-    "islenen": [
-      "6b2026f8d13dd6170a19500b:18091621952535740:17954191680365189",
-      "6b2026f8d13dd6170a19500b:18091621952535740:17964755565270386",
-      "6b2026f8d13dd6170a19500b:18091621952535740:18080931116782871",
-      "6b2026f8d13dd6170a19500b:18091621952535740:18089797295569882",
-      "6b2026f8d13dd6170a19500b:18091621952535740:18120950150016435",
-      "6b2026f8d13dd6170a19500b:18091621952535740:18141809365637584",
-      "6b2026f8d13dd6170a19500b:18091621952535740:18357339844255660",
-      "6b2026f8d13dd6170a19500b:18145372096653068:17888045058533950",
-      "6b2026f8d13dd6170a19500b:18145372096653068:17922632766496323",
-      "6b2026f8d13dd6170a19500b:18145372096653068:18124255667152263",
-      "6b2026f8d13dd6170a19500b:18145372096653068:18197190025407628"
-    ],
-    "sabit_yorum": true,
-    "hatirlatma": {
-      "yayin": "2026-12-20T20:30:00+03:00",
-      "zernio": "6b26c946d22ba2fb798743a2",
-      "video_url": "https://media.zernio.com/temp/1797704005281_6c3a651fa90b8cce_hatirlatma-002.mp4",
-      "ilk_yorum": true
-    },
-    "ilk_yazan": {
-      "1": "mr.terlan21"
-    },
-    "katilanlar": {
-      "instagram:mr.terlan21": "mr.terlan21",
-      "instagram:burakylmz5858": "burakylmz5858",
-      "instagram:umut28444": "umut28444",
-      "instagram:beyoglulubey": "beyoglulubey",
-      "instagram:terlanlii.11": "terlanlii.11",
-      "instagram:unicorn.48451476": "unicorn.48451476",
-      "instagram:sheep.3812128": "sheep.3812128",
-      "instagram:horse.85816294": "horse.85816294",
-      "instagram:goose.42156746": "goose.42156746",
-      "instagram:swan.35937598": "swan.35937598"
-    },
-    "oylama_kapanis": "2026-12-21T19:30:00+03:00",
-    "esik_doldu": "2026-12-21T16:33:15.290426+03:00"
-  },
-  "bekleyen": {
     "yayin": "2026-12-21T20:30:00+03:00",
     "zernio": "6b29577e79486ef3fea0a60d",
     "video_url": "https://media.zernio.com/temp/1797871482310_29a627616a41711b_bolum-003.mp4",
@@ -302,8 +92,11 @@
     "oy_veren": 0,
     "islenen": [],
     "sabit_yorum": true,
-    "hatirlatma": null
+    "hatirlatma": null,
+    "ilk_yazan": {},
+    "katilanlar": {}
   },
+  "bekleyen": null,
   "kullanilan_kartlar": [
     "uyanis",
     "ilk_gece"
@@ -383,7 +176,8 @@
     "odul_her": 100,
     "yorumlar": {
       "1": 32,
-      "2": 11
+      "2": 11,
+      "3": 0
     },
     "begeni": 19,
     "paylasim": 13,
