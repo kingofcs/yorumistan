@@ -223,7 +223,7 @@ def lider(a):
 
 def oylama_acik_mi(a, cfg, an):
     """Eşik dolunca karar hemen verilmez: bölüm zaten bir sonraki yayın saatinde çıkacağı için oylama,
-    o saatten 'oylama_kapanis_dakika' öncesine kadar açık kalır (varsayılan 90 dk; 20:00 için 18:30).
+    o saatten 'oylama_kapanis_dakika' öncesine kadar açık kalır (ayarlar: 60 dk; 20:00 için 19:00).
     Böylece eşikten sonra gelen oylar da sayılır ve eşitlikler azalır."""
     dakika = int(cfg.get("oylama_kapanis_dakika", 90))
     if dakika <= 0:
