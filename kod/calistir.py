@@ -211,7 +211,7 @@ def lider(a):
 
 def oylama_acik_mi(a, cfg, an):
     """Eşik dolunca karar hemen verilmez: bölüm zaten bir sonraki yayın saatinde çıkacağı için oylama,
-    o saatten 'oylama_kapanis_dakika' öncesine kadar açık kalır (varsayılan 90 dk; 20:30 için 19:00).
+    o saatten 'oylama_kapanis_dakika' öncesine kadar açık kalır (ayarlar: 60 dk; 20:00 için 19:00).
     Böylece eşikten sonra gelen oylar da sayılır ve eşitlikler azalır."""
     dakika = int(cfg.get("oylama_kapanis_dakika", 90))
     if dakika <= 0:
@@ -294,8 +294,8 @@ NIYET_CEVAPLARI = {
            "Evet, görseller ve ses yapay zekâdan; ama her kararı yorumlar veriyor. Şimdiki soru: {soru}"],
     "arkadas": ["Arkadaşını çağırman harika 🙌 Birlikte bir {oneri} yazın, en çok yazılan kazanır!",
                 "Ne kadar çok kişi, o kadar heyecan 😄 Siz de bir {oneri} yazın, oylamaya sayalım!"],
-    "zaman": ["Oylama {kapanis} kapanıyor, sonuç yeni bölümde 20:30'da! Sen de bir {oneri} yazarsan sayılır.",
-              "Yeni bölüm 20:30'da geliyor. Ondan önce bir {oneri} yazarsan sonucu sen de belirlersin!"],
+    "zaman": ["Oylama {kapanis} kapanıyor, sonuç yeni bölümde 20:00'de! Sen de bir {oneri} yazarsan sayılır.",
+              "Yeni bölüm 20:00'de geliyor. Ondan önce bir {oneri} yazarsan sonucu sen de belirlersin!"],
     "nasil": ["Çok basit: her bölüm bir soruyla biter, yorumlarda en çok yazılan cevap bir sonraki bölümde gerçek olur. "
               "Şimdiki soru: {soru}",
               "Bu dünyayı yorumlar kuruyor: en çok yazılan {oneri} kazanıyor ve yeni bölümde ne olduğunu görüyoruz. "

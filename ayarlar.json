@@ -3,25 +3,25 @@
   "saat_dilimi": "Europe/Istanbul",
   "yayin_saatleri": {
     "0": [
-      "20:30"
+      "20:00"
     ],
     "1": [
-      "20:30"
+      "20:00"
     ],
     "2": [
-      "20:30"
+      "20:00"
     ],
     "3": [
-      "20:30"
+      "20:00"
     ],
     "4": [
-      "20:30"
+      "20:00"
     ],
     "5": [
-      "20:30"
+      "20:00"
     ],
     "6": [
-      "20:30"
+      "20:00"
     ]
   },
   "gunluk_en_fazla_bolum": 2,
@@ -153,8 +153,8 @@
     "adres": "https://yorumistan.harunakyasan.workers.dev/",
     "aciklamada_goster": true
   },
-  "oylama_kapanis_dakika": 90,
-  "oylama_kapanis_not": "Eşik dolunca oylama, bölümün çıkacağı yayın saatinden bu kadar dakika öncesine kadar açık kalır (20:30 için 19:00). 0 yapılırsa eşik dolar dolmaz karar verilir.",
+  "oylama_kapanis_dakika": 60,
+  "oylama_kapanis_not": "Eşik dolunca oylama, bölümün çıkacağı yayın saatinden bu kadar dakika öncesine kadar açık kalır (20:00 için 19:00). 0 yapılırsa eşik dolar dolmaz karar verilir.",
   "destek": {
     "acik": true,
     "odul_her": 100,
