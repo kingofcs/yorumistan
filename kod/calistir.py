@@ -130,12 +130,12 @@ def yayinla(d, cfg, video, kapak, story, bolum, soru, tur="bolum"):
     kapak_url = z.yukle(kapak, "image/jpeg") if kapak else None
     ilk_yorum = f"{soru['soru']} {cta(soru)}"
     zaman_utc = an.astimezone(ZoneInfo("UTC")).strftime("%Y-%m-%dT%H:%M:%SZ")
-    g = z.planla(metin, video_url, zaman_utc, hesaplar, anahtar=f"yorumistan-v2-{tur}-{bolum}-{zaman_utc[:13]}", youtube=yt,
+    g = z.planla(metin, video_url, zaman_utc, hesaplar, anahtar=f"yorumistan-v2-{tur}-{bolum}-{zaman_utc[:16]}", youtube=yt,
                  ilk_yorum=ilk_yorum, kapak_url=kapak_url)
     kayit["ilk_yorum"] = True
     if story_url:
         try:
-            h = z.hikaye(story_url, zaman_utc, hesaplar["instagram"], anahtar=f"yorumistan-v2-story-{bolum}-{zaman_utc[:13]}")
+            h = z.hikaye(story_url, zaman_utc, hesaplar["instagram"], anahtar=f"yorumistan-v2-story-{bolum}-{zaman_utc[:16]}")
             # bölüm geri alınırsa story de silinebilsin diye numarası saklanır
             kayit["story_zernio"] = ((h or {}).get("post") or h or {}).get("id") or (h or {}).get("_id")
         except RuntimeError as e:

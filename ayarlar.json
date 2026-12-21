@@ -1,6 +1,8 @@
 {
   "oyun_adi": "Yorumistan",
   "saat_dilimi": "Europe/Istanbul",
+  "yayin_istisna": {"2026-12-21": ["20:30"]},
+  "yayin_istisna_not": "Belirli bir gün için yayın saatini değiştirir; o gün geçince silinebilir.",
   "yayin_saatleri": {
     "0": [
       "20:00"

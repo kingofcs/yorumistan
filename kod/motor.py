@@ -481,7 +481,9 @@ def sonraki_yayin(cfg, simdi=None, dolu=()):
     dolu = {x for x in dolu}
     for gun in range(0, 8):
         tarih = (simdi + timedelta(days=gun)).date()
-        for saat in cfg["yayin_saatleri"][str(tarih.weekday())]:
+        # ayarlar.json > yayin_istisna: belirli bir gün için normal saatlerin yerine geçer (ör. {"2026-12-21": ["20:30"]})
+        saatler = cfg.get("yayin_istisna", {}).get(tarih.isoformat()) or cfg["yayin_saatleri"][str(tarih.weekday())]
+        for saat in saatler:
             sa, dk = map(int, saat.split(":"))
             an = datetime(tarih.year, tarih.month, tarih.day, sa, dk, tzinfo=tz)
             if an > simdi and an.isoformat() not in dolu:
