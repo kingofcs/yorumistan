@@ -134,7 +134,7 @@
   {
    "id": "su",
    "asama": 1,
-   "sira": 3,
+   "sira": 4,
    "baslik": "Su",
    "soru": "Su bitmek üzere. Sence {kurucu} suyu nereden bulmalı?",
    "secenekler": [
@@ -211,7 +211,7 @@
   {
    "id": "kesif",
    "asama": 1,
-   "sira": 4,
+   "sira": 5,
    "baslik": "Keşif",
    "soru": "Sabah oldu. Sence {kurucu} bugün nereye gitmeli?",
    "secenekler": [
@@ -272,7 +272,7 @@
   {
    "id": "firtina",
    "asama": 1,
-   "sira": 5,
+   "sira": 6,
    "baslik": "Fırtına",
    "olay": true,
    "soru": "Fırtına geliyor! Sence {kurucu} ne yapmalı?",
@@ -341,7 +341,7 @@
   {
    "id": "kopek",
    "asama": 1,
-   "sira": 6,
+   "sira": 7,
    "baslik": "Bir köpek",
    "soru": "Çalılıkta bir köpek var. Sence {kurucu} ne yapmalı?",
    "secenekler": [
@@ -409,7 +409,7 @@
   {
    "id": "alet",
    "asama": 1,
-   "sira": 7,
+   "sira": 9,
    "baslik": "Alet",
    "soru": "{kurucu} bir alet yapabilir. Sence ne yapmalı?",
    "secenekler": [
@@ -466,7 +466,7 @@
   {
    "id": "yorgunluk",
    "asama": 1,
-   "sira": 8,
+   "sira": 10,
    "baslik": "Yorgunluk",
    "soru": "{kurucu} çok yorgun. Sence ne yapmalı?",
    "secenekler": [
@@ -520,7 +520,7 @@
   {
    "id": "vadi_adi",
    "asama": 1,
-   "sira": 9,
+   "sira": 3,
    "baslik": "Vadinin adı",
    "soru": "Bu vadinin adı ne olsun?",
    "secenekler": [
@@ -579,7 +579,7 @@
   {
    "id": "duman",
    "asama": 1,
-   "sira": 10,
+   "sira": 12,
    "baslik": "Uzakta duman",
    "soru": "Uzakta duman yükseliyor. Sence {kurucu} ne yapmalı?",
    "kapi": 2,
@@ -4649,6 +4649,237 @@
    "alan": "kurucu",
    "isim_kurali": "kurucu",
    "isim_sonuc": "{isim} tahta çıktı! Yeni bir nesil başlıyor."
+  },
+  {
+   "id": "kopek_adi",
+   "asama": 1,
+   "baslik": "Köpeğin adı",
+   "soru": "Köpek artık hiç yanından ayrılmıyor. Köpeğin adı ne olsun?",
+   "tur": "isim",
+   "alan": "kopek_adi",
+   "isim_sonuc": "Köpeğin adı artık {isim}. Kuyruğunu sallayarak koştu!",
+   "secenekler": [
+    {
+     "etiket": "Karabaş",
+     "kelimeler": [
+      "karabaş"
+     ],
+     "ayarla": {
+      "kopek_adi": "Karabaş"
+     },
+     "etki": {
+      "mutluluk": 5
+     },
+     "sonuc": "Köpeğin adı artık Karabaş. Kuyruğunu sallayarak koştu!",
+     "sahne": "kopek",
+     "aciklama": "Kimse isim yazmazsa zarla seçilen yedek isim."
+    },
+    {
+     "etiket": "Paşa",
+     "kelimeler": [
+      "paşa"
+     ],
+     "ayarla": {
+      "kopek_adi": "Paşa"
+     },
+     "etki": {
+      "mutluluk": 5
+     },
+     "sonuc": "Köpeğin adı artık Paşa. Kuyruğunu sallayarak koştu!",
+     "sahne": "kopek",
+     "aciklama": "Kimse isim yazmazsa zarla seçilen yedek isim."
+    },
+    {
+     "etiket": "Duman",
+     "kelimeler": [
+      "duman"
+     ],
+     "ayarla": {
+      "kopek_adi": "Duman"
+     },
+     "etki": {
+      "mutluluk": 5
+     },
+     "sonuc": "Köpeğin adı artık Duman. Kuyruğunu sallayarak koştu!",
+     "sahne": "kopek",
+     "aciklama": "Kimse isim yazmazsa zarla seçilen yedek isim."
+    }
+   ],
+   "kosul": {
+    "dost:Köpek": [
+     1,
+     1
+    ]
+   },
+   "sira": 8
+  },
+  {
+   "id": "yolcu_adi",
+   "asama": 2,
+   "baslik": "Yolcunun adı",
+   "soru": "Gelen yolcu adını söylemiyor, 'bana siz bir ad verin' diyor. Adı ne olsun?",
+   "tur": "isim",
+   "alan": "yolcu_adi",
+   "isim_sonuc": "Yolcunun adı artık {isim}. Bu adı çok sevdi.",
+   "secenekler": [
+    {
+     "etiket": "Yusuf",
+     "kelimeler": [
+      "yusuf"
+     ],
+     "ayarla": {
+      "yolcu_adi": "Yusuf"
+     },
+     "etki": {
+      "mutluluk": 5
+     },
+     "sonuc": "Yolcunun adı artık Yusuf. Bu adı çok sevdi.",
+     "sahne": "yolcu",
+     "aciklama": "Kimse isim yazmazsa zarla seçilen yedek isim."
+    },
+    {
+     "etiket": "Elif",
+     "kelimeler": [
+      "elif"
+     ],
+     "ayarla": {
+      "yolcu_adi": "Elif"
+     },
+     "etki": {
+      "mutluluk": 5
+     },
+     "sonuc": "Yolcunun adı artık Elif. Bu adı çok sevdi.",
+     "sahne": "yolcu",
+     "aciklama": "Kimse isim yazmazsa zarla seçilen yedek isim."
+    },
+    {
+     "etiket": "Ömer",
+     "kelimeler": [
+      "ömer"
+     ],
+     "ayarla": {
+      "yolcu_adi": "Ömer"
+     },
+     "etki": {
+      "mutluluk": 5
+     },
+     "sonuc": "Yolcunun adı artık Ömer. Bu adı çok sevdi.",
+     "sahne": "yolcu",
+     "aciklama": "Kimse isim yazmazsa zarla seçilen yedek isim."
+    }
+   ]
+  },
+  {
+   "id": "nehir_adi",
+   "asama": 2,
+   "baslik": "Nehrin adı",
+   "soru": "Kampın yanından akan nehrin bir adı yok. Ne olsun?",
+   "tur": "isim",
+   "alan": "nehir_adi",
+   "isim_sonuc": "Nehrin adı artık {isim} Çayı.",
+   "secenekler": [
+    {
+     "etiket": "Gümüş",
+     "kelimeler": [
+      "gümüş"
+     ],
+     "ayarla": {
+      "nehir_adi": "Gümüş"
+     },
+     "etki": {
+      "mutluluk": 5
+     },
+     "sonuc": "Nehrin adı artık Gümüş Çayı.",
+     "sahne": "nehir",
+     "aciklama": "Kimse isim yazmazsa zarla seçilen yedek isim."
+    },
+    {
+     "etiket": "Serin",
+     "kelimeler": [
+      "serin"
+     ],
+     "ayarla": {
+      "nehir_adi": "Serin"
+     },
+     "etki": {
+      "mutluluk": 5
+     },
+     "sonuc": "Nehrin adı artık Serin Çayı.",
+     "sahne": "nehir",
+     "aciklama": "Kimse isim yazmazsa zarla seçilen yedek isim."
+    },
+    {
+     "etiket": "Akdere",
+     "kelimeler": [
+      "akdere"
+     ],
+     "ayarla": {
+      "nehir_adi": "Akdere"
+     },
+     "etki": {
+      "mutluluk": 5
+     },
+     "sonuc": "Nehrin adı artık Akdere Çayı.",
+     "sahne": "nehir",
+     "aciklama": "Kimse isim yazmazsa zarla seçilen yedek isim."
+    }
+   ]
+  },
+  {
+   "id": "bebek_adi",
+   "asama": 3,
+   "baslik": "İlk bebek",
+   "soru": "Köyde ilk bebek doğdu! Bebeğin adı ne olsun?",
+   "tur": "isim",
+   "alan": "bebek_adi",
+   "isim_sonuc": "Köyün ilk bebeğinin adı {isim}. Herkes çok sevindi!",
+   "secenekler": [
+    {
+     "etiket": "Umut",
+     "kelimeler": [
+      "umut"
+     ],
+     "ayarla": {
+      "bebek_adi": "Umut"
+     },
+     "etki": {
+      "mutluluk": 5
+     },
+     "sonuc": "Köyün ilk bebeğinin adı Umut. Herkes çok sevindi!",
+     "sahne": "sevincli",
+     "aciklama": "Kimse isim yazmazsa zarla seçilen yedek isim."
+    },
+    {
+     "etiket": "Deniz",
+     "kelimeler": [
+      "deniz"
+     ],
+     "ayarla": {
+      "bebek_adi": "Deniz"
+     },
+     "etki": {
+      "mutluluk": 5
+     },
+     "sonuc": "Köyün ilk bebeğinin adı Deniz. Herkes çok sevindi!",
+     "sahne": "sevincli",
+     "aciklama": "Kimse isim yazmazsa zarla seçilen yedek isim."
+    },
+    {
+     "etiket": "Ada",
+     "kelimeler": [
+      "ada"
+     ],
+     "ayarla": {
+      "bebek_adi": "Ada"
+     },
+     "etki": {
+      "mutluluk": 5
+     },
+     "sonuc": "Köyün ilk bebeğinin adı Ada. Herkes çok sevindi!",
+     "sahne": "sevincli",
+     "aciklama": "Kimse isim yazmazsa zarla seçilen yedek isim."
+    }
+   ]
   }
  ]
 }

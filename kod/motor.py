@@ -80,7 +80,7 @@ def soru_hazirla(d, soru_id=None):
         kullanilan = set(d["kullanilan_kartlar"])
         havuz_secilir = {k: v for k, v in havuz.items() if not v.get("ozel")}
         sirali = sorted([s for s in havuz_secilir.values() if s.get("asama") == d["asama"] and "sira" in s
-                         and s["id"] not in kullanilan], key=lambda s: s["sira"])
+                         and s["id"] not in kullanilan and kosul_tutuyor(s, d)], key=lambda s: s["sira"])
         if sirali:
             soru_id = sirali[0]["id"]
         else:
@@ -133,6 +133,8 @@ def kosul_tutuyor(s, d):
         elif alan == "savas_ara":       # son savaştan bu yana geçen bölüm
             deger = 999 if d.get("savas") is None and "son_savas" not in d else (
                 -1 if d.get("savas") else d.get("bolum", 0) - d["son_savas"])
+        elif alan.startswith("dost:"):      # dost:Köpek -> o dost varsa 1
+            deger = 1 if alan[5:] in (d.get("dostlar") or []) else 0
         elif alan.startswith("iliski:"):
             deger = d.get("dunya", {}).get("krallar", {}).get(alan[7:], {}).get("iliski", 0)
         else:
@@ -458,13 +460,16 @@ def yeni_esik(d, cfg, kader=False):
     """Taban eşik ile son 3 bölümün ortalamasının %80'inden büyüğünü alır; artış bölüm başına en fazla %25
     (aşama değişince de eşik bir anda sıçramaz, tabana adım adım yaklaşır)."""
     taban = cfg["esikler"][str(d["asama"])]
+    tavan = (cfg.get("esik_tavan") or {}).get(str(d["asama"]))
     son = d["esik_gecmisi"][-3:]
     hedef = taban
     if son:
         hedef = max(taban, round(sum(son) / len(son) * cfg["esik_ortalama_payi"]))
     hedef = min(hedef, max(d["esik"] + 1, round(d["esik"] * (1 + cfg["esik_buyume_siniri"])))) if d["esik"] else hedef
     if kader:
-        hedef = max(5, round(hedef * (1 - cfg["kader_esik_indirimi"])))
+        hedef = max(min(taban, 3), round(hedef * (1 - cfg["kader_esik_indirimi"])))
+    if tavan:                       # katılım düşükken eşik tavanı geçmez (ayarlar > esik_tavan)
+        hedef = min(hedef, tavan)
     return int(hedef)
 
 

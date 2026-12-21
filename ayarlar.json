@@ -26,12 +26,20 @@
   },
   "gunluk_en_fazla_bolum": 2,
   "esikler": {
-    "1": 5,
-    "2": 8,
-    "3": 15,
-    "4": 30,
-    "5": 60,
-    "6": 100
+    "1": 4,
+    "2": 5,
+    "3": 10,
+    "4": 20,
+    "5": 40,
+    "6": 70
+  },
+  "esik_tavan": {
+    "1": 4,
+    "2": 6,
+    "3": 12,
+    "4": 25,
+    "5": 50,
+    "6": 90
   },
   "esik_buyume_siniri": 0.25,
   "esik_ortalama_payi": 0.8,
@@ -158,5 +166,6 @@
     12,
     18
   ],
-  "cevap_saatleri_not": "Yorumlara (beğeni ve cevap) sadece bu saatlerde yazılır; oylar her saat sayılır. Elle çalıştırırken her zaman cevap için: CEVAP_ZORLA=1. Boş liste: her saat."
+  "cevap_saatleri_not": "Yorumlara (beğeni ve cevap) sadece bu saatlerde yazılır; oylar her saat sayılır. Elle çalıştırırken her zaman cevap için: CEVAP_ZORLA=1. Boş liste: her saat.",
+  "esik_tavan_not": "Eşik, son bölümlerin katılımına göre artar ama bu tavanı geçmez. Katılım arttıkça tavanı yükselt."
 }
