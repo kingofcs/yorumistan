@@ -520,7 +520,7 @@
   {
    "id": "vadi_adi",
    "asama": 1,
-   "sira": 9,
+   "sira": 3.5,
    "baslik": "Vadinin adı",
    "soru": "Bu vadinin adı ne olsun?",
    "secenekler": [

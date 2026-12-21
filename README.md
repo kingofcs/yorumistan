@@ -18,7 +18,7 @@ Program senin GitHub deponda her saat kendi kendine çalışır. Senin işin sad
 
 İlk bölümün eşiği 10 kişidir, sonra izleyici sayısına göre yavaş yavaş büyür (`ayarlar.json > esikler`).
 
-Yayın saatleri (Türkiye saati): pazartesi–perşembe 13:00 ve 20:30, cuma 13:00 ve 21:00, cumartesi 12:00 ve 21:30, pazar 12:00 ve 20:30. Günde en fazla 2 bölüm çıkar.
+Yayın saati (Türkiye saati): her gün 20:00 (`ayarlar.json > yayin_saatleri`).
 
 ## Anahtarlar
 
