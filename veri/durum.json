@@ -92,7 +92,12 @@
     "oy_veren": 0,
     "islenen": [],
     "sabit_yorum": true,
-    "hatirlatma": null,
+    "hatirlatma": {
+      "yayin": "2026-12-23T20:00:00+03:00",
+      "zernio": "6b2abdc9850da9bbbc25a001",
+      "video_url": "https://media.zernio.com/temp/1797963207345_3ceae0672c2b5ecf_hatirlatma-003.mp4",
+      "ilk_yorum": true
+    },
     "ilk_yazan": {},
     "katilanlar": {},
     "dokum": {},
@@ -169,7 +174,7 @@
   ],
   "ses_kullanim": {
     "ay": "2026-12",
-    "harf": 1576
+    "harf": 1634
   },
   "kredi_kontrol": "2026-12-22",
   "kredi_kalan": 109837,
@@ -183,9 +188,9 @@
     },
     "begeni": 21,
     "paylasim": 13,
-    "takip": 17,
-    "okundu": "2026-12-22T18:13:00.465019+03:00",
-    "puan": 286,
+    "takip": 19,
+    "okundu": "2026-12-22T21:12:39.220997+03:00",
+    "puan": 306,
     "odul_sayisi": 2
   },
   "yorumcular": {
