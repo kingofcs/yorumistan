@@ -554,6 +554,31 @@ def ilk_uc(a):
     return [(e, n) for e, n in liste if n > 0][:3]
 
 
+PLATFORM_ADI = {"youtube": "YouTube", "instagram": "Instagram", "tiktok": "TikTok"}
+
+
+def platform_satirlari(a, cfg):
+    """Videodaki döküm: ["YouTube: ateş yak 3 · barınak 1", "Instagram: barınak 5"].
+    En az iki platform açıkken ve en az bir oy varken gösterilir; oy gelmeyen platform 'oy yok' yazar."""
+    acik = [p for p, v in cfg.get("platformlar", {}).items() if v.get("acik")]
+    dokum = a.get("dokum") or {}
+    if len(acik) < 2 or not a.get("oy_veren"):
+        return []
+    isim_mi = a["soru"].get("tur") == "isim"
+    satirlar = []
+    for p in acik:
+        say = dokum.get(p)
+        if isim_mi:
+            liste = sorted((say or {}).items(), key=lambda x: (-x[1], x[0]))
+        else:
+            liste = sorted(zip(a["soru"]["secenekler"], say or []), key=lambda x: -x[1])
+            liste = [(oy.kucuk(e), k) for e, k in liste]
+        liste = [(e, k) for e, k in liste if k > 0][:2]
+        govde = " · ".join(f"{e} {k}" for e, k in liste) if liste else "oy yok"
+        satirlar.append(f"{PLATFORM_ADI.get(p, p.title())}: {govde}")
+    return satirlar
+
+
 def hatirlatma_suresi_doldu(a, cfg, an):
     """Hatırlatma videosu yayınlandıysa izleyiciye en az 'hatirlatma_sonrasi_saat' (24) süre tanınır; sonra karar."""
     h = a.get("hatirlatma")
@@ -618,7 +643,7 @@ def sonraki_bolum(d, cfg, a, kader=False):
               "sonuc": sonuc["sonuc"], "ozet": " ".join(ekler[:2]) or motor.ozet_satiri(d), "ek": ekler[:2],
               "kader": zar, "fikir_sahibi": fikir_sahibi,
               "sahne": sonuc.get("sahne"), "olay": sonuc.get("olay") or (srp or {}).get("olay"), "harita": sonuc.get("harita"),
-              "soru_id": onceki_soru["id"]}
+              "soru_id": onceki_soru["id"], "dokum": platform_satirlari(a, cfg)}
     log(f"Bölüm {a['bolum']} kararı: {kazanan_etiket} ({ilk}) -> Bölüm {bolum} üretiliyor")
     d["bekleyen"] = uret_ve_planla(d, cfg, bolum, onceki, soru, d["esik"])
 
@@ -664,9 +689,11 @@ def calistir():
                                                              isim=a["soru"].get("tur") == "isim")
         if a["soru"].get("tur") == "isim":
             a["isimler"], a["oy_veren"] = oy.say_isim(yorumlar, a["siniflar"], hesap_adlari)
+            a["dokum"] = oy.platform_dokumu(yorumlar, a["siniflar"], hesap_adlari, isim=True)
             log(f"Bölüm {a['bolum']}: {a['oy_veren']}/{a['esik']} kişi isim önerdi {a['isimler']}")
         else:
             a["oylar"], a["oy_veren"], _ = oy.say(yorumlar, a["siniflar"], len(a["soru"]["yollar"]), hesap_adlari)
+            a["dokum"] = oy.platform_dokumu(yorumlar, a["siniflar"], hesap_adlari, n=len(a["soru"]["yollar"]))
             log(f"Bölüm {a['bolum']}: {a['oy_veren']}/{a['esik']} kişi fikir yazdı {a['oylar']}")
 
     sinifla_ve_say()

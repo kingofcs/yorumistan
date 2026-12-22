@@ -808,11 +808,15 @@ def bolum_karesi(sahne, durum, bolum, onceki, soru, esik, t):
             soru_onizleme(img, soru["soru"], on)
     fikir_karti(img, onceki["fikirler"], onceki["toplam"], onceki["kazanan_etiket"],
                 aralik(t, 2.8, 4.2) * (1 - aralik(t, 7.4, 7.8)))
+    kart_alt = FIKIR_Y + max(1, len(onceki.get("fikirler") or [])) * 120
+    dokum = onceki.get("dokum") or []
+    if dokum and 4.2 < t < 7.4:
+        platform_dokumu(img, dokum, aralik(t, 4.2, 4.7) * (1 - aralik(t, 7.0, 7.4)), kart_alt + 60)
     if onceki.get("fikir_sahibi") and 4.6 < t < 7.4:
         al = aralik(t, 4.6, 5.1) * (1 - aralik(t, 7.0, 7.4))
         kim = "İsmi ilk öneren" if soru_ismi_miydi(onceki) else "Bu fikri ilk yazan"
         alt_yazi(img, f"{kim}: @{onceki['fikir_sahibi']}", al,
-                 y=FIKIR_Y + max(1, len(onceki.get("fikirler") or [])) * 120 + 110, boy=46)
+                 y=kart_alt + (110 if not dokum else 110 + 70 * len(dokum) + 60), boy=46)
     if onceki.get("beraberlik") and 4.4 < t < 7.4:
         golgeli_yazi(d, (W / 2, 1180), "Beraberlik! Zar atıldı.", font(54), (255, 220, 120))
     alt_yazi(img, onceki["sonuc"], aralik(t, 8.0, 8.6) * (1 - aralik(t, 17.4, 17.8)), boy=60)
@@ -823,6 +827,28 @@ def bolum_karesi(sahne, durum, bolum, onceki, soru, esik, t):
     destek_sayaci(img, durum, 1.0 - aralik(t, 17.3, 17.8))   # sonra üstte durum çubuğu var
     destek_tablosu(img, durum, kolay(aralik(t, 27.0, 27.6)) * (1 - aralik(t, 36.0, 36.4)), t)
     return img
+
+
+def platform_dokumu(img, satirlar, al, y0):
+    """Sonuç kartının altında platform başına oylar: 'YouTube: ateş yak 3 · barınak 1'."""
+    if al <= 0:
+        return
+    f = font(37)
+    yuk = 70 * len(satirlar) + 20
+    panel(img, (60, y0, W - 60, y0 + yuk), int(200 * kolay(al)))
+    d = ImageDraw.Draw(img)
+    renk = {"YouTube": (255, 110, 110), "Instagram": (240, 130, 220), "TikTok": (120, 230, 230)}
+    for k, s in enumerate(satirlar):
+        ad, _, govde = s.partition(": ")
+        while d.textlength(s, font=f) > W - 150 and len(govde) > 8:
+            govde = govde[:-2].rstrip(" ·") + "…"
+            s = f"{ad}: {govde}"
+        y = y0 + 45 + k * 70
+        genislik = d.textlength(s, font=f)
+        x = (W - genislik) / 2
+        d.text((x, y), ad + ":", font=f, fill=renk.get(ad, (255, 220, 120)), anchor="lm", stroke_width=3, stroke_fill=(20, 20, 30))
+        d.text((x + d.textlength(ad + ": ", font=f), y), govde, font=f, fill=(255, 255, 255), anchor="lm",
+               stroke_width=3, stroke_fill=(20, 20, 30))
 
 
 def soru_onizleme(img, soru, al):

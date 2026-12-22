@@ -269,6 +269,15 @@ def say_isim(yorumlar, siniflar, hesap_adlari=()):
     return sayi, len(kisi)
 
 
+def platform_dokumu(yorumlar, siniflar, hesap_adlari=(), isim=False, n=0):
+    """Her platformun oyları ayrı ayrı: {"youtube": [...]/{isim: kişi}, "instagram": ...}. Video sonunda döküm için."""
+    sonuc = {}
+    for p in sorted({y.get("platform") for y in yorumlar if y.get("platform")}):
+        alt = [y for y in yorumlar if y.get("platform") == p]
+        sonuc[p] = say_isim(alt, siniflar, hesap_adlari)[0] if isim else say(alt, siniflar, n, hesap_adlari)[0]
+    return sonuc
+
+
 def gorunen_ad(yazar):
     """Videoda yazılacak kullanıcı adı: @ ve boşluk atılır, en çok 22 harf; küfürlü ya da linkli ad gösterilmez."""
     ad = re.sub(r"\s+", "", (yazar or "").lstrip("@"))[:22]
