@@ -77,6 +77,10 @@ def _bul(ad):
         p = KLASOR / f"{ad}{uz}"
         if p.exists():
             return p
+    if ad.startswith("nesne-"):                     # izleyici fikriyle kurulan, sonradan çizilen yapılar (serbest.py)
+        p = KOK / "veri" / "serbest" / f"{ad}.png"
+        if p.exists():
+            return p
     return None
 
 

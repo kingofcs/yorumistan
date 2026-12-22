@@ -32,3 +32,15 @@ if olay:
     Path("deneme").mkdir(exist_ok=True)
     Path("deneme/serbest-deneme.jpg").write_bytes(veri)
     print("Görsel çizildi:", len(veri), "bayt")
+    # kalıcılık: durum.json'a yazılmaz, sadece bu denemenin kopyasında
+    print("\nKALICI:", olay["kalici"], olay["anahtar"])
+    serbest.kalici_yap(d, cfg, olay, print)
+    print("Binalar:", d["binalar"], "dostlar:", d.get("dostlar"))
+    ikinci = serbest.sec(d, cfg, adaylar, ["Ateş yak", "Barınak yap", "Avlan"], print)
+    print("Aynı yorumlarla ikinci seçim:", ikinci and (ikinci["baslik"], ikinci["kalici"], ikinci["anahtar"]))
+# hazır görseli olmayan bir yapı: sahne nesnesi çizilebiliyor mu?
+yol = serbest.nesne_ciz(d, cfg, "gozcu-kulesi", "a small wooden watchtower with a ladder and a thatched roof", print)
+print("Yeni nesne:", yol)
+if yol:
+    Path("deneme").mkdir(exist_ok=True)
+    Path("deneme/nesne-gozcu-kulesi.png").write_bytes(Path(yol).read_bytes())

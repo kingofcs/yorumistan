@@ -7,6 +7,9 @@ Akış (her adım başarısız olursa bir sonrakine geçilir, bölüm asla gecik
      uymayanı en yakın dönem karşılığına çevirir. Etkiler kodda sınırlanır.
   4. Görsel: kütüphane (gorseller/nesne-*.png, veri/serbest/*.jpg) -> Nano Banana -> görsel kontrolü
      -> Cloudflare FLUX -> görselsiz kart.
+  5. Kalıcılık: kurulan yapı ya da gelen hayvan durum.json > binalar listesine girer ve sonraki bölümlerde de
+     sahnede durur (gorseller/nesne-<anahtar>.png, yoksa veri/serbest/nesne-<anahtar>.png çizilir).
+     Zaten var olan bir şey ikinci kez seçilemez; bunu kod denetler.
 Anahtar: GEMINI_API_KEY (GitHub Secrets). Yoksa sistem sessizce kapalı kalır.
 """
 import base64
@@ -32,6 +35,14 @@ VERTEX_API = "https://aiplatform.googleapis.com/v1/publishers/google/models/{mod
 SOHBET_NIYETLERI = {"selam", "gulme", "ovgu", "yz", "zaman", "nasil", "elestiri", "arkadas", "oy_bahsi"}
 METIN_MODELLERI = ["gemini-flash-latest", "gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-2.5-flash"]
 GORSEL_MODELLERI = ["gemini-3.1-flash-image", "gemini-nano-banana-2.1", "gemini-2.5-flash-image"]
+# Aynı şeyin başka adları -> hazır görselin adı (gorseller/nesne-<ad>.png)
+ES_ANLAM = {"agil": "ahir", "keci-agili": "ahir", "koyun-agili": "ahir", "hayvan-barinagi": "ahir",
+            "siginak": "barinak", "kopru": "kopru-ahsap", "ahsap-kopru": "kopru-ahsap", "tahta-kopru": "kopru-ahsap",
+            "tas-kopru": "kopru-tas", "su-kuyusu": "kuyu", "bahce": "tarla", "bostan": "tarla", "demirhane": "demirci",
+            "carsi": "pazar", "pazar-yeri": "pazar", "iskele": "liman", "kamp-atesi": "ates", "su-degirmeni": "degirmen",
+            "surlar": "sur", "yagmur-suyu-kabi": "yagmur-kabi"}
+HAZIR_YAPILAR = {"ates", "barinak", "cadir", "kurutma", "yagmur-kabi", "kuyu", "kulube", "tarla", "ahir", "degirmen",
+                 "kopru-ahsap", "ev", "pazar", "demirci", "kopru-tas", "sur", "liman", "bayrak"}
 ETKI_ALANLARI = {"yiyecek": 5, "su": 5, "odun": 5, "tas": 5, "saglik": 10, "mutluluk": 8}
 
 
@@ -218,6 +229,7 @@ Dünyanın şu anki durumu:
 {adaylar}
 
 Görev: Bu fikirlerden bölüme "sürpriz olay" olarak girebilecek EN İYİ tek fikri seç.
+- "binalar" ya da "dostlar" listesinde zaten olan bir şeyi yeniden kurdurma.
 - Hazır seçeneklerin aynısı olan fikirleri seçme (onlar zaten oylandı).
 - Fikir dünyanın kurallarına ve aşamasına uymalı. Uymuyorsa ama yakın bir dönem karşılığı varsa ona çevir
   (ör. kamp aşamasında "araba" -> "kızak"); karşılık yoksa seçme.
@@ -231,6 +243,9 @@ Sadece şu JSON'u döndür:
   "etki": {{"yiyecek": 0, "su": 0, "odun": 0, "tas": 0, "saglik": 0, "mutluluk": 0}},
   "etiketler": ["<görsel aramak için 1-3 Türkçe tek kelime, ör. 'ahir'>"],
   "sahne_tarifi": "<görsel çizmek için İngilizce kısa tarif, karakter ve nesne, ör. 'a small wooden barn with two goats next to a branch shelter'>",
+  "kalici": "<'yapi' kurulup yerinde kalan bir şeyse, 'hayvan' vadide kalan bir hayvansa, 'yok' gelip geçen bir olay ya da elde taşınan eşyaysa>",
+  "anahtar": "<kalan şeyin kısa adı, küçük harf, Türkçe karaktersiz, kelimeler tire ile, ör. 'ahir', 'gozcu-kulesi'; kalıcı değilse boş>",
+  "nesne_tarifi": "<kalan şeyin tek başına İngilizce kısa tarifi, insan ve manzara olmadan, ör. 'a small wooden goat barn'; kalıcı değilse boş>",
   "cevrildi": "<fikir değiştirildiyse kısa açıklama, yoksa boş>",
   "neden": "<kısa gerekçe>"}}"""
 
@@ -261,10 +276,46 @@ def hakem(d, cfg, adaylar, secenekler):
             v = 0
         if v:
             etki[k] = max(-sinir, min(sinir, v))
+    etiketler = [oy.sade(str(e)).replace(" ", "-") for e in (cevap.get("etiketler") or []) if e][:3]
+    kalici = oy.sade(str(cevap.get("kalici") or "yok")).strip()
+    anahtar = anahtar_yap(cevap.get("anahtar") or (etiketler[0] if etiketler else baslik))
+    if anahtar in HAZIR_YAPILAR:                     # hakem "yok" dese de bilinen bir yapı kalıcıdır
+        kalici = "yapi"
+    if kalici not in ("yapi", "hayvan") or not anahtar:
+        kalici, anahtar = "yok", ""
     return {"aday": adaylar[no - 1], "baslik": baslik, "sonuc": sonuc[:110], "etki": etki,
-            "etiketler": [oy.sade(e).replace(" ", "-") for e in (cevap.get("etiketler") or []) if e][:3],
+            "etiketler": etiketler, "kalici": kalici, "anahtar": anahtar,
+            "nesne_tarifi": str(cevap.get("nesne_tarifi") or cevap.get("sahne_tarifi") or baslik)[:200],
             "sahne_tarifi": (cevap.get("sahne_tarifi") or baslik)[:300],
             "cevrildi": (cevap.get("cevrildi") or "")[:120], "neden": (cevap.get("neden") or "")[:200]}
+
+
+def anahtar_yap(ad):
+    """'Küçük Ağıl' -> 'ahir', 'Gözcü kulesi' -> 'gozcu-kulesi' (dosya adı olarak güvenli)."""
+    a = "-".join(re.findall(r"[a-z0-9]+", oy.sade(str(ad or ""))))
+    a = re.sub(r"^((kucuk|buyuk|basit|yeni|ufak|bir)-)+", "", a)[:32].strip("-")
+    return ES_ANLAM.get(a, a)
+
+
+def zaten_var(d, olay):
+    """Kalıcı bir şey daha önce kurulduysa ya da geldiyse True. Son söz hakemde değil, kodda."""
+    if olay["kalici"] == "yok":
+        return False
+    return olay["anahtar"] in {anahtar_yap(x) for x in d.get("binalar", []) + d.get("dostlar", [])}
+
+
+def sec(d, cfg, adaylar, secenekler, log):
+    """Hakemin seçtiği fikir vadide zaten varsa o yorumu çıkarıp yeniden sorar (en çok 3 kez)."""
+    kalan = list(adaylar)
+    for _ in range(3):
+        if not kalan:
+            return None
+        olay = hakem(d, cfg, kalan, secenekler)
+        if not olay or not zaten_var(d, olay):
+            return olay
+        log(f"Serbest istek: {olay['anahtar']} zaten var, sıradaki fikre bakılıyor.")
+        kalan = [a for a in kalan if a is not olay["aday"]]
+    return None
 
 
 # ---------------------------------------------------------------- 4. görsel
@@ -318,12 +369,12 @@ def nano_banana(cfg, tarif, d):
     raise RuntimeError("Nano Banana görsel döndürmedi")
 
 
-def flux(tarif):
+def flux(tarif, stil=None):
     hesap, anahtar = cf_kimlik()
     if not hesap or not anahtar:
         raise RuntimeError("Cloudflare anahtarı yok")
     r = requests.post(f"https://api.cloudflare.com/client/v4/accounts/{hesap}/ai/run/@cf/black-forest-labs/flux-1-schnell",
-                      headers={"Authorization": f"Bearer {anahtar}"}, json={"prompt": f"{tarif}. {STIL}", "steps": 6},
+                      headers={"Authorization": f"Bearer {anahtar}"}, json={"prompt": f"{tarif}. {stil or STIL}", "steps": 6},
                       timeout=120)
     if r.status_code >= 400:
         raise RuntimeError(f"FLUX {r.status_code}: {r.text[:200]}")
@@ -416,17 +467,106 @@ def gorsel_bul(d, cfg, olay, log):
     return None
 
 
+# ---------------------------------------------------------------- 5. kalıcılık
+NESNE_STIL = ("Hand-drawn storybook illustration, brown ink outlines with warm watercolor, three-quarter view from "
+              "slightly above, one single isolated object centered on a plain pure white background, whole object "
+              "visible with white margin, no scenery, no people, no text, no frame")
+NESNE_GUNLUK = 4                 # günde en çok kaç nesne çizimi denenir (FLUX, ücretsiz kota)
+
+
+def nesne_yolu(anahtar):
+    for yol in (GORSEL / f"nesne-{anahtar}.png", SERBEST_KLASOR / f"nesne-{anahtar}.png"):
+        if yol.exists():
+            return yol
+    return None
+
+
+def nesne_sorunu(img):
+    """Kesilen nesne sahneye konabilir mi? Sorun varsa nedeni, yoksa None."""
+    import numpy as np
+    if min(img.size) < 200:
+        return "nesne çok küçük"
+    if not 0.25 < img.width / img.height < 4:
+        return "en boy oranı uygun değil"
+    a = np.asarray(img)
+    dolu = a[..., 3] > 128
+    if not 0.2 < dolu.mean() < 0.97:              # 0.97 üstü: zemin kesilememiş, dikdörtgen kalmış
+        return "zemin temizlenemedi"
+    if a[..., :3][dolu].std() < 12:
+        return "resim boş görünüyor"
+    return None
+
+
+def nesne_ciz(d, cfg, anahtar, tarif, log):
+    """Yapının sahnede duracak, zemini şeffaf görselini hazırlar. -> dosya yolu ya da None (sonra yeniden denenir)."""
+    var = nesne_yolu(anahtar)
+    if var:
+        return var
+    from PIL import Image
+    import kesici
+    bugun = datetime.now().strftime("%Y-%m-%d")
+    sayac = d.setdefault("serbest", {}).get("nesne_cizim") or {}
+    sayac = {bugun: sayac.get(bugun, 0)}
+    d["serbest"]["nesne_cizim"] = sayac
+    for _ in range(2):
+        if sayac[bugun] >= NESNE_GUNLUK:
+            log("Serbest istek: günlük nesne çizimi doldu, sonraki bölümde yeniden denenecek.")
+            return None
+        sayac[bugun] += 1
+        try:
+            ham = flux(tarif, NESNE_STIL)
+            img = kesici.kes(Image.open(io.BytesIO(ham)))
+            sorun = nesne_sorunu(img) or (None if gorsel_uygun_mu(cfg, ham) else "görsel kontrolünden geçmedi")
+            if sorun:
+                log(f"Serbest istek: {anahtar} nesnesi elendi: {sorun}")
+                continue
+            img.thumbnail((900, 900))
+            SERBEST_KLASOR.mkdir(parents=True, exist_ok=True)
+            yol = SERBEST_KLASOR / f"nesne-{anahtar}.png"
+            img.save(yol, optimize=True)
+            log(f"Serbest istek: sahne nesnesi çizildi: {yol.name}")
+            return yol
+        except Exception as e:  # noqa: BLE001
+            log(f"Serbest istek: {anahtar} nesnesi çizilemedi: {e}")
+    return None
+
+
+def kalici_yap(d, cfg, olay, log):
+    """Kurulan yapıyı ya da gelen hayvanı dünyaya ekler: sonraki bölümlerde de sahnede kalır."""
+    if olay["kalici"] == "yok":
+        return
+    if olay["anahtar"] == "kopek":                # oyunun kendi köpeği var
+        d.setdefault("dostlar", []).append("Köpek")
+        return
+    d.setdefault("binalar", []).append(olay["anahtar"])
+    d.setdefault("serbest", {}).setdefault("yapilar", {})[olay["anahtar"]] = {
+        "baslik": olay["baslik"], "tarif": olay["nesne_tarifi"], "tur": olay["kalici"]}
+    nesne_ciz(d, cfg, olay["anahtar"], olay["nesne_tarifi"], log)
+
+
+def eksik_nesneleri_ciz(d, cfg, log):
+    """Daha önce çizilemeyen bir yapının görselini yeniden dener (bölüm başına en çok bir yapı)."""
+    for anahtar, y in ((d.get("serbest") or {}).get("yapilar") or {}).items():
+        if anahtar in d.get("binalar", []) and not nesne_yolu(anahtar):
+            nesne_ciz(d, cfg, anahtar, y["tarif"], log)
+            return
+
+
 # ---------------------------------------------------------------- hepsi bir arada
 def isle(d, cfg, a, log):
     """Bölüm kararından sonra çağrılır. -> olay sözlüğü ya da None. Hata olursa None (bölüm yine çıkar)."""
     if not acik_mi(cfg):
         return None
+    try:
+        eksik_nesneleri_ciz(d, cfg, log)
+    except Exception as e:  # noqa: BLE001
+        log(f"Serbest istek: eksik nesne çizilemedi: {e}")
     adaylar = a.get("serbest_adaylar") or []
     if not adaylar:
         return None
     secenekler = a["soru"].get("secenekler", []) if a["soru"].get("tur") != "isim" else []
     try:
-        olay = hakem(d, cfg, adaylar, secenekler)
+        olay = sec(d, cfg, adaylar, secenekler, log)
     except Exception as e:  # noqa: BLE001
         log(f"Serbest istek hakemi çalışmadı: {e}")
         return None
@@ -438,6 +578,7 @@ def isle(d, cfg, a, log):
         d[k] = max(0, (d.get(k) or 0) + v)
         if k in ("saglik", "mutluluk"):
             d[k] = min(100, d[k])
+    kalici_yap(d, cfg, olay, log)
     ad = oy.gorunen_ad(olay["aday"]["yazar"])
     olay["sahibi"] = ad
     olay["satir"] = "Sürpriz! " + olay["sonuc"]
