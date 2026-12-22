@@ -123,7 +123,7 @@ def cf_metin(cfg, istem):
 def hakem_sor(cfg, istem):
     """Hakem sağlayıcısı: ayarlar > serbest_istek > hakem ('cloudflare' ya da 'gemini'); olmazsa öbürü."""
     sira = ["cloudflare", "gemini"] if ayar(cfg).get("hakem", "cloudflare") == "cloudflare" else ["gemini", "cloudflare"]
-    hata = None
+    hatalar = []
     for saglayici in sira:
         try:
             if saglayici == "cloudflare":
@@ -134,8 +134,8 @@ def hakem_sor(cfg, istem):
                      "generationConfig": {"responseMimeType": "application/json", "temperature": 0.4}}
             return json.loads(metin_cevabi(gemini(govde, ayar(cfg).get("metin_modeli", METIN_MODELLERI))))
         except Exception as e:  # noqa: BLE001
-            hata = e
-    raise RuntimeError(str(hata))
+            hatalar.append(f"{saglayici}: {str(e)[:250]}")
+    raise RuntimeError(" | ".join(hatalar) or "hakem yok")
 
 
 # ---------------------------------------------------------------- 3. hakem
