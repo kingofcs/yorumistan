@@ -30,7 +30,7 @@ API = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateC
 VERTEX_API = "https://aiplatform.googleapis.com/v1/publishers/google/models/{model}:generateContent"
 
 SOHBET_NIYETLERI = {"selam", "gulme", "ovgu", "yz", "zaman", "nasil", "elestiri", "arkadas", "oy_bahsi"}
-METIN_MODELLERI = ["gemini-flash-latest", "gemini-3-flash", "gemini-2.5-flash"]
+METIN_MODELLERI = ["gemini-flash-latest", "gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-2.5-flash"]
 GORSEL_MODELLERI = ["gemini-3.1-flash-image", "gemini-nano-banana-2.1", "gemini-2.5-flash-image"]
 ETKI_ALANLARI = {"yiyecek": 5, "su": 5, "odun": 5, "tas": 5, "saglik": 10, "mutluluk": 8}
 
