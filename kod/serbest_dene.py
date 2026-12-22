@@ -12,6 +12,7 @@ _a = os.environ.get("GEMINI_API_KEY", "").strip()
 print("Anahtar biçimi:", (_a[:3] + "…") if _a else "YOK", "uzunluk", len(_a))
 _h = os.environ.get("CLOUDFLARE_ACCOUNT_ID", "")
 print("Cloudflare hesap kimliği uzunluk", len(_h), "boşluklu" if _h != _h.strip() else "temiz", "hex" if _h.strip().isalnum() else "hex değil")
+print("Bulunan hesap kimliği uzunluk", len(serbest.cf_kimlik()[0]))
 cfg = motor.ayarlar()
 d = json.load(open(serbest.KOK / "veri" / "durum.json", encoding="utf-8"))
 adaylar = [{"metin": "Barınak ve ufak bir ahır yapsın içinde küçük başlar olan", "begeni": 3, "yazar": "deneme"},

@@ -87,8 +87,31 @@ def temiz_mi(metin):
 CF_METIN_MODELLERI = ["@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/meta/llama-3.1-70b-instruct", "@cf/meta/llama-3.1-8b-instruct"]
 
 
+_CF_HESAP = None
+
+
+def cf_kimlik():
+    """Cloudflare hesap kimliği 32 haneli olmalı; secret'ta yanlış bir değer varsa anahtarla hesap listesinden bulunur."""
+    global _CF_HESAP
+    anahtar = (os.environ.get("CLOUDFLARE_API_TOKEN") or "").strip()
+    hesap = (os.environ.get("CLOUDFLARE_ACCOUNT_ID") or "").strip()
+    if _CF_HESAP:
+        return _CF_HESAP, anahtar
+    if not re.fullmatch(r"[0-9a-f]{32}", hesap) and anahtar:
+        try:
+            r = requests.get("https://api.cloudflare.com/client/v4/accounts", headers={"Authorization": f"Bearer {anahtar}"},
+                             timeout=30)
+            liste = r.json().get("result") or []
+            if liste:
+                hesap = liste[0]["id"]
+        except Exception:  # noqa: BLE001
+            pass
+    _CF_HESAP = hesap
+    return hesap, anahtar
+
+
 def cloudflare(model, govde, zaman_asimi=120):
-    hesap, anahtar = (os.environ.get("CLOUDFLARE_ACCOUNT_ID") or "").strip(), (os.environ.get("CLOUDFLARE_API_TOKEN") or "").strip()
+    hesap, anahtar = cf_kimlik()
     if not hesap or not anahtar:
         raise RuntimeError("Cloudflare anahtarı yok")
     r = requests.post(f"https://api.cloudflare.com/client/v4/accounts/{hesap}/ai/run/{model}",
@@ -296,7 +319,7 @@ def nano_banana(cfg, tarif, d):
 
 
 def flux(tarif):
-    hesap, anahtar = (os.environ.get("CLOUDFLARE_ACCOUNT_ID") or "").strip(), (os.environ.get("CLOUDFLARE_API_TOKEN") or "").strip()
+    hesap, anahtar = cf_kimlik()
     if not hesap or not anahtar:
         raise RuntimeError("Cloudflare anahtarı yok")
     r = requests.post(f"https://api.cloudflare.com/client/v4/accounts/{hesap}/ai/run/@cf/black-forest-labs/flux-1-schnell",
