@@ -88,7 +88,7 @@ CF_METIN_MODELLERI = ["@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/meta/llam
 
 
 def cloudflare(model, govde, zaman_asimi=120):
-    hesap, anahtar = os.environ.get("CLOUDFLARE_ACCOUNT_ID"), os.environ.get("CLOUDFLARE_API_TOKEN")
+    hesap, anahtar = (os.environ.get("CLOUDFLARE_ACCOUNT_ID") or "").strip(), (os.environ.get("CLOUDFLARE_API_TOKEN") or "").strip()
     if not hesap or not anahtar:
         raise RuntimeError("Cloudflare anahtarı yok")
     r = requests.post(f"https://api.cloudflare.com/client/v4/accounts/{hesap}/ai/run/{model}",
@@ -296,7 +296,7 @@ def nano_banana(cfg, tarif, d):
 
 
 def flux(tarif):
-    hesap, anahtar = os.environ.get("CLOUDFLARE_ACCOUNT_ID"), os.environ.get("CLOUDFLARE_API_TOKEN")
+    hesap, anahtar = (os.environ.get("CLOUDFLARE_ACCOUNT_ID") or "").strip(), (os.environ.get("CLOUDFLARE_API_TOKEN") or "").strip()
     if not hesap or not anahtar:
         raise RuntimeError("Cloudflare anahtarı yok")
     r = requests.post(f"https://api.cloudflare.com/client/v4/accounts/{hesap}/ai/run/@cf/black-forest-labs/flux-1-schnell",
