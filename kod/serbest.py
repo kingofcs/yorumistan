@@ -27,6 +27,7 @@ SERBEST_KLASOR = KOK / "veri" / "serbest"
 KUTUPHANE = SERBEST_KLASOR / "kutuphane.json"
 KURALLAR = KOK / "veri" / "dunya_kurallari.json"
 API = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+VERTEX_API = "https://aiplatform.googleapis.com/v1/publishers/google/models/{model}:generateContent"
 
 SOHBET_NIYETLERI = {"selam", "gulme", "ovgu", "yz", "zaman", "nasil", "elestiri", "arkadas", "oy_bahsi"}
 METIN_MODELLERI = ["gemini-flash-latest", "gemini-3-flash", "gemini-2.5-flash"]
@@ -85,9 +86,12 @@ def temiz_mi(metin):
 def gemini(govde, model, zaman_asimi=60):
     """model: tek ad ya da sırayla denenecek adlar listesi (model adı eskiyip kalkarsa bir sonrakine geçilir)."""
     hata = None
+    anahtar = os.environ["GEMINI_API_KEY"].strip()
     for m in ([model] if isinstance(model, str) else model):
-        r = requests.post(API.format(model=m), headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"]},
-                          json=govde, timeout=zaman_asimi)
+        if anahtar.startswith("AQ."):     # Vertex AI (express) anahtarı: farklı adres, anahtar ?key= ile
+            r = requests.post(VERTEX_API.format(model=m), params={"key": anahtar}, json=govde, timeout=zaman_asimi)
+        else:                              # Google AI Studio anahtarı (AIza...)
+            r = requests.post(API.format(model=m), headers={"x-goog-api-key": anahtar}, json=govde, timeout=zaman_asimi)
         if r.status_code == 404 or (r.status_code == 400 and "model" in r.text.lower() and "not" in r.text.lower()):
             hata = f"Gemini {m} yok ({r.status_code})"
             continue

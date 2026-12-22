@@ -179,7 +179,8 @@
     "metin_modeli": [
       "gemini-flash-latest",
       "gemini-3-flash",
-      "gemini-2.5-flash"
+      "gemini-2.5-flash",
+      "gemini-2.5-flash-lite"
     ],
     "gorsel_modeli": [
       "gemini-3.1-flash-image",
