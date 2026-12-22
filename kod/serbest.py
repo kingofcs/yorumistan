@@ -178,22 +178,22 @@ def gemini(govde, model, zaman_asimi=60):
     hata = None
     anahtar = os.environ["GEMINI_API_KEY"].strip()
     for m in ([model] if isinstance(model, str) else model):
-        # AI Studio (AIza...) ve Vertex express (AQ.) anahtarları farklı adreslerde çalışır; 401'de öbürü denenir
+        # AI Studio (AIza...) ve Vertex express (AQ.) anahtarları farklı adreslerde çalışır; 401 ve 403'te öbürü denenir
         yollar = [(VERTEX_API, {"params": {"key": anahtar}}), (API, {"headers": {"x-goog-api-key": anahtar}}),
                   (API, {"headers": {"Authorization": f"Bearer {anahtar}"}})]
         if not anahtar.startswith("AQ."):
             yollar = yollar[1:2] + yollar[:1]
         for adres, ek in yollar:
             r = requests.post(adres.format(model=m), json=govde, timeout=zaman_asimi, **ek)
-            if r.status_code != 401:
+            if r.status_code not in (401, 403):
                 break
-            hata = f"Gemini {m} 401 ({adres.split('/')[2]} {list(ek.get('headers', ek.get('params', {})))[0]}): {r.text[:400]}"
+            hata = f"Gemini {m} {r.status_code} ({adres.split('/')[2]} {list(ek.get('headers', ek.get('params', {})))[0]}): {r.text[:400]}"
             print("  deneme:", m, adres.split('/')[2], list(ek.get('headers', ek.get('params', {})))[0], r.status_code,
                   (r.json().get("error", {}).get("details") or [{}])[0].get("reason") if r.headers.get("content-type", "").startswith("application/json") else "")
         if r.status_code == 404 or (r.status_code == 400 and "model" in r.text.lower() and "not" in r.text.lower()):
             hata = f"Gemini {m} yok ({r.status_code})"
             continue
-        if r.status_code == 401:
+        if r.status_code in (401, 403):
             raise RuntimeError(hata)
         if r.status_code >= 400:
             raise RuntimeError(f"Gemini {m} {r.status_code}: {r.text[:300]}")
