@@ -7,6 +7,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import motor  # noqa: E402
 import serbest  # noqa: E402
 
+import os  # noqa: E402
+_a = os.environ.get("GEMINI_API_KEY", "").strip()
+print("Anahtar biçimi:", (_a[:3] + "…") if _a else "YOK", "uzunluk", len(_a))
 cfg = motor.ayarlar()
 d = json.load(open(serbest.KOK / "veri" / "durum.json", encoding="utf-8"))
 adaylar = [{"metin": "Barınak ve ufak bir ahır yapsın içinde küçük başlar olan", "begeni": 3, "yazar": "deneme"},

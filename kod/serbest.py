@@ -88,13 +88,20 @@ def gemini(govde, model, zaman_asimi=60):
     hata = None
     anahtar = os.environ["GEMINI_API_KEY"].strip()
     for m in ([model] if isinstance(model, str) else model):
-        if anahtar.startswith("AQ."):     # Vertex AI (express) anahtarı: farklı adres, anahtar ?key= ile
-            r = requests.post(VERTEX_API.format(model=m), params={"key": anahtar}, json=govde, timeout=zaman_asimi)
-        else:                              # Google AI Studio anahtarı (AIza...)
-            r = requests.post(API.format(model=m), headers={"x-goog-api-key": anahtar}, json=govde, timeout=zaman_asimi)
+        # AI Studio (AIza...) ve Vertex express (AQ.) anahtarları farklı adreslerde çalışır; 401'de öbürü denenir
+        yollar = [(VERTEX_API, {"params": {"key": anahtar}}), (API, {"headers": {"x-goog-api-key": anahtar}})]
+        if not anahtar.startswith("AQ."):
+            yollar.reverse()
+        for adres, ek in yollar:
+            r = requests.post(adres.format(model=m), json=govde, timeout=zaman_asimi, **ek)
+            if r.status_code != 401:
+                break
+            hata = f"Gemini {m} 401 ({adres.split('/')[2]}): {r.text[:400]}"
         if r.status_code == 404 or (r.status_code == 400 and "model" in r.text.lower() and "not" in r.text.lower()):
             hata = f"Gemini {m} yok ({r.status_code})"
             continue
+        if r.status_code == 401:
+            raise RuntimeError(hata)
         if r.status_code >= 400:
             raise RuntimeError(f"Gemini {m} {r.status_code}: {r.text[:300]}")
         return r.json()
