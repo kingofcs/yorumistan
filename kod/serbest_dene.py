@@ -1,0 +1,22 @@
+"""Serbest istek deneme: oyunu değiştirmeden hakemi ve görsel çizimini dener (Actions > Serbest istek deneme)."""
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import motor  # noqa: E402
+import serbest  # noqa: E402
+
+cfg = motor.ayarlar()
+d = json.load(open(serbest.KOK / "veri" / "durum.json", encoding="utf-8"))
+adaylar = [{"metin": "Barınak ve ufak bir ahır yapsın içinde küçük başlar olan", "begeni": 3, "yazar": "deneme"},
+           {"metin": "araba alsın şehre gitsin", "begeni": 1, "yazar": "deneme2"},
+           {"metin": "nehirden balık tutmak için bir sal yapsın", "begeni": 2, "yazar": "deneme3"}]
+olay = serbest.hakem(d, cfg, adaylar, ["Ateş yak", "Barınak yap", "Avlan"])
+print("HAKEM:", json.dumps(olay, ensure_ascii=False, indent=1))
+if olay:
+    veri = serbest.jpg_yap(serbest.nano_banana(cfg, olay["sahne_tarifi"], d))
+    print("GÖRSEL KONTROLÜ:", serbest.gorsel_uygun_mu(cfg, veri))
+    Path("deneme").mkdir(exist_ok=True)
+    Path("deneme/serbest-deneme.jpg").write_bytes(veri)
+    print("Görsel çizildi:", len(veri), "bayt")

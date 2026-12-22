@@ -821,7 +821,11 @@ def bolum_karesi(sahne, durum, bolum, onceki, soru, esik, t):
         golgeli_yazi(d, (W / 2, 1180), "Beraberlik! Zar atıldı.", font(54), (255, 220, 120))
     alt_yazi(img, onceki["sonuc"], aralik(t, 8.0, 8.6) * (1 - aralik(t, 17.4, 17.8)), boy=60)
     durum_cubugu(img, durum, aralik(t, 18.0, 19.0), t)
-    alt_yazi(img, onceki.get("ozet", ""), aralik(t, 18.4, 19.0) * (1 - aralik(t, 23.4, 23.8)), boy=50)
+    srb = onceki.get("serbest")
+    if srb:
+        img = serbest_sahnesi(img, srb, t)
+    else:
+        alt_yazi(img, onceki.get("ozet", ""), aralik(t, 18.4, 19.0) * (1 - aralik(t, 23.4, 23.8)), boy=50)
     acik_soru(img, soru["soru"], t, 24.0, soru.get("tur") == "isim")
     cagri(img, t, 33.0, bolum + 1, esik, soru.get("tur") == "isim")
     destek_sayaci(img, durum, 1.0 - aralik(t, 17.3, 17.8))   # sonra üstte durum çubuğu var
@@ -849,6 +853,52 @@ def platform_dokumu(img, satirlar, al, y0):
         d.text((x, y), ad + ":", font=f, fill=renk.get(ad, (255, 220, 120)), anchor="lm", stroke_width=3, stroke_fill=(20, 20, 30))
         d.text((x + d.textlength(ad + ": ", font=f), y), govde, font=f, fill=(255, 255, 255), anchor="lm",
                stroke_width=3, stroke_fill=(20, 20, 30))
+
+
+_SERBEST_ONBELLEK = {}
+
+
+def serbest_sahnesi(img, srb, t):
+    """İzleyicinin serbest fikri: 'SÜRPRİZ!' rozeti, fikrin görseli (sahne tam ekran ya da nesne kartı),
+    sonuç cümlesi ve fikir sahibinin adı. Eski zamanla 18.2-23.8 arası."""
+    al = aralik(t, 18.2, 18.8) * (1 - aralik(t, 23.3, 23.8))
+    if al <= 0:
+        return img
+    yol, tur = srb.get("gorsel"), srb.get("gorsel_tur")
+    if yol and yol not in _SERBEST_ONBELLEK:
+        try:
+            _SERBEST_ONBELLEK[yol] = Image.open(yol).convert("RGBA")
+        except OSError:
+            _SERBEST_ONBELLEK[yol] = None
+    g = _SERBEST_ONBELLEK.get(yol) if yol else None
+    img = img.convert("RGBA")
+    if g is not None and tur == "sahne":
+        z = 1.0 + 0.06 * aralik(t, 18.2, 23.8)
+        o = max(W / g.width, H / g.height) * z
+        b = g.resize((int(g.width * o), int(g.height * o)), Image.BILINEAR)
+        x, y = (b.width - W) // 2, (b.height - H) // 2
+        img = Image.blend(img, b.crop((x, y, x + W, y + H)), kolay(al))
+    elif g is not None:                       # hazır nesne görseli: ortada kart
+        k = 600
+        n = g.copy()
+        n.thumbnail((k, k))
+        panel(img, (W / 2 - k / 2 - 30, 760, W / 2 + k / 2 + 30, 760 + k + 40), int(210 * kolay(al)))
+        katman = Image.new("RGBA", img.size, (0, 0, 0, 0))
+        katman.paste(n, (int(W / 2 - n.width / 2), int(780 + (k - n.height) / 2)), n)
+        katman.putalpha(katman.getchannel("A").point(lambda v: int(v * kolay(al))))
+        img = Image.alpha_composite(img, katman)
+    d = ImageDraw.Draw(img)
+    f = font(64)
+    rozet = "SÜRPRİZ! SENİN FİKRİN"
+    gen = d.textlength(rozet, font=f) + 70
+    ry = 330
+    d.rounded_rectangle([W / 2 - gen / 2, ry, W / 2 + gen / 2, ry + 100], 50,
+                        fill=(255, 196, 60, int(240 * kolay(al))))
+    d.text((W / 2, ry + 50), rozet, font=f, fill=(40, 25, 10, int(255 * kolay(al))), anchor="mm")
+    alt_yazi(img, srb["satir"].replace("Sürpriz! ", ""), al, boy=54)
+    if srb.get("sahibi"):
+        alt_yazi(img, f"Fikir: @{srb['sahibi']}", al, y=1520, boy=46)
+    return img
 
 
 def soru_onizleme(img, soru, al):

@@ -1,7 +1,11 @@
 {
   "oyun_adi": "Yorumistan",
   "saat_dilimi": "Europe/Istanbul",
-  "yayin_istisna": {"2026-12-21": ["20:30"]},
+  "yayin_istisna": {
+    "2026-12-21": [
+      "20:30"
+    ]
+  },
   "yayin_istisna_not": "Belirli bir gün için yayın saatini değiştirir; o gün geçince silinebilir.",
   "yayin_saatleri": {
     "0": [
@@ -169,5 +173,20 @@
     18
   ],
   "cevap_saatleri_not": "Yorumlara (beğeni ve cevap) sadece bu saatlerde yazılır; oylar her saat sayılır. Elle çalıştırırken her zaman cevap için: CEVAP_ZORLA=1. Boş liste: her saat.",
-  "esik_tavan_not": "Eşik, son bölümlerin katılımına göre artar ama bu tavanı geçmez. Katılım arttıkça tavanı yükselt."
+  "esik_tavan_not": "Eşik, son bölümlerin katılımına göre artar ama bu tavanı geçmez. Katılım arttıkça tavanı yükselt.",
+  "serbest_istek": {
+    "acik": true,
+    "metin_modeli": [
+      "gemini-flash-latest",
+      "gemini-3-flash",
+      "gemini-2.5-flash"
+    ],
+    "gorsel_modeli": [
+      "gemini-3.1-flash-image",
+      "gemini-nano-banana-2.1",
+      "gemini-2.5-flash-image"
+    ],
+    "gunluk_cizim": 5,
+    "not": "Hazır seçeneklerde olmayan en iyi izleyici fikri 'sürpriz olay' olarak bölüme girer. GEMINI_API_KEY gerekir; yoksa kapalı kalır. gunluk_cizim: günde en çok kaç yeni görsel çizilir (~0,04 $/görsel)."
+  }
 }

@@ -1,0 +1,323 @@
+"""Serbest istek: hazır seçeneklerde olmayan izleyici fikirlerinden en iyisi "sürpriz olay" olarak bölüme girer.
+
+Akış (her adım başarısız olursa bir sonrakine geçilir, bölüm asla gecikmez):
+  1. Adaylar: oy sayılmayan ama fikir taşıyan yorumlar (selam, övgü, soru gibi sohbetler hariç).
+  2. Kural süzgeci: küfür, reklam, yasak isimler (siyaset, ünlü, marka) elenir.
+  3. Hakem (Gemini, ücretsiz katman): dünyanın durumu + veri/dunya_kurallari.json ile en iyi uygun fikri seçer,
+     uymayanı en yakın dönem karşılığına çevirir. Etkiler kodda sınırlanır.
+  4. Görsel: kütüphane (gorseller/nesne-*.png, veri/serbest/*.jpg) -> Nano Banana -> görsel kontrolü
+     -> Cloudflare FLUX -> görselsiz kart.
+Anahtar: GEMINI_API_KEY (GitHub Secrets). Yoksa sistem sessizce kapalı kalır.
+"""
+import base64
+import io
+import json
+import os
+import re
+from datetime import datetime
+from pathlib import Path
+
+import requests
+
+import oylar as oy
+
+KOK = Path(__file__).resolve().parent.parent
+GORSEL = KOK / "gorseller"
+SERBEST_KLASOR = KOK / "veri" / "serbest"
+KUTUPHANE = SERBEST_KLASOR / "kutuphane.json"
+KURALLAR = KOK / "veri" / "dunya_kurallari.json"
+API = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+
+SOHBET_NIYETLERI = {"selam", "gulme", "ovgu", "yz", "zaman", "nasil", "elestiri", "arkadas", "oy_bahsi"}
+METIN_MODELLERI = ["gemini-flash-latest", "gemini-3-flash", "gemini-2.5-flash"]
+GORSEL_MODELLERI = ["gemini-3.1-flash-image", "gemini-nano-banana-2.1", "gemini-2.5-flash-image"]
+ETKI_ALANLARI = {"yiyecek": 5, "su": 5, "odun": 5, "tas": 5, "saglik": 10, "mutluluk": 8}
+
+
+def ayar(cfg):
+    return cfg.get("serbest_istek") or {}
+
+
+def acik_mi(cfg):
+    return bool(ayar(cfg).get("acik")) and bool(os.environ.get("GEMINI_API_KEY"))
+
+
+# ---------------------------------------------------------------- 1-2. adaylar ve kural süzgeci
+def adaylari_topla(yorumlar, siniflar, niyet_bul, hesap_adlari=()):
+    """Oy sayılmayan fikir yorumları; kişi başı son yorum. -> [{id, platform, yazar, metin, begeni}]"""
+    kendi = {h.lower() for h in hesap_adlari}
+    kisi = {}
+    for y in sorted(yorumlar, key=lambda y: y.get("zaman") or ""):
+        yazar = (y.get("yazar") or "").lower()
+        metin = (y.get("metin") or "").strip()
+        if not yazar or yazar in kendi or y.get("sahip"):
+            continue
+        s = siniflar.get(y.get("id")) or {}
+        tur = s.get("tur")
+        kelime = len(metin.split())
+        # oy sayılan kısa yorumlar zaten seçeneğe girdi; uzun olanlarda ek fikir olabilir ("barınak ve bir ahır yapsın")
+        if tur in ("fikir", "isim") and kelime < 5:
+            continue
+        if tur == "kufur" or kelime < 2 or len(metin) > 300:
+            continue
+        if niyet_bul(metin) in SOHBET_NIYETLERI:
+            continue
+        if not temiz_mi(metin):
+            continue
+        kisi[f"{y.get('platform')}:{yazar}"] = {"id": y.get("id"), "platform": y.get("platform"), "yazar": y.get("yazar"),
+                                               "metin": metin, "begeni": y.get("begeni", 0)}
+    return sorted(kisi.values(), key=lambda x: -(x.get("begeni") or 0))[:20]
+
+
+def temiz_mi(metin):
+    """Kural süzgeci: küfür, link/reklam, yasak listedeki kelimeler (siyaset, ünlü, marka)."""
+    if oy.kufurlu(metin) or re.search(r"https?://|www\.|\.com\b|@\w+\.\w+", metin, re.I):
+        return False
+    try:
+        yasak = {oy.sade(w) for w in json.load(open(KOK / "veri" / "isimler.json", encoding="utf-8")).get("yasak", [])}
+    except (OSError, ValueError):
+        yasak = set()
+    sozler = set(oy.sade(metin).split())
+    return not (sozler & yasak)
+
+
+# ---------------------------------------------------------------- 3. hakem
+def gemini(govde, model, zaman_asimi=60):
+    """model: tek ad ya da sırayla denenecek adlar listesi (model adı eskiyip kalkarsa bir sonrakine geçilir)."""
+    hata = None
+    for m in ([model] if isinstance(model, str) else model):
+        r = requests.post(API.format(model=m), headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"]},
+                          json=govde, timeout=zaman_asimi)
+        if r.status_code == 404 or (r.status_code == 400 and "model" in r.text.lower() and "not" in r.text.lower()):
+            hata = f"Gemini {m} yok ({r.status_code})"
+            continue
+        if r.status_code >= 400:
+            raise RuntimeError(f"Gemini {m} {r.status_code}: {r.text[:300]}")
+        return r.json()
+    raise RuntimeError(hata or "Gemini modeli bulunamadı")
+
+
+def metin_cevabi(cevap):
+    parca = cevap["candidates"][0]["content"]["parts"]
+    return "".join(p.get("text", "") for p in parca)
+
+
+def dunya_ozeti(d, secenekler):
+    import motor
+    tk = motor.takvim(d)
+    return {
+        "asama": d.get("asama"), "kurucu": d.get("kurucu"), "vadi": d.get("vadi"), "nufus": d.get("nufus"),
+        "yil": tk.get("yil"), "mevsim": tk.get("mevsim"),
+        "kaynaklar": {k: d.get(k) for k in ("yiyecek", "su", "odun", "tas", "saglik", "mutluluk")},
+        "binalar": d.get("binalar", []), "dostlar": d.get("dostlar", []),
+        "bu_bolumun_secenekleri": secenekler,
+    }
+
+
+HAKEM_ISTEMI = """Sen "Yorumistan" adlı yorumla oynanan hikâye oyununun hakemisin. Türkçe düşün, Türkçe yaz.
+Dünyanın kuralları:
+{kurallar}
+
+Dünyanın şu anki durumu:
+{durum}
+
+İzleyicilerin hazır seçeneklerde olmayan fikirleri (numaralı, beğeni sayısıyla):
+{adaylar}
+
+Görev: Bu fikirlerden bölüme "sürpriz olay" olarak girebilecek EN İYİ tek fikri seç.
+- Hazır seçeneklerin aynısı olan fikirleri seçme (onlar zaten oylandı).
+- Fikir dünyanın kurallarına ve aşamasına uymalı. Uymuyorsa ama yakın bir dönem karşılığı varsa ona çevir
+  (ör. kamp aşamasında "araba" -> "kızak"); karşılık yoksa seçme.
+- Kimse ölmez, kanlı şiddet, siyaset, din tartışması, gerçek kişi ve marka yok.
+- Beğenisi çok olanı tercih et ama uygunluk önce gelir. Hiçbiri uymuyorsa secilen = null.
+
+Sadece şu JSON'u döndür:
+{{"secilen": <numara ya da null>,
+  "baslik": "<2-3 kelime, ör. 'Küçük ahır'>",
+  "sonuc": "<videoda okunacak tek cümle, en çok 90 harf, {kurucu} adıyla, ör. 'Hamza barınağın yanına küçük bir ahır kurdu.'>",
+  "etki": {{"yiyecek": 0, "su": 0, "odun": 0, "tas": 0, "saglik": 0, "mutluluk": 0}},
+  "etiketler": ["<görsel aramak için 1-3 Türkçe tek kelime, ör. 'ahir'>"],
+  "sahne_tarifi": "<görsel çizmek için İngilizce kısa tarif, karakter ve nesne, ör. 'a small wooden barn with two goats next to a branch shelter'>",
+  "cevrildi": "<fikir değiştirildiyse kısa açıklama, yoksa boş>",
+  "neden": "<kısa gerekçe>"}}"""
+
+
+def hakem(d, cfg, adaylar, secenekler):
+    try:
+        kurallar = KURALLAR.read_text(encoding="utf-8")
+    except OSError:
+        kurallar = "{}"
+    liste = "\n".join(f"{i + 1}. ({a.get('begeni') or 0} beğeni) {a['metin']}" for i, a in enumerate(adaylar))
+    istem = HAKEM_ISTEMI.format(kurallar=kurallar, durum=json.dumps(dunya_ozeti(d, secenekler), ensure_ascii=False),
+                                adaylar=liste, kurucu=d.get("kurucu") or "kurucu")
+    govde = {"contents": [{"parts": [{"text": istem}]}],
+             "generationConfig": {"responseMimeType": "application/json", "temperature": 0.4}}
+    cevap = json.loads(metin_cevabi(gemini(govde, ayar(cfg).get("metin_modeli", METIN_MODELLERI))))
+    no = cevap.get("secilen")
+    if not isinstance(no, int) or not 1 <= no <= len(adaylar):
+        return None
+    sonuc = (cevap.get("sonuc") or "").strip()
+    baslik = (cevap.get("baslik") or "").strip()[:30]
+    if not sonuc or not baslik or not temiz_mi(sonuc + " " + baslik):
+        return None
+    etki = {}
+    for k, sinir in ETKI_ALANLARI.items():           # yapay zekâ ne derse desin oyun dengesi bozulmaz
+        try:
+            v = int(round(float((cevap.get("etki") or {}).get(k, 0))))
+        except (TypeError, ValueError):
+            v = 0
+        if v:
+            etki[k] = max(-sinir, min(sinir, v))
+    return {"aday": adaylar[no - 1], "baslik": baslik, "sonuc": sonuc[:110], "etki": etki,
+            "etiketler": [oy.sade(e).replace(" ", "-") for e in (cevap.get("etiketler") or []) if e][:3],
+            "sahne_tarifi": (cevap.get("sahne_tarifi") or baslik)[:300],
+            "cevrildi": (cevap.get("cevrildi") or "")[:120], "neden": (cevap.get("neden") or "")[:200]}
+
+
+# ---------------------------------------------------------------- 4. görsel
+def kutuphane():
+    try:
+        return json.loads(KUTUPHANE.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def kutuphanede_ara(etiketler):
+    """Önce daha önce çizilenler (veri/serbest), sonra hazır nesne görselleri (gorseller/nesne-<etiket>.png)."""
+    kut = kutuphane()
+    for e in etiketler:
+        if e in kut and (SERBEST_KLASOR / kut[e]).exists():
+            return {"yol": str(SERBEST_KLASOR / kut[e]), "tur": "sahne", "kaynak": "kutuphane"}
+    for e in etiketler:
+        for aday in (GORSEL / f"nesne-{e}.png", GORSEL / f"sahne-{e}.jpg"):
+            if aday.exists():
+                return {"yol": str(aday), "tur": "nesne" if aday.suffix == ".png" else "sahne", "kaynak": "hazir"}
+    return None
+
+
+STIL = ("Hand-drawn storybook illustration, ink outlines with soft watercolor, warm natural light, "
+        "vertical 9:16 composition, no text, no letters, no watermark, no logos.")
+
+
+def _resim_parcasi(yol, en=768):
+    from PIL import Image
+    g = Image.open(yol).convert("RGB")
+    g.thumbnail((en, en))
+    b = io.BytesIO()
+    g.save(b, "JPEG", quality=85)
+    return {"inline_data": {"mime_type": "image/jpeg", "data": base64.b64encode(b.getvalue()).decode()}}
+
+
+def nano_banana(cfg, tarif, d):
+    """Referans olarak karakter portresi ve o anki arka plan verilir: karakter ve çizim stili değişmesin."""
+    parcalar = [{"text": f"{tarif}. {STIL} Keep the same art style as the reference images. "
+                         f"If a man appears, he must look exactly like the man in the first reference image."}]
+    for yol in (GORSEL / "kurucu-portre.png", GORSEL / f"arka-{min(6, max(1, d.get('asama', 1)))}-gun.jpg"):
+        if yol.exists():
+            parcalar.append(_resim_parcasi(yol))
+    govde = {"contents": [{"parts": parcalar}],
+             "generationConfig": {"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": "9:16"}}}
+    cevap = gemini(govde, ayar(cfg).get("gorsel_modeli", GORSEL_MODELLERI), zaman_asimi=120)
+    for p in cevap["candidates"][0]["content"]["parts"]:
+        veri = p.get("inline_data") or p.get("inlineData")
+        if veri:
+            return base64.b64decode(veri["data"])
+    raise RuntimeError("Nano Banana görsel döndürmedi")
+
+
+def flux(tarif):
+    hesap, anahtar = os.environ.get("CLOUDFLARE_ACCOUNT_ID"), os.environ.get("CLOUDFLARE_API_TOKEN")
+    if not hesap or not anahtar:
+        raise RuntimeError("Cloudflare anahtarı yok")
+    r = requests.post(f"https://api.cloudflare.com/client/v4/accounts/{hesap}/ai/run/@cf/black-forest-labs/flux-1-schnell",
+                      headers={"Authorization": f"Bearer {anahtar}"}, json={"prompt": f"{tarif}. {STIL}", "steps": 6},
+                      timeout=120)
+    if r.status_code >= 400:
+        raise RuntimeError(f"FLUX {r.status_code}: {r.text[:200]}")
+    return base64.b64decode(r.json()["result"]["image"])
+
+
+def gorsel_uygun_mu(cfg, veri):
+    """İkinci göz: yazı, uygunsuz içerik ya da bozuk çizim varsa reddet."""
+    govde = {"contents": [{"parts": [
+        {"text": "Bu görsel çocuklar da izleyen bir hikâye videosunda kullanılacak. Görselde okunabilir yazı/harf, "
+                 "kan, çıplaklık, logo ya da bozuk insan uzuvları var mı? Sadece JSON döndür: {\"uygun\": true/false, \"neden\": \"...\"}"},
+        {"inline_data": {"mime_type": "image/jpeg", "data": base64.b64encode(veri).decode()}}]}],
+        "generationConfig": {"responseMimeType": "application/json", "temperature": 0}}
+    return bool(json.loads(metin_cevabi(gemini(govde, ayar(cfg).get("metin_modeli", METIN_MODELLERI)))).get("uygun"))
+
+
+def jpg_yap(veri):
+    from PIL import Image
+    g = Image.open(io.BytesIO(veri)).convert("RGB")
+    o = 1920 / g.height
+    g = g.resize((int(g.width * o), 1920), Image.LANCZOS)
+    b = io.BytesIO()
+    g.save(b, "JPEG", quality=86)
+    return b.getvalue()
+
+
+def gorsel_bul(d, cfg, olay, log):
+    var = kutuphanede_ara(olay["etiketler"])
+    if var:
+        log(f"Serbest istek görseli kütüphanede: {Path(var['yol']).name}")
+        return var
+    sayac = d.setdefault("serbest", {}).setdefault("cizim", {})
+    bugun = datetime.now().strftime("%Y-%m-%d")
+    for gun in [g for g in sayac if g != bugun]:
+        sayac.pop(gun)
+    if sayac.get(bugun, 0) >= ayar(cfg).get("gunluk_cizim", 5):
+        log("Serbest istek: günlük çizim tavanı doldu, görselsiz kart.")
+        return None
+    denemeler = [("nano_banana", lambda: nano_banana(cfg, olay["sahne_tarifi"], d))] * 2 + [("flux", lambda: flux(olay["sahne_tarifi"]))]
+    for ad, ciz in denemeler:
+        try:
+            sayac[bugun] = sayac.get(bugun, 0) + 1
+            veri = jpg_yap(ciz())
+            if not gorsel_uygun_mu(cfg, veri):
+                log(f"Serbest istek: {ad} görseli kontrolden geçmedi.")
+                continue
+            SERBEST_KLASOR.mkdir(parents=True, exist_ok=True)
+            ad_dosya = f"{olay['etiketler'][0] if olay['etiketler'] else 'olay'}-{datetime.now():%Y%m%d%H%M}.jpg"
+            (SERBEST_KLASOR / ad_dosya).write_bytes(veri)
+            kut = kutuphane()
+            for e in olay["etiketler"]:
+                kut.setdefault(e, ad_dosya)
+            KUTUPHANE.write_text(json.dumps(kut, ensure_ascii=False, indent=1), encoding="utf-8")
+            log(f"Serbest istek görseli çizildi ({ad}): {ad_dosya}")
+            return {"yol": str(SERBEST_KLASOR / ad_dosya), "tur": "sahne", "kaynak": ad}
+        except Exception as e:  # noqa: BLE001
+            log(f"Serbest istek görseli ({ad}) olmadı: {e}")
+    return None
+
+
+# ---------------------------------------------------------------- hepsi bir arada
+def isle(d, cfg, a, log):
+    """Bölüm kararından sonra çağrılır. -> olay sözlüğü ya da None. Hata olursa None (bölüm yine çıkar)."""
+    if not acik_mi(cfg):
+        return None
+    adaylar = a.get("serbest_adaylar") or []
+    if not adaylar:
+        return None
+    secenekler = a["soru"].get("secenekler", []) if a["soru"].get("tur") != "isim" else []
+    try:
+        olay = hakem(d, cfg, adaylar, secenekler)
+    except Exception as e:  # noqa: BLE001
+        log(f"Serbest istek hakemi çalışmadı: {e}")
+        return None
+    if not olay:
+        log("Serbest istek: uygun fikir yok.")
+        return None
+    olay["gorsel"] = gorsel_bul(d, cfg, olay, log)
+    for k, v in olay["etki"].items():
+        d[k] = max(0, (d.get(k) or 0) + v)
+        if k in ("saglik", "mutluluk"):
+            d[k] = min(100, d[k])
+    ad = oy.gorunen_ad(olay["aday"]["yazar"])
+    olay["sahibi"] = ad
+    olay["satir"] = "Sürpriz! " + olay["sonuc"]
+    d.setdefault("serbest", {}).setdefault("gecmis", []).append(
+        {"bolum": a["bolum"], "baslik": olay["baslik"], "sahibi": ad, "metin": olay["aday"]["metin"][:120],
+         "gorsel": Path(olay["gorsel"]["yol"]).name if olay.get("gorsel") else None})
+    log(f"Serbest istek seçildi: {olay['baslik']} ({olay['aday']['metin'][:60]}) — {olay['neden']}")
+    return olay

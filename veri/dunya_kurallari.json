@@ -1,0 +1,14 @@
+{
+  "donem": "Ortaçağ benzeri, sade bir dünya. Büyü, ejderha, uzaylı ve modern teknoloji yok.",
+  "ton": "Sıcak, umutlu, aile dostu. Kimse ölmez, kan ve vahşet gösterilmez. Kötü olaylar olabilir ama hep bir çıkış yolu vardır.",
+  "yasak": ["siyaset", "din tartışması", "gerçek kişiler ve ünlüler", "markalar", "cinsellik", "uyuşturucu ve alkol", "silahla insan öldürmek"],
+  "asamalar": {
+    "1": {"ad": "Yalnız", "izinli": "tek kişinin elleriyle yapabileceği şeyler: ateş, basit barınak, olta, tuzak, kuyu kazmak, küçük ahır, sepet, sal, hayvan evcilleştirmek", "olmaz": "taş bina, köy, pazar, demir alet, kale, gemi"},
+    "2": {"ad": "Kamp", "izinli": "birkaç kişiyle yapılabilecek basit ahşap işler: çadır, ağıl, tarla, köprü, kurutma rafı, gözcü kulesi", "olmaz": "taş kale, şehir, liman"},
+    "3": {"ad": "Köy", "izinli": "ahşap evler, değirmen, demirci, pazar yeri, okul çadırı, bayram, hayvan çiftliği", "olmaz": "şehir surları, büyük ordu"},
+    "4": {"ad": "Kasaba", "izinli": "taş binalar, sur, han, liman, atlı haberci, kervan", "olmaz": "barut, makine"},
+    "5": {"ad": "Şehir", "izinli": "saray, kale, okul, hastane, tiyatro, ordu", "olmaz": "barut, makine, elektrik"},
+    "6": {"ad": "Ülke", "izinli": "krallıklar arası anlaşma, savaş (kansız anlatım), büyük yapılar", "olmaz": "barut, makine, elektrik"}
+  },
+  "donem_karsiliklari": {"araba": "at arabası (aşama 3+) ya da kızak", "telefon": "haberci güvercin", "internet": "ilan panosu", "silah": "mızrak ya da yay (avlanmak için)", "elektrik": "fener ve meşale", "market": "pazar yeri", "hastane": "şifacı kulübesi", "okul": "ders veren yaşlı"}
+}

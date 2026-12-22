@@ -626,6 +626,12 @@ def sonraki_bolum(d, cfg, a, kader=False):
         ekler = destek.odul_ver(d) + ekler
     except Exception:  # noqa: BLE001  ödül olmazsa bölüm yine çıksın
         log("destek ödülü verilemedi:\n" + traceback.format_exc())
+    srb = None
+    try:
+        import serbest
+        srb = serbest.isle(d, cfg, a, log)
+    except Exception:  # noqa: BLE001  serbest istek olmazsa bölüm yine çıksın
+        log("serbest istek işlenemedi:\n" + traceback.format_exc())
     d["esik_gecmisi"].append(a["oy_veren"])
     d["esik"] = motor.yeni_esik(d, cfg, kader=kader)
     bolum = a["bolum"] + 1
@@ -643,7 +649,10 @@ def sonraki_bolum(d, cfg, a, kader=False):
               "sonuc": sonuc["sonuc"], "ozet": " ".join(ekler[:2]) or motor.ozet_satiri(d), "ek": ekler[:2],
               "kader": zar, "fikir_sahibi": fikir_sahibi,
               "sahne": sonuc.get("sahne"), "olay": sonuc.get("olay") or (srp or {}).get("olay"), "harita": sonuc.get("harita"),
-              "soru_id": onceki_soru["id"], "dokum": platform_satirlari(a, cfg)}
+              "soru_id": onceki_soru["id"], "dokum": platform_satirlari(a, cfg),
+              "serbest": ({"satir": srb["satir"], "baslik": srb["baslik"], "sahibi": srb.get("sahibi"),
+                           "gorsel": (srb.get("gorsel") or {}).get("yol"), "gorsel_tur": (srb.get("gorsel") or {}).get("tur")}
+                          if srb else None)}
     log(f"Bölüm {a['bolum']} kararı: {kazanan_etiket} ({ilk}) -> Bölüm {bolum} üretiliyor")
     d["bekleyen"] = uret_ve_planla(d, cfg, bolum, onceki, soru, d["esik"])
 
@@ -697,6 +706,12 @@ def calistir():
             log(f"Bölüm {a['bolum']}: {a['oy_veren']}/{a['esik']} kişi fikir yazdı {a['oylar']}")
 
     sinifla_ve_say()
+    try:
+        import serbest
+        if serbest.acik_mi(cfg):
+            a["serbest_adaylar"] = serbest.adaylari_topla(yorumlar, a["siniflar"], yorum_niyeti, hesap_adlari)
+    except Exception:  # noqa: BLE001  serbest istek oyunu durdurmasın
+        log("serbest istek adayları toplanamadı:\n" + traceback.format_exc())
     try:
         import destek
         destek.guncelle(d, cfg, an, log)

@@ -172,11 +172,14 @@ def bolum_metni(bolum, onceki, soru):
         oy += " Beraberlik çıktı, zar attık."
     if onceki.get("kader"):
         oy = "Yeterince fikir gelmedi. Zar atıldı."
+    srb = onceki.get("serbest")
+    ara = ([(18.5, f"[excited] {srb['satir']}")] if srb else
+           [(18.5, " ".join(e for e in onceki["ek"] if "@" not in e))] if any("@" not in e for e in onceki.get("ek") or []) else [])
     parcalar = [
         (0.15, f"[dramatic] {onceki['kanca']}"),
         (3.2, oy),
         (8.2, onceki["sonuc"]),
-    ] + ([(18.5, " ".join(e for e in onceki["ek"] if "@" not in e))] if any("@" not in e for e in onceki.get("ek") or []) else []) + [
+    ] + ara + [
         (24.2, f"[curious] {soru['soru']}"),
         (33.2, "[excited] Kararı sen ver, fikrini yorumlara yaz!"),
     ]

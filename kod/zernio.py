@@ -183,6 +183,7 @@ def yorum_sadele(ham, platform):
             "metin": ham.get("message") or ham.get("text") or ham.get("content") or "",
             "zaman": ham.get("createdTime") or ham.get("createdAt") or "",
             "sahip": sahip,
+            "begeni": ham.get("likeCount") or ham.get("likesCount") or 0,
             "begenildi": bool(ham.get("liked") or ham.get("likedByMe")),
             "cevaplandi": any(isinstance(c.get("from"), dict) and c["from"].get("isOwner") for c in cevaplar)}
 
