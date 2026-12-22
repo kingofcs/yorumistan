@@ -40,7 +40,8 @@ def ayar(cfg):
 
 
 def acik_mi(cfg):
-    return bool(ayar(cfg).get("acik")) and bool(os.environ.get("GEMINI_API_KEY"))
+    var = os.environ.get("GEMINI_API_KEY") or (os.environ.get("CLOUDFLARE_API_TOKEN") and os.environ.get("CLOUDFLARE_ACCOUNT_ID"))
+    return bool(ayar(cfg).get("acik")) and bool(var)
 
 
 # ---------------------------------------------------------------- 1-2. adaylar ve kural süzgeci
@@ -80,6 +81,61 @@ def temiz_mi(metin):
         yasak = set()
     sozler = set(oy.sade(metin).split())
     return not (sozler & yasak)
+
+
+# ---------------------------------------------------------------- Cloudflare Workers AI (ücretsiz kota)
+CF_METIN_MODELLERI = ["@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/meta/llama-3.1-70b-instruct", "@cf/meta/llama-3.1-8b-instruct"]
+
+
+def cloudflare(model, govde, zaman_asimi=120):
+    hesap, anahtar = os.environ.get("CLOUDFLARE_ACCOUNT_ID"), os.environ.get("CLOUDFLARE_API_TOKEN")
+    if not hesap or not anahtar:
+        raise RuntimeError("Cloudflare anahtarı yok")
+    r = requests.post(f"https://api.cloudflare.com/client/v4/accounts/{hesap}/ai/run/{model}",
+                      headers={"Authorization": f"Bearer {anahtar}"}, json=govde, timeout=zaman_asimi)
+    if r.status_code >= 400:
+        raise RuntimeError(f"Cloudflare {model} {r.status_code}: {r.text[:300]}")
+    return r.json()["result"]
+
+
+def json_ayikla(metin):
+    if isinstance(metin, dict):
+        return metin
+    m = re.search(r"\{.*\}", metin or "", re.S)
+    if not m:
+        raise ValueError(f"JSON yok: {str(metin)[:200]}")
+    return json.loads(m.group(0))
+
+
+def cf_metin(cfg, istem):
+    hata = None
+    for model in ayar(cfg).get("cf_metin_modeli", CF_METIN_MODELLERI):
+        try:
+            sonuc = cloudflare(model, {"messages": [
+                {"role": "system", "content": "Sadece geçerli JSON döndür. Açıklama yazma."},
+                {"role": "user", "content": istem}], "max_tokens": 900, "temperature": 0.4})
+            return json_ayikla(sonuc.get("response"))
+        except Exception as e:  # noqa: BLE001
+            hata = e
+    raise RuntimeError(f"Cloudflare hakemi çalışmadı: {hata}")
+
+
+def hakem_sor(cfg, istem):
+    """Hakem sağlayıcısı: ayarlar > serbest_istek > hakem ('cloudflare' ya da 'gemini'); olmazsa öbürü."""
+    sira = ["cloudflare", "gemini"] if ayar(cfg).get("hakem", "cloudflare") == "cloudflare" else ["gemini", "cloudflare"]
+    hata = None
+    for saglayici in sira:
+        try:
+            if saglayici == "cloudflare":
+                return cf_metin(cfg, istem)
+            if not os.environ.get("GEMINI_API_KEY"):
+                continue
+            govde = {"contents": [{"parts": [{"text": istem}]}],
+                     "generationConfig": {"responseMimeType": "application/json", "temperature": 0.4}}
+            return json.loads(metin_cevabi(gemini(govde, ayar(cfg).get("metin_modeli", METIN_MODELLERI))))
+        except Exception as e:  # noqa: BLE001
+            hata = e
+    raise RuntimeError(str(hata))
 
 
 # ---------------------------------------------------------------- 3. hakem
@@ -164,10 +220,10 @@ def hakem(d, cfg, adaylar, secenekler):
     liste = "\n".join(f"{i + 1}. ({a.get('begeni') or 0} beğeni) {a['metin']}" for i, a in enumerate(adaylar))
     istem = HAKEM_ISTEMI.format(kurallar=kurallar, durum=json.dumps(dunya_ozeti(d, secenekler), ensure_ascii=False),
                                 adaylar=liste, kurucu=d.get("kurucu") or "kurucu")
-    govde = {"contents": [{"parts": [{"text": istem}]}],
-             "generationConfig": {"responseMimeType": "application/json", "temperature": 0.4}}
-    cevap = json.loads(metin_cevabi(gemini(govde, ayar(cfg).get("metin_modeli", METIN_MODELLERI))))
+    cevap = hakem_sor(cfg, istem)
     no = cevap.get("secilen")
+    if isinstance(no, str) and no.strip().isdigit():
+        no = int(no)
     if not isinstance(no, int) or not 1 <= no <= len(adaylar):
         return None
     sonuc = (cevap.get("sonuc") or "").strip()
@@ -252,7 +308,38 @@ def flux(tarif):
 
 
 def gorsel_uygun_mu(cfg, veri):
-    """İkinci göz: yazı, uygunsuz içerik ya da bozuk çizim varsa reddet."""
+    """İkinci göz: yazı, uygunsuz içerik ya da bozuk çizim varsa reddet. Kontrol yapılamazsa görsel kabul edilir."""
+    for kontrol in (_gemini_kontrol, _cf_kontrol):
+        try:
+            return kontrol(cfg, veri)
+        except Exception:  # noqa: BLE001
+            continue
+    return True
+
+
+SORU_KONTROL = ("Bu görsel çocuklar da izleyen bir hikâye videosunda kullanılacak. Görselde okunabilir yazı/harf, "
+                "kan, çıplaklık, logo ya da bozuk insan uzuvları var mı? Sadece JSON döndür: {\"uygun\": true/false}")
+
+
+def _cf_kontrol(cfg, veri):
+    from PIL import Image
+    g = Image.open(io.BytesIO(veri)).convert("RGB")
+    g.thumbnail((512, 512))
+    b = io.BytesIO()
+    g.save(b, "JPEG", quality=80)
+    model = "@cf/meta/llama-3.2-11b-vision-instruct"
+    try:
+        cloudflare(model, {"prompt": "agree"})          # model lisansı bir kez onaylanır
+    except Exception:  # noqa: BLE001
+        pass
+    sonuc = cloudflare(model, {"messages": [{"role": "user", "content": SORU_KONTROL}], "image": list(b.getvalue()),
+                               "max_tokens": 60})
+    return bool(json_ayikla(sonuc.get("response")).get("uygun"))
+
+
+def _gemini_kontrol(cfg, veri):
+    if not os.environ.get("GEMINI_API_KEY"):
+        raise RuntimeError("Gemini yok")
     govde = {"contents": [{"parts": [
         {"text": "Bu görsel çocuklar da izleyen bir hikâye videosunda kullanılacak. Görselde okunabilir yazı/harf, "
                  "kan, çıplaklık, logo ya da bozuk insan uzuvları var mı? Sadece JSON döndür: {\"uygun\": true/false, \"neden\": \"...\"}"},
@@ -283,7 +370,8 @@ def gorsel_bul(d, cfg, olay, log):
     if sayac.get(bugun, 0) >= ayar(cfg).get("gunluk_cizim", 5):
         log("Serbest istek: günlük çizim tavanı doldu, görselsiz kart.")
         return None
-    denemeler = [("nano_banana", lambda: nano_banana(cfg, olay["sahne_tarifi"], d))] * 2 + [("flux", lambda: flux(olay["sahne_tarifi"]))]
+    denemeler = ([("nano_banana", lambda: nano_banana(cfg, olay["sahne_tarifi"], d))] * 2 if os.environ.get("GEMINI_API_KEY") else []) \
+        + [("flux", lambda: flux(olay["sahne_tarifi"] + ". No people, no faces."))] * 2
     for ad, ciz in denemeler:
         try:
             sayac[bugun] = sayac.get(bugun, 0) + 1

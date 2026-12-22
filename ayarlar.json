@@ -188,6 +188,7 @@
       "gemini-2.5-flash-image"
     ],
     "gunluk_cizim": 5,
-    "not": "Hazır seçeneklerde olmayan en iyi izleyici fikri 'sürpriz olay' olarak bölüme girer. GEMINI_API_KEY gerekir; yoksa kapalı kalır. gunluk_cizim: günde en çok kaç yeni görsel çizilir (~0,04 $/görsel)."
+    "not": "Hazır seçeneklerde olmayan en iyi izleyici fikri 'sürpriz olay' olarak bölüme girer. Hakem: Cloudflare Workers AI (ücretsiz). Görsel: önce kütüphane, sonra Nano Banana (GEMINI_API_KEY ve Google ödeme hesabı gerekir), olmazsa Cloudflare FLUX (ücretsiz), o da olmazsa görselsiz kart. gunluk_cizim: günde en çok kaç yeni görsel çizilir.",
+    "hakem": "cloudflare"
   }
 }
