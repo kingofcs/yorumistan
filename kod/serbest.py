@@ -6,7 +6,7 @@ Akış (her adım başarısız olursa bir sonrakine geçilir, bölüm asla gecik
   3. Hakem (Gemini, ücretsiz katman): dünyanın durumu + veri/dunya_kurallari.json ile en iyi uygun fikri seçer,
      uymayanı en yakın dönem karşılığına çevirir. Etkiler kodda sınırlanır.
   4. Görsel: kütüphane (gorseller/nesne-*.png, veri/serbest/*.jpg) -> Nano Banana -> görsel kontrolü
-     -> Cloudflare FLUX -> görselsiz kart.
+     -> görselsiz kart. Bütün resimleri Nano Banana çizer.
   5. Kalıcılık: kurulan yapı ya da gelen hayvan durum.json > binalar listesine girer ve sonraki bölümlerde de
      sahnede durur (gorseller/nesne-<anahtar>.png, yoksa veri/serbest/nesne-<anahtar>.png çizilir).
      Zaten var olan bir şey ikinci kez seçilemez; bunu kod denetler.
@@ -345,7 +345,9 @@ STIL = ("Hand-drawn storybook illustration, ink outlines with soft watercolor, w
 
 def _resim_parcasi(yol, en=768):
     from PIL import Image
-    g = Image.open(yol).convert("RGB")
+    g = Image.open(yol).convert("RGBA")
+    zemin = Image.new("RGBA", g.size, "white")      # şeffaf zemin siyaha dönmesin
+    g = Image.alpha_composite(zemin, g).convert("RGB")
     g.thumbnail((en, en))
     b = io.BytesIO()
     g.save(b, "JPEG", quality=85)
@@ -359,8 +361,12 @@ def nano_banana(cfg, tarif, d):
     for yol in (GORSEL / "kurucu-portre.png", GORSEL / f"arka-{min(6, max(1, d.get('asama', 1)))}-gun.jpg"):
         if yol.exists():
             parcalar.append(_resim_parcasi(yol))
+    return nano_iste(cfg, parcalar, "9:16")
+
+
+def nano_iste(cfg, parcalar, oran):
     govde = {"contents": [{"parts": parcalar}],
-             "generationConfig": {"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": "9:16"}}}
+             "generationConfig": {"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": oran}}}
     cevap = gemini(govde, ayar(cfg).get("gorsel_modeli", GORSEL_MODELLERI), zaman_asimi=120)
     for p in cevap["candidates"][0]["content"]["parts"]:
         veri = p.get("inline_data") or p.get("inlineData")
@@ -369,16 +375,15 @@ def nano_banana(cfg, tarif, d):
     raise RuntimeError("Nano Banana görsel döndürmedi")
 
 
-def flux(tarif, stil=None):
-    hesap, anahtar = cf_kimlik()
-    if not hesap or not anahtar:
-        raise RuntimeError("Cloudflare anahtarı yok")
-    r = requests.post(f"https://api.cloudflare.com/client/v4/accounts/{hesap}/ai/run/@cf/black-forest-labs/flux-1-schnell",
-                      headers={"Authorization": f"Bearer {anahtar}"}, json={"prompt": f"{tarif}. {stil or STIL}", "steps": 6},
-                      timeout=120)
-    if r.status_code >= 400:
-        raise RuntimeError(f"FLUX {r.status_code}: {r.text[:200]}")
-    return base64.b64decode(r.json()["result"]["image"])
+def nano_nesne(cfg, tarif):
+    """Sahnede duracak tek nesne: hazır yapı görselleri stil referansı olarak verilir, zemin beyaz istenir."""
+    parcalar = [{"text": f"Draw only this object: {tarif}. {NESNE_STIL}. Use exactly the same drawing style, line and "
+                         f"colors as the reference images, but do not copy the objects in them."}]
+    for ad in ("ev", "ahir"):
+        yol = GORSEL / f"nesne-{ad}.png"
+        if yol.exists():
+            parcalar.append(_resim_parcasi(yol))
+    return nano_iste(cfg, parcalar, "1:1")
 
 
 def gorsel_uygun_mu(cfg, veri):
@@ -444,8 +449,8 @@ def gorsel_bul(d, cfg, olay, log):
     if sayac.get(bugun, 0) >= ayar(cfg).get("gunluk_cizim", 5):
         log("Serbest istek: günlük çizim tavanı doldu, görselsiz kart.")
         return None
-    denemeler = ([("nano_banana", lambda: nano_banana(cfg, olay["sahne_tarifi"], d))] * 2 if os.environ.get("GEMINI_API_KEY") else []) \
-        + [("flux", lambda: flux(olay["sahne_tarifi"] + ". No people, no faces."))] * 2
+    # bütün resimleri Nano Banana çizer; olmazsa kart görselsiz çıkar
+    denemeler = [("nano_banana", lambda: nano_banana(cfg, olay["sahne_tarifi"], d))] * 2 if os.environ.get("GEMINI_API_KEY") else []
     for ad, ciz in denemeler:
         try:
             sayac[bugun] = sayac.get(bugun, 0) + 1
@@ -471,7 +476,7 @@ def gorsel_bul(d, cfg, olay, log):
 NESNE_STIL = ("Hand-drawn storybook illustration, brown ink outlines with warm watercolor, three-quarter view from "
               "slightly above, one single isolated object centered on a plain pure white background, whole object "
               "visible with white margin, no scenery, no people, no text, no frame")
-NESNE_GUNLUK = 4                 # günde en çok kaç nesne çizimi denenir (FLUX, ücretsiz kota)
+NESNE_GUNLUK = 4                 # günde en çok kaç nesne çizimi denenir (Nano Banana)
 
 
 def nesne_yolu(anahtar):
@@ -514,7 +519,7 @@ def nesne_ciz(d, cfg, anahtar, tarif, log):
             return None
         sayac[bugun] += 1
         try:
-            ham = flux(tarif, NESNE_STIL)
+            ham = nano_nesne(cfg, tarif)
             img = kesici.kes(Image.open(io.BytesIO(ham)))
             sorun = nesne_sorunu(img) or (None if gorsel_uygun_mu(cfg, ham) else "görsel kontrolünden geçmedi")
             if sorun:

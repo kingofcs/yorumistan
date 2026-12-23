@@ -21,13 +21,8 @@ adaylar = [{"metin": "Barınak ve ufak bir ahır yapsın içinde küçük başla
 olay = serbest.hakem(d, cfg, adaylar, ["Ateş yak", "Barınak yap", "Avlan"])
 print("HAKEM:", json.dumps(olay, ensure_ascii=False, indent=1))
 if olay:
-    try:
-        veri = serbest.jpg_yap(serbest.nano_banana(cfg, olay["sahne_tarifi"], d))
-        print("Görsel: Nano Banana")
-    except Exception as e:  # noqa: BLE001
-        print("Nano Banana olmadı:", str(e)[:150])
-        veri = serbest.jpg_yap(serbest.flux(olay["sahne_tarifi"] + ". No people, no faces."))
-        print("Görsel: Cloudflare FLUX")
+    veri = serbest.jpg_yap(serbest.nano_banana(cfg, olay["sahne_tarifi"], d))
+    print("Görsel: Nano Banana")
     print("GÖRSEL KONTROLÜ:", serbest.gorsel_uygun_mu(cfg, veri))
     Path("deneme").mkdir(exist_ok=True)
     Path("deneme/serbest-deneme.jpg").write_bytes(veri)
